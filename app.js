@@ -535,10 +535,11 @@ function rS(){
  if(gv&&!S.v.some(v=>v.id===gv))gv='';
  const vs=gv?S.v.filter(v=>v.id===gv):S.v,keep=r=>!gv||r.v===gv;
  const ys=[...new Set(S.r.map(r=>r.d.slice(0,4)).concat(yr))].sort().reverse();
- const l=S.r.filter(r=>r.d.slice(0,4)==yr&&keep(r)),sum=x=>x.reduce((s,r)=>s+(+r.c||0),0);
+ const l=S.r.filter(r=>(r.d||'').slice(0,4)==yr&&keep(r)),sum=x=>x.reduce((s,r)=>s+(+r.c||0),0),fuelRows=l.filter(r=>r.t==='Repostaje'||(+r.l>0&&/gasolina|combustible|repostaje/i.test(r.t||''))),fuelCost=sum(fuelRows),fuelLitres=fuelRows.reduce((n,r)=>n+(+r.l||0),0);
  const grp=f=>{const o={};l.forEach(r=>{const k=f(r);o[k]=(o[k]||0)+(+r.c||0)});return Object.keys(o).map(k=>({l:k,n:o[k]})).sort((x,y)=>y.n-x.n)};
- const TT=[...new Set(T.concat(S.r.map(r=>r.t)))];
- const ag=x=>{const o={};x.forEach(r=>{o[r.t]=(o[r.t]||0)+(+r.c||0)});return o};
+ const displayType=t=>t==='Repostaje'?'Gasolina':t;
+ const TT=[...new Set(T.map(displayType).concat(S.r.map(r=>displayType(r.t))))];
+ const ag=x=>{const o={};x.forEach(r=>{const t=displayType(r.t);o[t]=(o[t]||0)+(+r.c||0)});return o};
  const col=(k,lb,rows)=>{const p=ag(rows);return {k,l:lb,p,tot:Object.values(p).reduce((s,n)=>s+n,0)}};
  const MN='Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre'.split(' ');
  const mc=MN.map((n,i)=>col(i,n.slice(0,3),l.filter(r=>+r.d.slice(5,7)==i+1)));
@@ -552,7 +553,8 @@ function rS(){
  const lt=l.filter(r=>+r.l>0).reduce((s,r)=>s+(+r.l),0),H=t=>'<h2 class="sec">'+t+'</h2>';
  return gChips()+'<select data-ch="yr" style="margin-bottom:12px">'+ys.map(y=>'<option'+(y==yr?' selected':'')+'>'+y+'</option>').join('')+'</select>'
    +(gv?'':H('Gasto por vehículo · '+yr)+'<div class="card">'+bars(S.v.map(v=>({l:v.brand+' '+v.model,n:S.r.filter(r=>r.v===v.id&&r.d.slice(0,4)==yr).reduce((a,r)=>a+(+r.c||0),0)})).sort((a,b)=>b.n-a.n),(x,i)=>PAL[i%PAL.length])+'</div>')
-  +'<div class="st"><div class="card"><b>'+eur(tt)+'</b><span class="mu">Total '+yr+'</span></div><div class="card"><b>'+eur(tt/12)+'</b><span class="mu">Media al mes</span></div></div>'
+  +'<div class="st"><div class="card"><b>'+eur(tt)+'</b><span class="mu">Total '+yr+' (incluye gasolina)</span></div><div class="card"><b>'+eur(tt/12)+'</b><span class="mu">Media al mes</span></div></div>'
+ +'<div class="card"><div class="row"><b>Gasolina · '+yr+'</b><b>'+eur(fuelCost)+'</b></div><div class="row"><span class="mu">Litros repostados</span><b>'+nf(fuelLitres)+' L</b></div>'+(fuelRows.length?S.v.map(v=>{const rows=fuelRows.filter(r=>r.v===v.id);return rows.length?'<div class="row"><span>'+esc(v.brand+' '+v.model)+'</span><b>'+eur(sum(rows))+'</b></div>':''}).join(''):'<p class="mu">No hay repostajes registrados este año.</p>')+'</div>'
  +(lt?'<p class="mu">'+nf(lt)+' litros repostados</p>':'')
  +H('Combustible por vehículo · histórico')+(vs.length?vs.map(v=>{const f=fuelStats(v);if(!f.count)return '<div class="card v4-slim"><div class="row"><b>'+esc(v.brand+' '+v.model)+'</b><span class="mu">Sin repostajes</span></div></div>';return '<div class="card"><div class="row"><b>'+esc(v.brand+' '+v.model)+'</b><span class="mu">'+f.count+' repostajes</span></div>'+(f.count?'<div class="figs"><div><span class="mu">Litros acumulados</span><b>'+nf(f.litres)+' L</b></div><div><span class="mu">Gasto combustible</span><b>'+eur(f.cost)+'</b></div></div>':'<p class="mu" style="margin:8px 0 0">Todavía no hay repostajes registrados. Añade un registro de tipo «Repostaje» para ver aquí sus datos.</p>')+'</div>'}).join(''):'<div class="empty"><p>Añade un vehículo para ver el consumo individual.</p></div>')
 
