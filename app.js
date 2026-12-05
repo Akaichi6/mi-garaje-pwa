@@ -521,15 +521,16 @@ function donut(a,tot){
  return s+'<text x="21" y="22.5" text-anchor="middle" style="font:700 6px Barlow,sans-serif;fill:var(--tx);stroke:none">'+cmp(tot)+' €</text></svg>';
 }
 function fuelStats(v){
- const f=S.r.filter(r=>r.v==v.id&&r.t==='Repostaje');
- const withLitres=f.filter(r=>(+r.l)>0);
- const litres=withLitres.reduce((n,r)=>n+(+r.l||0),0);
- const cost=f.reduce((n,r)=>n+(+r.c||0),0);
- const costWithLitres=withLitres.reduce((n,r)=>n+(+r.c||0),0);
- const byKm=withLitres.filter(r=>+r.k>0).sort((a,b)=>(+a.k)-(+b.k));
+ const num=x=>{const n=Number(String(x??'').trim().replace(',','.'));return Number.isFinite(n)?n:0};
+ const f=S.r.filter(r=>String(r.v)===String(v.id)&&r.t==='Repostaje');
+ const withLitres=f.filter(r=>num(r.l)>0);
+ const litres=withLitres.reduce((n,r)=>n+num(r.l),0);
+ const cost=f.reduce((n,r)=>n+num(r.c),0);
+ const costWithLitres=withLitres.reduce((n,r)=>n+num(r.c),0);
+ const byKm=withLitres.filter(r=>num(r.k)>0).sort((a,b)=>num(a.k)-num(b.k));
  let consumption=null;
- if(byKm.length>1){const distance=(+byKm[byKm.length-1].k)-(+byKm[0].k);const used=byKm.slice(1).reduce((n,r)=>n+(+r.l||0),0);if(distance>0&&used>0)consumption=used/distance*100;}
- return {count:f.length,litres,cost,price:litres>0?costWithLitres/litres:null,consumption,last:f.slice().sort((a,b)=>b.d.localeCompare(a.d))[0]||null};
+ if(byKm.length>1){const distance=num(byKm[byKm.length-1].k)-num(byKm[0].k);const used=byKm.slice(1).reduce((n,r)=>n+num(r.l),0);if(distance>0&&used>0)consumption=used/distance*100;}
+ return {count:f.length,litres,cost,price:litres>0?costWithLitres/litres:null,consumption,last:f.slice().sort((a,b)=>(b.d||'').localeCompare(a.d||''))[0]||null};
 }
 function gChips(){if(S.v.length<2)return '';
  const c=(id,t)=>'<button class="v4-chip'+(gv===id?' on':'')+'" '+a('gvf',id)+'>'+esc(t)+'</button>';
