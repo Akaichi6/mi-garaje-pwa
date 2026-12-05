@@ -39,7 +39,7 @@ function closeM(){$('#md').innerHTML=''}
 function modal(h){$('#md').innerHTML='<div class="md"><section class="sh" role="dialog" aria-modal="true" aria-labelledby="dialog-title">'+h+'</section></div>';const title=$('#md .sh h2');if(title){title.id='dialog-title';title.tabIndex=-1;title.focus()}labelControls($('#md .sh'));} 
 function labelControls(root){if(!root)return;root.querySelectorAll('input,select,textarea').forEach(el=>{if(el.type==='hidden')return;let label=el.id&&root.querySelector('label[for="'+CSS.escape(el.id)+'"]');if(!label){let prev=el.previousElementSibling;if(prev&&prev.tagName==='LABEL'){if(!el.id)el.id='field-'+Math.random().toString(36).slice(2,9);prev.htmlFor=el.id;label=prev;}}if(!label&&!el.hasAttribute('aria-label')&&!el.getAttribute('aria-labelledby')){const hint=el.getAttribute('placeholder')||el.getAttribute('title')||el.name||el.id||'Campo';el.setAttribute('aria-label',hint)}})}
 function render(){
- $('#m').innerHTML=({i:rI,v:rV,h:rH,c:rC,s:rS}[view]||rI)();labelControls($('#m'));shAnimate();fitNames();
+ $('#m').innerHTML=({i:rI,v:rV,h:rH,c:rC,s:rS,a:rA}[view]||rI)();labelControls($('#m'));shAnimate();fitNames();
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==view));
 }
 function dateDues(v){
@@ -322,6 +322,44 @@ function deleteReminder(id){if(!sure('m'+id))return;S.m=S.m.filter(x=>x.id!=id);
 // Native side must treat this as a full snapshot, upsert by id, and cancel alarms for removed/disabled ids.
 window.GarageAndroidBridge={schemaVersion:2,getReminderSnapshot:()=>JSON.stringify({schemaVersion:2,reminders:S.m.map(x=>({...x}))})};
 function notifyReminderChange(){const payload=JSON.stringify({schemaVersion:2,reminders:S.m.map(x=>({...x}))});try{window.dispatchEvent(new CustomEvent('garage:reminders-changed',{detail:JSON.parse(payload)}))}catch(e){}try{if(window.AndroidGarage&&typeof window.AndroidGarage.onRemindersChanged==='function')window.AndroidGarage.onRemindersChanged(payload)}catch(e){}}
+const APP_SETTINGS_KEY='garage-app-settings-v1';
+const DEFAULT_APP_SETTINGS={notifications:true,leadDays:7,kmAlerts:true};
+let appSettings={...DEFAULT_APP_SETTINGS};
+try{const saved=JSON.parse(localStorage.getItem(APP_SETTINGS_KEY)||'{}');appSettings={...DEFAULT_APP_SETTINGS,...saved};appSettings.leadDays=Math.max(0,Math.min(90,parseInt(appSettings.leadDays,10)||0))}catch(e){}
+function saveAppSettings(){try{localStorage.setItem(APP_SETTINGS_KEY,JSON.stringify(appSettings));return true}catch(e){toast('No se pudieron guardar los ajustes');return false}}
+function openSettings(){go('a')}
+function notificationStatus(){return !('Notification'in window)?'Este navegador no admite notificaciones':Notification.permission==='granted'?'Permiso concedido':Notification.permission==='denied'?'Permiso bloqueado en el navegador':'Permiso pendiente'}
+async function enableNotifications(){
+ if(!('Notification'in window))return toast('Este navegador no admite notificaciones');
+ try{const permission=await Notification.requestPermission();if(permission==='granted'){appSettings.notifications=true;saveAppSettings();toast('Notificaciones activadas');checkLocalNotifications()}else toast(permission==='denied'?'Permiso bloqueado. Actívalo desde los ajustes del navegador.':'No se ha concedido permiso');render()}catch(e){toast('No se pudo solicitar el permiso de notificaciones')}
+}
+function toggleNotifications(){appSettings.notifications=!appSettings.notifications;saveAppSettings();if(appSettings.notifications){if('Notification'in window&&Notification.permission==='granted')checkLocalNotifications();else enableNotifications()}else{toast('Notificaciones desactivadas');render()}}
+function setLeadDays(value){appSettings.leadDays=Math.max(0,Math.min(90,parseInt(value,10)||0));saveAppSettings();checkLocalNotifications()}
+function toggleKmAlerts(){appSettings.kmAlerts=!appSettings.kmAlerts;saveAppSettings();render();checkLocalNotifications()}
+function checkLocalNotifications(){
+ if(!appSettings.notifications||!('Notification'in window)||Notification.permission!=='granted')return;
+ let sent={};try{sent=JSON.parse(localStorage.getItem('garage-notification-log-v1')||'{}')}catch(e){}
+ const todayKey=today(),alerts=[];
+ S.m.filter(r=>r.enabled).forEach(r=>{if(!r.dueDate)return;const days=ds(r.dueDate);if(days<=appSettings.leadDays&&days>=-30)alerts.push({id:'m:'+r.id+':'+r.dueDate,title:r.title,body:vn(r.v)+' · '+(days<0?'Vencido hace '+(-days)+' días':days===0?'Vence hoy':'Vence en '+days+' días')})});
+ S.v.forEach(v=>{
+  dateDues(v).forEach(r=>{if(!r.n)return;const days=ds(r.n);if(days<=appSettings.leadDays&&days>=-30)alerts.push({id:'d:'+v.id+':'+r.id+':'+r.n,title:r.t,body:vn(v.id)+' · '+(days<0?'Fecha vencida':'Fecha '+fmt(r.n))})});
+  if(appSettings.kmAlerts)S.k.filter(k=>k.v===v.id).forEach(k=>{const info=kinfo(k);if(info.rem<=Math.max(0,+k.e*0.1,1000))alerts.push({id:'k:'+k.id+':'+km(v),title:k.t,body:vn(v.id)+' · '+(info.rem<0?'Superado por '+nf(-info.rem)+' km':'Quedan '+nf(info.rem)+' km')})});
+ });
+ alerts.forEach(a=>{const key=a.id+'|'+todayKey;if(sent[key])return;try{const options={body:a.body,tag:a.id,icon:'./icons/icon-192.png',badge:'./icons/icon-192.png'};if('serviceWorker'in navigator&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(reg=>reg.showNotification('Mi Garaje · '+a.title,options)).catch(()=>{});}else new Notification('Mi Garaje · '+a.title,options);sent[key]=Date.now()}catch(e){}});
+ const keys=Object.keys(sent);if(keys.length>300)keys.sort((a,b)=>sent[a]-sent[b]).slice(0,keys.length-250).forEach(k=>delete sent[k]);
+ try{localStorage.setItem('garage-notification-log-v1',JSON.stringify(sent))}catch(e){}
+}
+function rA(){
+ const supported='Notification'in window,permission=supported?Notification.permission:'unsupported';
+ return '<h2 class="sec">Ajustes</h2>'
+ +'<div class="card"><div class="row"><div><b>Notificaciones</b><div class="mu">'+esc(notificationStatus())+'</div></div><button '+(appSettings.notifications?'':'class="g"')+' data-a="toggleNotifications">'+(appSettings.notifications?'Desactivar':'Activar')+'</button></div>'
+ +'<p class="mu">Avisos locales sobre ITV, seguro, mantenimientos, recordatorios y kilometraje. No se envían datos a servidores.</p>'
+ +(supported&&permission!=='granted'?'<button class="w" data-a="enableNotifications">Conceder permiso de notificaciones</button>':'')
+ +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
+ +'<div class="row" style="margin-top:10px"><span><b>Avisos por kilometraje</b><div class="mu">Avisar al acercarse al siguiente mantenimiento</div></span><button class="g" data-a="toggleKmAlerts">'+(appSettings.kmAlerts?'Activados':'Desactivados')+'</button></div></div>'
+ +'<div class="card"><b>Datos y privacidad</b><p class="mu">Tus vehículos, repostajes, mantenimientos y ajustes se guardan en este dispositivo. No hay cuenta ni sincronización en la nube.</p><div class="row"><span>Almacenamiento</span><b>Local</b></div><button class="g" data-a="openB">Copia de seguridad e importación</button></div>'
+ +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.5</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
+}
 let backupConfirmReady=false;
 function openB(){
  backupConfirmReady=false;
@@ -495,37 +533,34 @@ function gChips(){if(S.v.length<2)return '';
  return '<div class="v4-chips">'+c('','Todos')+S.v.map(v=>c(v.id,v.brand+' '+v.model)).join('')+'</div>'}
 function rS(){
  if(gv&&!S.v.some(v=>v.id===gv))gv='';
- const vs=gv?S.v.filter(v=>v.id===gv):S.v,keep=r=>!gv||r.v===gv;
- const ys=[...new Set(S.r.map(r=>r.d.slice(0,4)).concat(yr))].sort().reverse();
- const l=S.r.filter(r=>r.d.slice(0,4)==yr&&keep(r)),sum=x=>x.reduce((s,r)=>s+(+r.c||0),0);
- const grp=f=>{const o={};l.forEach(r=>{const k=f(r);o[k]=(o[k]||0)+(+r.c||0)});return Object.keys(o).map(k=>({l:k,n:o[k]})).sort((x,y)=>y.n-x.n)};
- const TT=[...new Set(T.concat(S.r.map(r=>r.t)))];
- const ag=x=>{const o={};x.forEach(r=>{o[r.t]=(o[r.t]||0)+(+r.c||0)});return o};
- const col=(k,lb,rows)=>{const p=ag(rows);return {k,l:lb,p,tot:Object.values(p).reduce((s,n)=>s+n,0)}};
- const MN='Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre'.split(' ');
- const mc=MN.map((n,i)=>col(i,n.slice(0,3),l.filter(r=>+r.d.slice(5,7)==i+1)));
- const ac=[...ys].reverse().map(y=>col(y,y,S.r.filter(r=>r.d.slice(0,4)==y&&keep(r))));
- const used=TT.filter(t=>S.r.some(r=>keep(r)&&r.t==t&&+r.c>0));
+ const vs=gv?S.v.filter(v=>v.id===gv):S.v;
+ // Los repostajes permanecen en el historial y en el registro del vehículo,
+ // pero nunca forman parte de los informes económicos.
+ const reportRows=S.r.filter(r=>r.t!=='Repostaje');
+ const keep=r=>!gv||r.v===gv;
+ const ys=[...new Set(reportRows.map(r=>(r.d||'').slice(0,4)).filter(Boolean).concat(yr))].sort().reverse();
+ const l=reportRows.filter(r=>(r.d||'').slice(0,4)===yr&&keep(r));
+ const sum=x=>x.reduce((n,r)=>n+(+r.c||0),0);
+ const types=[...new Set(T.filter(t=>t!=='Repostaje').concat(reportRows.map(r=>r.t)))];
+ const ag=rows=>{const o={};rows.forEach(r=>{o[r.t]=(o[r.t]||0)+(+r.c||0)});return o};
+ const col=(key,label,rows)=>{const p=ag(rows);return {k:key,l:label,p,tot:Object.values(p).reduce((n,x)=>n+x,0)}};
+ const months='Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre'.split(' ');
+ const mc=months.map((name,i)=>col(i,name.slice(0,3),l.filter(r=>+(r.d||'').slice(5,7)===i+1)));
+ const ac=ys.slice().reverse().map(y=>col(y,y,reportRows.filter(r=>(r.d||'').slice(0,4)===y&&keep(r))));
+ const used=types.filter(t=>reportRows.some(r=>keep(r)&&r.t===t&&+r.c>0));
  let sm=selM;
- if(sm==null){sm=today().slice(0,4)==yr?new Date().getMonth():mc.reduce((q,c,i)=>c.tot>0?i:q,-1);if(sm<0)sm=null}
- const dm=sm!=null?mc[sm]:null,dts=dm?TT.filter(t=>dm.p[t]>0):[];
- const detail=dm?'<div class="card"><div class="row"><b>'+MN[sm]+' '+yr+'</b><b>'+eur(dm.tot)+'</b></div>'+(dm.tot?'<div class="sb">'+dts.map(t=>'<i style="width:'+(dm.p[t]/dm.tot*100)+'%;background:'+tc(t)+'"></i>').join('')+'</div>'+dts.map(t=>'<div class="row" style="margin-top:6px"><span><i class="sw" style="background:'+tc(t)+'"></i>'+esc(t)+'</span><b>'+eur(dm.p[t])+'</b></div>').join(''):'<p class="mu" style="margin:6px 0 0">Sin gastos este mes</p>')+'</div>':'';
- const tp=grp(r=>r.t).map(x=>({...x,c:tc(x.l)})),tt=sum(l);
- const lt=l.filter(r=>+r.l>0).reduce((s,r)=>s+(+r.l),0),H=t=>'<h2 class="sec">'+t+'</h2>';
- return gChips()+'<select data-ch="yr" style="margin-bottom:12px">'+ys.map(y=>'<option'+(y==yr?' selected':'')+'>'+y+'</option>').join('')+'</select>'
-   +(gv?'':H('Gasto por vehículo · '+yr)+'<div class="card">'+bars(S.v.map(v=>({l:v.brand+' '+v.model,n:S.r.filter(r=>r.v===v.id&&r.d.slice(0,4)==yr).reduce((a,r)=>a+(+r.c||0),0)})).sort((a,b)=>b.n-a.n),(x,i)=>PAL[i%PAL.length])+'</div>')
-  +'<div class="st"><div class="card"><b>'+eur(tt)+'</b><span class="mu">Total '+yr+'</span></div><div class="card"><b>'+eur(tt/12)+'</b><span class="mu">Media al mes</span></div></div>'
- +(lt?'<p class="mu">'+nf(lt)+' litros repostados</p>':'')
- +H('Combustible por vehículo · histórico')+(vs.length?vs.map(v=>{const f=fuelStats(v);if(!f.count)return '<div class="card v4-slim"><div class="row"><b>'+esc(v.brand+' '+v.model)+'</b><span class="mu">Sin repostajes</span></div></div>';return '<div class="card"><div class="row"><b>'+esc(v.brand+' '+v.model)+'</b><span class="mu">'+f.count+' repostajes</span></div>'+(f.count?'<div class="figs"><div><span class="mu">Litros acumulados</span><b>'+nf(f.litres)+' L</b></div><div><span class="mu">Gasto combustible</span><b>'+eur(f.cost)+'</b></div></div>':'<p class="mu" style="margin:8px 0 0">Todavía no hay repostajes registrados. Añade un registro de tipo «Repostaje» para ver aquí sus datos.</p>')+'</div>'}).join(''):'<div class="empty"><p>Añade un vehículo para ver el consumo individual.</p></div>')
-
- +'<div class="fuel-summary"><h2 class="sec" style="margin-top:8px">Consumo y coste general · histórico</h2>'+(vs.length?vs.map(v=>{const f=fuelStats(v),all=S.r.filter(r=>r.v==v.id&&+r.k>0).sort((a,b)=>(+a.k)-(+b.k)),distance=all.length>1?(+all[all.length-1].k)-(+all[0].k):0,total=S.r.filter(r=>r.v==v.id).reduce((n,r)=>n+(+r.c||0),0);if(!total&&!f.count&&!distance)return '<div class="card v4-slim"><div class="row"><b>'+esc(v.brand+' '+v.model)+'</b><span class="mu">Sin gastos registrados</span></div></div>';return '<div class="card"><b>'+esc(v.brand+' '+v.model)+'</b><div class="figs"><div><span class="mu">Coste registrado</span><b>'+eur(total)+'</b></div><div><span class="mu">Coste por 100 km</span><b>'+(distance>0&&total>0?eur(total/distance*100):'—')+'</b></div></div><div class="figs"><div><span class="mu">Consumo medio</span><b>'+(f.consumption===null?'—':f.consumption.toFixed(1).replace('.',',')+' L/100 km')+'</b></div><div><span class="mu">Precio medio combustible</span><b>'+(f.price===null?'—':eur(f.price)+'/L')+'</b></div></div><p class="mu" style="margin:4px 0 0">'+(distance>0?'Calculado sobre '+nf(distance)+' km.': 'Para calcular costes por km, registra al menos dos lecturas de kilometraje diferentes.')+(f.count?' '+f.count+' repostajes registrados.':' Aún no hay repostajes: añade uno con litros, importe y kilómetros.')+'</p></div>'}).join(''):'<div class="empty"><p>Añade un vehículo para ver sus datos de consumo y coste.</p></div>')
-
-
- +H('Gasto mensual '+yr)+'<div class="card">'+(used.length?lgd(used):'')+stk(mc,sm,'mon',TT)+'<p class="cap">Toca un mes para ver el detalle</p></div>'+detail
- +H('Gasto anual')+'<div class="card">'+stk(ac,yr,'yr',TT)+'<p class="cap">Toca un año para cambiar de año</p></div>'
- +H('Por tipo '+yr)+'<div class="card">'+(tt>0?'<div class="dw">'+donut(tp,tt)+'<div class="dl">'+tp.map(x=>'<div class="row"><span><i class="sw" style="background:'+x.c+'"></i>'+esc(x.l)+'<small>'+Math.round(x.n/tt*100)+'%</small></span><b>'+eur(x.n)+'</b></div>').join('')+'</div></div>':'<p class="mu" style="margin:0">Sin datos</p>')+'</div>'
-
-;
+ if(sm==null){sm=today().slice(0,4)===yr?new Date().getMonth():mc.reduce((q,c,i)=>c.tot>0?i:q,-1);if(sm<0)sm=null}
+ const dm=sm!=null?mc[sm]:null,dts=dm?types.filter(t=>dm.p[t]>0):[];
+ const detail=dm?'<div class="card"><div class="row"><b>'+months[sm]+' '+yr+'</b><b>'+eur(dm.tot)+'</b></div>'+(dm.tot?'<div class="sb">'+dts.map(t=>'<i style="width:'+(dm.p[t]/dm.tot*100)+'%;background:'+tc(t)+'"></i>').join('')+'</div>'+dts.map(t=>'<div class="row" style="margin-top:6px"><span><i class="sw" style="background:'+tc(t)+'"></i>'+esc(t)+'</span><b>'+eur(dm.p[t])+'</b></div>').join(''):'<p class="mu" style="margin:6px 0 0">Sin gastos este mes</p>')+'</div>':'';
+ const byType=used.map(t=>({l:t,n:sum(l.filter(r=>r.t===t)),c:tc(t)})).filter(x=>x.n>0);
+ const total=sum(l),H=t=>'<h2 class="sec">'+t+'</h2>';
+ return gChips()+'<select data-ch="yr" style="margin-bottom:12px">'+ys.map(y=>'<option'+(y===yr?' selected':'')+'>'+y+'</option>').join('')+'</select>'
+ +(gv?'':H('Gasto por vehículo · '+yr)+'<div class="card">'+bars(vs.map(v=>({l:v.brand+' '+v.model,n:sum(reportRows.filter(r=>r.v===v.id&&(r.d||'').slice(0,4)===yr))})).sort((a,b)=>b.n-a.n),(x,i)=>PAL[i%PAL.length])+'</div>')
+ +'<div class="st"><div class="card"><b>'+eur(total)+'</b><span class="mu">Gastos del año '+yr+'</span></div><div class="card"><b>'+eur(total/12)+'</b><span class="mu">Media mensual</span></div></div>'
+ +H('Gasto mensual · '+yr)+'<div class="card">'+(used.length?lgd(used):'')+stk(mc,sm,'mon',types)+'<p class="cap">Toca un mes para ver el detalle</p></div>'+detail
+ +H('Gasto anual')+'<div class="card">'+stk(ac,yr,'yr',types)+'<p class="cap">Toca un año para cambiar de año</p></div>'
+ +H('Gastos por tipo · '+yr)+'<div class="card">'+(total>0?'<div class="dw">'+donut(byType,total)+'<div class="dl">'+byType.map(x=>'<div class="row"><span><i class="sw" style="background:'+x.c+'"></i>'+esc(x.l)+'<small>'+Math.round(x.n/total*100)+'%</small></span><b>'+eur(x.n)+'</b></div>').join('')+'</div></div>':'<p class="mu" style="margin:0">Sin gastos registrados este año</p>')+'</div>'
+ +'<p class="cap">Los repostajes se conservan en el historial y en la ficha del vehículo, pero se excluyen de todos los cálculos de este informe.</p>';
 }
 function openK(id,vid){
  if(!S.v.length)return toast('Primero añade un vehículo');
@@ -563,7 +598,7 @@ function printVehicle(id){
   const w=window.open();if(w){w.document.open();w.document.write(html);w.document.close()}else toast('El navegador ha bloqueado la descarga. Permite las descargas para Mi Garaje.');
  }
 }
-const ACT={gvf:id=>{gv=id;selM=null;render()},vhist:id=>{closeM();fv=id;go('h')},shNext:()=>{shxLaunch(1);selV=(selV+1)%S.v.length;shDir=1;render()},shPrev:()=>{shxLaunch(-1);selV=(selV-1+S.v.length)%S.v.length;shDir=-1;render()},pickPaint:h=>{const i=$('#vpaint');if(i)i.value=h},exportB,viewVehicle,printVehicle,openImport,commitImport,removeVehiclePhoto,openD,saveD,delD,quickFuel,quickRepair,quickReminder,quickDoc,chooseDoc,openK,saveK,kdone,delK,openReminder,saveReminder,completeReminder,deleteReminder,q:v=>{fq=v;$("#hl").innerHTML=hL()},ftype:v=>{ft=v;render()},yr:v=>{yr=v;selM=null;render()},mon:v=>{selM=+v;render()},rtype:()=>{$("#lw").style.display=$("#rt").value=="Repostaje"?"block":"none"},go,openB,openV,openR,saveV,delV,saveR,delR,impB,closeM,fillBrands,fillModels,
+const ACT={openSettings,enableNotifications,toggleNotifications,toggleKmAlerts,leadDays:setLeadDays,gvf:id=>{gv=id;selM=null;render()},vhist:id=>{closeM();fv=id;go('h')},shNext:()=>{shxLaunch(1);selV=(selV+1)%S.v.length;shDir=1;render()},shPrev:()=>{shxLaunch(-1);selV=(selV-1+S.v.length)%S.v.length;shDir=-1;render()},pickPaint:h=>{const i=$('#vpaint');if(i)i.value=h},exportB,viewVehicle,printVehicle,openImport,commitImport,removeVehiclePhoto,openD,saveD,delD,quickFuel,quickRepair,quickReminder,quickDoc,chooseDoc,openK,saveK,kdone,delK,openReminder,saveReminder,completeReminder,deleteReminder,q:v=>{fq=v;$("#hl").innerHTML=hL()},ftype:v=>{ft=v;render()},yr:v=>{yr=v;selM=null;render()},mon:v=>{selM=+v;render()},rtype:()=>{$("#lw").style.display=$("#rt").value=="Repostaje"?"block":"none"},go,openB,openV,openR,saveV,delV,saveR,delR,impB,closeM,fillBrands,fillModels,
  filt:v=>{fv=v;render()},hist:id=>{fv=id;go('h')},
  prev:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()-1,1);render()},
  next:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()+1,1);render()},
@@ -585,6 +620,9 @@ document.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTo
 document.addEventListener('load',e=>{const i=e.target;if(!i||i.tagName!='IMG'||!i.closest||!i.closest('.shveh.ph'))return;try{const c=document.createElement('canvas'),n=c.width=c.height=32,x=c.getContext('2d');x.drawImage(i,0,0,n,n);if([[0,0],[n-1,0],[0,n-1],[n-1,n-1],[n>>1,0],[0,n>>1]].every(q=>x.getImageData(q[0],q[1],1,1).data[3]>=250))i.classList.add('solid')}catch(err){}},true);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitNames);
 render();
+checkLocalNotifications();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkLocalNotifications()});
+window.addEventListener('focus',checkLocalNotifications);
 
 // PWA: registra el Service Worker sin intervenir en importaciones ni descargas JSON.
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
