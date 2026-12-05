@@ -521,7 +521,7 @@ function donut(a,tot){
  return s+'<text x="21" y="22.5" text-anchor="middle" style="font:700 6px Barlow,sans-serif;fill:var(--tx);stroke:none">'+cmp(tot)+' €</text></svg>';
 }
 function fuelStats(v){
- const f=S.r.filter(r=>r.v===v.id&&r.t==='Repostaje'&&(+r.l>0));
+ const f=S.r.filter(r=>r.v==v.id&&r.t==='Repostaje'&&(+r.l>0));
  const litres=f.reduce((n,r)=>n+(+r.l||0),0),cost=f.reduce((n,r)=>n+(+r.c||0),0);
  const byKm=f.filter(r=>+r.k>0).sort((a,b)=>(+a.k)-(+b.k));
  let consumption=null;
@@ -551,7 +551,7 @@ function rS(){
  const tp=grp(r=>r.t).map(x=>({...x,c:tc(x.l)})),tt=sum(l);
  const lt=l.filter(r=>+r.l>0).reduce((s,r)=>s+(+r.l),0),H=t=>'<h2 class="sec">'+t+'</h2>';
  return gChips()+'<select data-ch="yr" style="margin-bottom:12px">'+ys.map(y=>'<option'+(y==yr?' selected':'')+'>'+y+'</option>').join('')+'</select>'
-   +(gv?'':H('Gasto por vehículo · '+yr)+'<div class="card">'+bars(S.v.map(v=>({l:v.brand+' '+v.model,n:S.r.filter(r=>r.v===v.id&&r.d.slice(0,4)==yr).reduce((a,r)=>a+(+r.c||0),0)})).sort((a,b)=>b.n-a.n),(x,i)=>PAL[i%PAL.length])+'</div>')
+   +(gv?'':H('Gasto por vehículo · '+yr)+'<div class="card">'+bars(S.v.map(v=>({l:v.brand+' '+v.model,n:S.r.filter(r=>r.v==v.id&&r.d.slice(0,4)==yr).reduce((a,r)=>a+(+r.c||0),0)})).sort((a,b)=>b.n-a.n),(x,i)=>PAL[i%PAL.length])+'</div>')
   +'<div class="st"><div class="card"><b>'+eur(tt)+'</b><span class="mu">Total '+yr+'</span></div><div class="card"><b>'+eur(tt/12)+'</b><span class="mu">Media al mes</span></div></div>'
  +(lt?'<p class="mu">'+nf(lt)+' litros repostados</p>':'')
  +H('Combustible por vehículo · histórico')+(vs.length?vs.map(v=>{const f=fuelStats(v);if(!f.count)return '<div class="card v4-slim"><div class="row"><b>'+esc(v.brand+' '+v.model)+'</b><span class="mu">Sin repostajes</span></div></div>';return '<div class="card"><div class="row"><b>'+esc(v.brand+' '+v.model)+'</b><span class="mu">'+f.count+' repostajes</span></div>'+(f.count?'<div class="figs"><div><span class="mu">Litros acumulados</span><b>'+nf(f.litres)+' L</b></div><div><span class="mu">Gasto combustible</span><b>'+eur(f.cost)+'</b></div></div>':'<p class="mu" style="margin:8px 0 0">Todavía no hay repostajes registrados. Añade un registro de tipo «Repostaje» para ver aquí sus datos.</p>')+'</div>'}).join(''):'<div class="empty"><p>Añade un vehículo para ver el consumo individual.</p></div>')
