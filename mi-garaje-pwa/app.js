@@ -1,0 +1,596 @@
+
+const B={"car":{"Abarth":"500,500e,595,695,Grande Punto,Punto Evo,600e,Grande Panda","Aiways":"U5,U6","Alfa Romeo":"145,146,147,155,156,159,166,4C,8C,Giulia,Giulietta,GT,MiTo,Stelvio,Tonale,Alfasud,Arna,Brera,Junior,Montreal,Spider,Sprint","Alpine":"A110,A290,A310,A610,A110S,A110 R,Alpine GTA","Aston Martin":"DB7,DB9,DB11,DBS,Vantage,Vanquish,DBX,Rapide,DB12,DBX707,DBX S,Virage,Valhalla,Valour","Audi":"A1,A2,A3,A4,A5,A6,A7,A8,Q2,Q3,Q4 e-tron,Q5,Q6 e-tron,Q7,Q8,e-tron,TT,R8,100,200,80,90,A4 allroad,A6 allroad,A8 L,e-tron GT,Q8 e-tron,Q8 Sportback e-tron,RS3,RS4,RS5,RS6,RS7,RS Q3,RS Q8,S3,S4,S5,S6,S7,S8,SQ5,SQ7,SQ8","Bentley":"Arnage,Azure,Bentayga,Continental GT,Flying Spur,Mulsanne,Brooklands,Brooklands Coupe,Batur,Continental Flying Spur,Continental GTC,Mark VI,T-series","BMW":"Serie 1,Serie 2,Serie 3,Serie 4,Serie 5,Serie 6,Serie 7,Serie 8,X1,X2,X3,X4,X5,X6,X7,XM,Z3,Z4,i3,i4,i5,i7,i8,iX,iX1,iX2,iX3,C 650 Sport,C 650 GT,F 650,F 800 GT,F 800 S,F 800 ST,F 850 GS Adventure,F 900 GS,F 900 GS Adventure,G 450 X,K 100,K 1100 LT,K 1200 R,K 1200 S,K 1300 S,R 100,R 100 GS,R 1100 R,R 1150 R,R 1200 R,R 1200 RT,R 1250 RT,R 1300 R,R 1300 GS Adventure,R nineT Scrambler,S 1000 M,S 1000 XR,M 1000 RR,M 1000 R","BYD":"Atto 3,Dolphin,Han,Seal,Seal U,Tang,Seagull,Denza D9,Seal 6,Sealion 7,Sealion 5,Sealion 9,Dolphin Surf","Cadillac":"ATS,CTS,CT4,CT5,Escalade,SRX,XT4,XT5,XT6,BLS,CT6,DeVille,Escalade IQ,STS,XTS","Chevrolet":"Aveo,Captiva,Cruze,Epica,Kalos,Lacetti,Matiz,Orlando,Spark,Trax,Blazer,Camaro,Corvette,Equinox,Malibu,Silverado,Suburban,Tahoe,Trailblazer,Volt","Chrysler":"300C,PT Cruiser,Sebring,Voyager,Crossfire,Grand Voyager,Neon,Stratus","Citroën":"2CV,AX,Berlingo,C1,C2,C3,C3 Aircross,C3 Picasso,C4,C4 Cactus,C4 Picasso,C4 X,C5,C5 Aircross,C5 X,C6,C8,C-Elysée,DS3,Nemo,Saxo,Xantia,XM,Xsara,C3 Pluriel,C4 Aircross,C4 Spacetourer,C5 Tourer,DS4,DS5,Grand C4 Picasso,Grand C4 Spacetourer,ë-C3,ë-C4","Cupra":"Ateca,Born,Formentor,Leon,Tavascan,Terramar,Ateca VZ,Leon Sportstourer,Raval","Dacia":"Dokker,Duster,Jogger,Lodgy,Logan,Sandero,Spring,Bigster,Pick-Up,Solenza,SuperNova","Daewoo":"Espero,Evanda,Kalos,Lanos,Leganza,Matiz,Nexia,Nubira,Lacetti,Nubira Wagon","DFSK":"580,Glory 500,Glory 580,Glory ix5,Glory ix7,Fengon 5,Fengon 7,F5,ix5,ix7,Seres 3,Seres 5","DS Automobiles":"DS 3,DS 3 Crossback,DS 4,DS 4 Crossback,DS 5,DS 7,DS 7 Crossback,DS 9,DS 3 E-Tense,DS 4 E-Tense,DS 7 E-Tense,DS N°4,DS N°8","Ferrari":"296,348,360,458,488,812,California,F12,F430,FF,GTC4Lusso,Portofino,Purosangue,Roma,Testarossa,250,288 GTO,308,328,355,400,412,456,512,550,575M,599,612,812 Competizione,California T,Enzo,F8,LaFerrari,Lusso,Monza SP1,Monza SP2,SF90,296 GTB,296 GTS,12Cilindri","Fiat":"124 Spider,500,500e,500L,500X,600,600e,Bravo,Barchetta,Croma,Doblo,Ducato,Fiorino,Freemont,Grande Punto,Idea,Multipla,Panda,Punto,Scudo,Seicento,Stilo,Talento,Tipo,Uno,126,127,128,131,132,147,850,Cinquecento,Coupe,Fullback,Linea,Punto Evo,Regata,Ritmo,Stilo Uproad,Tempra,Tipo Cross,Topolino,Ulysse","Ford":"B-Max,C-Max,Capri,Connect,Cougar,Courier,EcoSport,Edge,Escape,Escort,Explorer,Fiesta,Focus,Fusion,Galaxy,Granada,Grand C-Max,Kuga,Maverick,Mondeo,Mustang,Probe,Puma,Ranger,Scorpio,Sierra,S-Max,Streetka,Taunus,Transit,Transit Courier,Tourneo Connect,Tourneo Courier,Tourneo Custom,Bronco,Consul,Excursion,Expedition,F-150,Flex,Ka,Ka+,Mustang Mach-E,Orion,Thunderbird,Windstar","Genesis":"G70,G80,G90,GV60,GV70,GV80,Electrified G80,Electrified GV70,G70 Shooting Brake,G80 Sport","Honda":"Accord,City,Civic,CR-V,CR-Z,FR-V,HR-V,Insight,Jazz,Legend,Prelude,e,ZR-V,CB1000 Hornet,CB1100,CB1300,CB250,CB300F,CB400,CB500,CB600F Hornet,CBF 125,CBF 500,CBF 600,CBF 1000,CBR1000RR-R,CRF1000L Africa Twin,CRF1100L Africa Twin Adventure Sports,CRF250R,CRF450R,CRF450RX,Forza 125,Forza 750,GB350,NTV 650,Pan European 1300,Silver Wing 400,ST1300,Varadero 1000,Vision 110","Hyundai":"Accent,Bayon,Coupe,Elantra,Getz,i10,i20,i30,i40,Ioniq,Ioniq 5,Ioniq 6,Kona,ix20,ix35,Matrix,Nexo,Santa Fe,Sonata,Tucson,Trajet,Veloster,Atos,Grandeur,ix55,Ioniq Electric,Ioniq Hybrid,Ioniq Plug-in,Palisade,Staria,Terracan","Infiniti":"EX,FX,G,M,Q30,Q50,Q60,QX30,QX50,QX70,EX37,FX35,FX37,FX50,QX60,QX80","Isuzu":"D-Max,Trooper,Campo,Faster,MU-X","Jaguar":"E-Pace,F-Pace,F-Type,I-Pace,S-Type,X-Type,XE,XF,XJ,XK,Daimler,Mark 2,XJ6,XJ8,XJR,XK8,XKR,X-Type Estate","Jeep":"Avenger,Cherokee,Commander,Compass,Gladiator,Grand Cherokee,Patriot,Renegade,Wrangler,CJ,Liberty,Wagoneer,Grand Wagoneer,Wrangler 4xe","Kia":"Carens,Carnival,Ceed,EV3,EV6,EV9,Niro,Optima,Picanto,Proceed,Rio,Sorento,Soul,Sportage,Stinger,Stonic,Venga,XCeed,Cerato,EV4,EV5,EV6 GT,EV9 GT-Line,K4,K5,Magentis,Opirus,Retona,Shuma,Stinger GT,Telluride","KGM":"Korando,Musso,Rexton,Tivoli,Torres,Actyon,Kyron,Musso Sports,Rodius,XLV","Lancia":"Delta,Flavia,Lybra,Musa,Phedra,Thema,Y,Ypsilon,Aurelia,Beta,Dedra,Fulvia,Gamma,Kappa,Prisma,Thesis,Zeta","Land Rover":"Defender,Discovery,Discovery Sport,Freelander,Range Rover,Range Rover Evoque,Range Rover Sport,Range Rover Velar,Defender 90,Defender 110,Defender 130,Discovery 4,Discovery 5,Freelander 2,Range Rover Classic,Range Rover Sport SV","Lexus":"CT,ES,GS,IS,LBX,LC,LFA,LM,LS,LX,NX,RC,RX,UX,GS F,IS F,LBX Morizo RR,LC Convertible,NX PHEV,RZ,SC","Lotus":"Eletre,Elise,Emira,Esprit,Evora,Exige,2-Eleven,3-Eleven,340R,Carlton,Europa,Evija,Exige Sport,Elan","Lucid":"Air,Gravity,Air Sapphire","Maserati":"Ghibli,GranCabrio,GranTurismo,Grecale,Levante,MC20,Quattroporte,Biturbo,GranSport,GranTurismo Folgore,MC12,Quattroporte VI,Shamal,Spyder","Mazda":"2,3,5,6,121,323,626,CX-3,CX-30,CX-5,CX-60,CX-7,CX-9,CX-8,CX-80,MX-30,MX-5,Premacy,RX-8,2 Hybrid,323F,929,BT-50,CX-4,CX-50,CX-90,Demio,MPV,MX-3,MX-6,Tribute","Mercedes-Benz":"190,Clase A,Clase B,Clase C,Clase CLA,Clase CLS,Clase E,Clase G,Clase GL,Clase GLA,Clase GLB,Clase GLC,Clase GLE,Clase GLS,Clase S,Clase SL,Clase SLC,Clase V,CLK,CL,CLC,EQA,EQB,EQC,EQE,EQS,EQV,GLK,ML,SLK,Sprinter,Vaneo,Viano,Vito,190E,200,220,Clase A Sedan,Clase C Coupé,Clase C Estate,Clase E All-Terrain,Clase E Coupé,Clase G 4x4²,Clase GLC Coupé,Clase GLE Coupé,Clase R,Clase S Coupé,Clase T,Clase X,CLS,GL,GLA,GLC,GLS,MB 100,SLR McLaren,SLS AMG,AMG GT,AMG GT 4 puertas,EQS SUV","MG":"3,4,5,ZS,HS,EHS,Marvel R,Cyberster,MG4,MG5,MG6,MG7,ZS EV,MG F,TF","MINI":"Clubman,Clubvan,Cooper,Countryman,Coupe,Electric,Paceman,Roadster,Aceman,Cabrio,Cooper S,Cooper SE,Countryman Electric,Countryman S,John Cooper Works","Mitsubishi":"ASX,Carisma,Colt,Eclipse Cross,Galant,Grandis,L200,Lancer,Montero,Outlander,Pajero,Pinin,Space Star,Space Wagon,3000GT,ASX PHEV,Colt CZC,Delica,i-MiEV,Lancer Evolution,Outlander PHEV,Space Runner","Nissan":"370Z,Almera,ariya,Cabstar,Evalia,GT-R,Juke,Leaf,Micra,Murano,Navara,Note,NV200,NV300,NV400,Pathfinder,Patrol,Primera,Pulsar,Qashqai,Serena,Terrano,Townstar,X-Trail,200SX,350Z,400Z,Almera Tino,Bluebird,Interstar,Maxima,Primastar,Silvia,Sunny,Terrano II,Vanette","Opel":"Adam,Agila,Ampera,Astra,Calibra,Combo,Corsa,Crossland,Grandland,GT,Insignia,Kadett,Karl,Meriva,Mokka,Movano,Omega,Signum,Tigra,Vectra,Vivaro,Zafira,Antara,Ascona,Campo,Cascada,Combo Life,Commodore,Crossland X,Frontera,Frontera Electric,Grandland X,Insignia Country Tourer,Manta,Monterey,Rekord,Senator,Speedster,Tigra TwinTop","Peugeot":"1007,106,107,108,2008,205,206,207,208,3008,301,305,306,307,308,4007,4008,405,406,407,408,5008,508,605,607,806,807,iOn,Partner,RCZ,Rifter,Traveller,Expert,Boxer,Citystar 125,Geopolis 300,Jetforce 125,Looxor 125,Speedfight 2,Speedfight 3,Speedfight 4,Sum-up 125","Polestar":"1,2,3,4,Polestar 2 BST,Polestar 5,Polestar 6","Porsche":"718 Boxster,718 Cayman,911,918,924,928,944,968,Boxster,Cayenne,Cayman,Macan,Panamera,Taycan,356,550,597,904,906,907,908,910,917,959,Boxster Spyder,Cayman GT4,Cayenne Coupe,Macan Electric,911 Dakar,911 GT3,911 Turbo,Panamera Sport Turismo","Renault":"Alaskan,Arkana,Austral,Avantime,Captur,Clio,Espace,Express,Fluence,Grand Scenic,Kadjar,Kangoo,Koleos,Laguna,Latitude,Master,Megane,Modus,Rafale,Scenic,Symbioz,Talisman,Thalia,Trafic,Twingo,Twizy,Vel Satis,Zoe,4,5,8,9,11,12,14,16,18,19,21,25,30,Alpine GTA,Caravelle,Chamade,Clio Grandtour,Clio V6,Grand Espace,Kangoo E-Tech,Laguna Coupe,Laguna Grandtour,Master E-Tech,Megane E-Tech,Modus Grand,Ondine,Rapid,Rodeo,Rafale E-Tech,Super 5,Twingo E-Tech,Wind","Rolls-Royce":"Cullinan,Dawn,Ghost,Phantom,Spectre,Wraith","Rover":"25,45,75,200,400,600,800,Streetwise,100,200 Coupe,800 Coupe,Metro,Mini,SD1","Saab":"9-3,9-5,900,9000,90,95,96,99,900 Cabrio,9-4X,9-7X","SEAT":"Alhambra,Altea,Arona,Arosa,Ateca,Cordoba,Exeo,Ibiza,Leon,Mii,Tarraco,Toledo,600,850,Marbella,Malaga,Inca,Leon ST","Škoda":"Citigo,Enyaq,Fabia,Kamiq,Karoq,Kodiaq,Octavia,Scala,Superb,Yeti,Elroq,Roomster,Rapid,100,105,110,120,Favorit,Felicia,Forman,Enyaq Coupe,Octavia RS,Superb Combi","smart":"#1,#3,Forfour,Fortwo,Roadster,Crossblade,Forfour EQ,Fortwo Cabrio,Roadster Coupe","Subaru":"BRZ,Forester,Impreza,Justy,Legacy,Levorg,Outback,Solterra,Tribeca,WRX,XV,Baja,Exiga,Legacy Outback,SVX,WRX STI","Suzuki":"Across,Alto,Baleno,Ignis,Jimny,Kizashi,Liana,S-Cross,Samurai,Splash,Swift,SX4,Vitara,Wagon R,B-King,DR 350,DR 650,DR-Z 400 SM,GSX 1100,GSX 1300R,GSX-R750,GSX-R1100,GSX-S950,GSX-S1000GT,Intruder 800,Intruder 1400,RF 600,SV650S,V-Strom 250,V-Strom 650 XT,V-Strom 800DE,V-Strom 1050DE","Tesla":"Model 3,Model S,Model X,Model Y,Cybertruck,Roadster,Semi","Toyota":"Auris,Aygo,Aygo X,Avensis,C-HR,Camry,Carina,Celica,Corolla,GR86,GR Supra,GR Yaris,Hiace,Hilux,iQ,Land Cruiser,Prius,Proace,Proace City,RAV4,Starlet,Urban Cruiser,Verso,Yaris,Alphard,Celica GT-Four,Corolla Cross,GR Corolla,Mirai,Previa,Proace Verso,Supra,Verso-S","Volkswagen":"Amarok,Arteon,Beetle,Bora,Caddy,California,Caravelle,CC,Crafter,Eos,Fox,Golf,ID.3,ID.4,ID.5,ID.7,ID.Buzz,Jetta,Lupo,Multivan,New Beetle,Passat,Phaeton,Polo,Scirocco,Sharan,T-Cross,T-Roc,Tiguan,Touareg,Touran,Transporter,Up!,Derby,ID. Buzz Cargo,ID.2all,ID.7 Tourer,Passat Alltrack,Passat CC,Polo Cross,Santana,Tayron,Taigo,XL1","Volvo":"C30,C40,C70,S40,S60,S70,S80,S90,V40,V50,V60,V70,V90,XC40,XC60,XC70,XC90,EX30,EX40,EX90,240,340,440,460,480,740,760,850,940,960,C40 Recharge,V90 Cross Country,XC40 Recharge,XC60 Recharge,XC90 Recharge","Xpeng":"G6,G9,P7,G3,P5,X9","Zeekr":"001,X,X1,001 FR,007,009,Mix,7X"},"moto":{"AEON":"Elite,Overland,Urban,Cobra 50,Cobra 100,Elite 300,Urban 350","AJP":"PR3,PR4,PR5,SPR,PR7","Aprilia":"Atlantic,Dorsoduro,ETV Caponord,Mana,Pegaso,RS 125,RS 250,RS 457,RS 660,RSV4,Shiver,SR 50,SR GT,Tuono 125,Tuono 660,Tuono V4,Area 51,CapoNord 1200,Classic 50,ETV 1000,Leonardo 125,RS 50,RS 125 GP Replica,Scarabeo 125,Scarabeo 250,SR 125,SR 150,SRV 850,Tuareg 660","Benelli":"BN 125,BN 302,Leoncino 250,Leoncino 500,Leoncino 800,TRK 251,TRK 502,TRK 702,TRK 800,502C,TNT 125,TNT 300,TNT 600,752S,902S,Leoncino 125,Leoncino 800 Trail,TRK 502 X,TRK 702 X,TNT 899,Tornado 900","Benda":"Chinchilla 300,Dark Flag 500,LFC 700,Napoleon 500,Rock 300,Rock 500,Redstone 500","Beta":"RR 2T,RR 4T,RR Motard,Xtrainer,Alp,ALP 200,ALP 4.0,RR 125,RR 200,RR 250,RR 300,RR 350,RR 390,RR 430,RR 480,RR 500","BMW":"C 400 GT,C 400 X,C 600 Sport,C 650 GT,C Evolution,F 650 GS,F 700 GS,F 750 GS,F 800 GS,F 800 R,F 850 GS,F 900 R,F 900 XR,G 310 GS,G 310 R,G 650 GS,K 1600 GT,K 1600 GTL,R  nineT,R 1100 GS,R 1150 GS,R 1200 GS,R 1250 GS,R 1300 GS,R 1300 RT,R 18,S 1000 R,S 1000 RR,S 1000 XR,C 650 Sport,F 650,F 800 GT,F 800 S,F 800 ST,F 850 GS Adventure,F 900 GS,F 900 GS Adventure,G 450 X,K 100,K 1100 LT,K 1200 R,K 1200 S,K 1300 S,R 100,R 100 GS,R 1100 R,R 1150 R,R 1200 R,R 1200 RT,R 1250 RT,R 1300 R,R 1300 GS Adventure,R nineT Scrambler,S 1000 M,M 1000 RR,M 1000 R","Brixton":"Crossfire 125,Crossfire 500,Cromwell 125,Cromwell 250,Cromwell 500,Felsberg 125,Rayburn 125,Crossfire 125 XS,Crossfire 500 X,Cromwell 1200,Felsberg 250,Felsberg 500,Rayburn 250","Can-Am":"Spyder F3,Spyder RT,Ryker,Spyder RT Limited,Spyder F3-S,Origin,Pulse","CFMOTO":"125 NK,250 NK,300 NK,300 SR,450 CL-C,450 MT,450 NK,450 SR,650 GT,650 MT,650 NK,650 TK,700 CL-X,700 MT,800 MT,800 NK,800 SR,1000 MT-X,125 CL-C,250 CL-X,500 SR,625 NK,700 CL-X Sport,700 CL-X Heritage,800 MT Explore,800 MT Sport,800 MT-X,800 NK Advanced","Daelim":"Besbi 125,Daystar 125,NS 125,S3 125,S2 125,Roadwin 125,VC 125,VS 125","Derbi":"Boulevard 125,GPR 50,GPR 125,Mulhacen 125,Rambla 125,Senda 50,Terra 125,Variant Sport,Atlantis 50,GP1 50,GP1 125,senda DRD,Terra Adventure","Ducati":"Diavel,DesertX,Hypermotard,Monster,Multistrada,Panigale V2,Panigale V4,Scrambler,Streetfighter,SuperSport,1198,1299 Panigale,848,899 Panigale,996,998,Desmosedici RR,Hypermotard 698 Mono,Monster 696,Monster 797,Monster 821,Monster 937,Multistrada V2,Multistrada V4 RS,Panigale 899,Panigale 959,Panigale V4 R,Scrambler 1100,Streetfighter V4,SuperSport 950","Fantic":"Caballero 125,Caballero 500,Caballero 700,Enduro,XX 125,XXF 250,Caballero 250,Caballero 500 Rally,Caballero 700 Rally,Imola 125,Stealth 125","FB Mondial":"HPS 125,HPS 300,Imola 125,Pagani 125,SMX 125,Spartan 125,Piega 125,SMX 300","GasGas":"EC 250,EC 300,ES 700,MC 125,MC 250,MC 450,SM 700,EC 125,EC 200,EC 350F,EC 450F,MC 350F,MC  MC 65","Gilera":"DNA 50,Fuoco 500,Nexus 300,Nexus 500,Runner 50,Runner 125,Runner 200,Runner 180,Runner VX 125,Typhoon 125","Harley-Davidson":"Breakout,Electra Glide,Fat Boy,Heritage Classic,Iron 883,LiveWire,Pan America,Road Glide,Road King,Softail,Sportster,Street Bob,Street Glide,Dyna,Electra Glide Ultra Classic,Forty-Eight,Low Rider,Pan America 1250 Special,Softail Heritage,Street 750,VRSC V-Rod","Honda":"ADV 350,CB125F,CB125R,CB300R,CB500F,CB500X,CB650F,CB650R,CB750 Hornet,CB1000R,CBR125R,CBR250R,CBR300R,CBR500R,CBR600RR,CBR650R,CBR900RR,CBR1000RR,CRF250L,CRF300L,CRF300 Rally,CRF450L,CRF1100L Africa Twin,Forza 125,Forza 250,Forza 300,Forza 350,Forza 750,GL1800 Gold Wing,Monkey,NC700X,NC750X,NT1100,PCX 125,Rebel 500,Rebel 1100,SH 125,SH 150,SH 300,SH 350,Super Cub 125,Transalp 750,X-ADV,XL750 Transalp,CB1000 Hornet,CB1100,CB1300,CB250,CB300F,CB400,CB500,CB600F Hornet,CBF 125,CBF 500,CBF 600,CBF 1000,CBR1000RR-R,CRF1000L Africa Twin,CRF1100L Africa Twin Adventure Sports,CRF250R,CRF450R,CRF450RX,GB350,NTV 650,Pan European 1300,Silver Wing 400,ST1300,Varadero 1000,Vision 110","Husqvarna":"701 Enduro,701 Supermoto,Norden 901,Svartpilen 125,Svartpilen 401,Svartpilen 801,Vitpilen 401,Vitpilen 701,401 Svartpilen,401 Vitpilen,701 Vitpilen,FE 250,FE 350,FE 450,FE 501,TE 150,TE 250,TE 300,TC 125,TC 250","Indian":"Chief,Chieftain,FTR,Scout,Springfield,Roadmaster,Challenger,Chief Bobber,Chief Dark Horse,Scout Bobber,Scout Sixty,Super Chief,Super Scout","Italjet":"Dragster 125,Dragster 200,Dragster 300","Jawa":"350,42,Perak,350 OHC,660 Sportard,Perak 350","Kawasaki":"Eliminator 500,KLE 500,KLR 650,KLV 1000,KX 250,KX 450,Ninja 125,Ninja 250,Ninja 300,Ninja 400,Ninja 500,Ninja 650,Ninja 1000SX,Ninja H2,Ninja ZX-4R,Ninja ZX-6R,Ninja ZX-10R,Ninja ZX-14R,Versys 300,Versys 650,Versys 1000,Vulcan S,W 800,Z125,Z300,Z400,Z500,Z650,Z750,Z800,Z900,Z1000,Z H2,ER-5,ER-6n,GPZ 500,GPZ 900R,KLE 650 Versys,KLR 600,KLX 250,KLX 300,Ninja 600,Ninja 750,Ninja 900,Ninja 1000,Ninja 1100SX,Versys 1100,VN 900,Vulcan 900,W 650,W 800 Cafe,Z 650 RS,Z 650 S,Z 750,Z 900 RS,Z 1000 SX,ZZR 600,ZZR 1100,ZZR 1400","Keeway":"ARN 125,Blackster 250,Cityblade 125,Fact 50,Logik 125,Outlook 125,RKS 125,Superlight 125,Vieste 300,K-Light 125,K-Light 202,Vieste 125,Vieste 300 XDV","KTM":"125 Duke,200 Duke,250 Duke,390 Duke,690 Duke,790 Duke,890 Duke,990 Duke,1290 Super Duke,RC 125,RC 200,RC 390,RC 8C,390 Adventure,790 Adventure,890 Adventure,1290 Super Adventure,250 EXC,300 EXC,350 EXC-F,450 EXC-F,500 EXC-F,1050 Adventure,1090 Adventure,1190 Adventure,125 Enduro R,125 SMC R,390 Enduro R,390 SMC R,690 Enduro R,690 SMC R,790 Adventure R,890 SMT,990 Adventure,1290 Super Adventure R,1290 Super Adventure S,1290 Super Duke GT,250 SX,300 SX,350 SX-F,450 SX-F","Kymco":"Agility 50,Agility 125,AK 550,DTX 125,DTX 360,Downtown 125,Downtown 350,Grand Dink 125,Like 125,People S 125,Super Dink 125,Super Dink 350,Xciting 400,Agility City 125,AK 550 Premium,Downtown 300i,Grand Dink 250,People 250,People GT 300,Super Dink 125i,Super Dink 300i,Venox 250,X-Town 125,X-Town 300","Lambretta":"V50,V125,V200,X125,X300,G350 Special","Macbor":"Eight Mile 125,Fun 125,Johnny Be Good 125,Montana XR1,Montana XR5,Rockster 125,Eight Mile 500,Montana XR3,Montana XR5 510,Rockster 410","Malaguti":"Dune 125,Madison 300,Monte Pro 125,XSM 125,Madison 125,Madison 400,Spidermax 500","Mash":"Black Seven 125,Five Hundred,Seventy 125,Side Force,Two Fifty,Dirt Track 125,Force 400,Seventy 250,TT40","MBK":"Booster,BW's,Doodo,Flame,Skyliner,Nitro,Skyliner 125,Thunder","Montesa":"Cota 4RT,Cota 301RR,Cota 125,Cota 315R,Cota 4RT 260,Enduro 360","Moto Guzzi":"California,Griso,Norge,V7,V9,V85 TT,V100 Mandello,850 Le Mans,Audace,California 1400,Daytona,Griso 8V,Stelvio 1200,V7 Stone,V7 Special,V85 TT Travel","Moto Morini":"Calibro,Corsaro,Granpasso,Seiemmezzo,X-Cape,3 1/2,1200 Corsaro,1200 Granpasso,X-Cape 650,X-Cape 700","MV Agusta":"Brutale,F3,F4,Lucky Explorer,Rivale,Turismo Veloce,F4 1000,Brutale 800,Brutale 1000,Dragster 800,Superveloce 800,Turismo Veloce Lusso","NIU":"MQi,NQi,RQi,BQi,CQi,Gova 3,UQi","Orcal":"Astor 125,SK 01,SK 03,Tabor 125,Astor 300,Flat 4,SK 03 300","Peugeot":"Belville 125,Django 125,Jet Force,Kisbee 50,Metropolis 400,Tweet 125,XP400,Citystar 125,Geopolis 300,Jetforce 125,Looxor 125,Speedfight 2,Speedfight 3,Speedfight 4,Sum-up 125","Piaggio":"Beverly 300,Beverly 400,Fly 125,Liberty 50,Liberty 125,Medley 125,MP3 300,MP3 400,MP3 500,MP3 530,Typhoon 50,X10,Zip 50,Beverly 125,Beverly 350,Hexagon 125,Liberty 150,Medley 150,MP3 250,MP3 350,MP3 400 HPE,MP3 500 LT,NRG 50,Runner 50,Skipper 125,Typhoon 125,X7,X8,X9","QJMotor":"Fort 4.0,SRK 125,SRK 400,SRK 600,SRK 800,SRV 300,SRV 550,SRT 550,SRT 700,SRT 800,SRK 125 S,SRK 300,SRK 700,SRK 900,SRV 125,SRV 700,SRT 600,SRT 700 SX,SRT 900,SX 125","Rieju":"Aventura 500,MRT 50,MRT 125,Marathon 125,MR 300,RS3,Tango 125,Aventura 125,Aventura 307,Century 125,Marathon 200,MR 250,MR 450,MX 50,Tango 50","Royal Enfield":"Bullet 350,Classic 350,Continental GT 650,Himalayan 411,Himalayan 450,Hunter 350,Interceptor 650,Meteor 350,Super Meteor 650,Shotgun 650,Bullet 500,Classic 500,Continental GT 535,Electra 350,Electra 500,Goan Classic 350,Himalayan 650,Interceptor Bear 650,Scram 411,Scram 440","Segway":"E125S,E300SE,E110S,E125,E250S","Sherco":"SE 125,SE 250,SE 300,SEF 250,SEF 300,SEF 450,SM 125,SE 125 Factory,SE 250 Factory,SE 300 Factory,SEF 300 Factory,SEF 450 Factory,ST 125,ST 250,ST 300","Silence":"S01,S02,S04,S01+,S01 Connected,S02 Low Speed,S02 High Speed,S03","SWM":"Ace of Spades,Gran Milano,RS 125R,RS 300R,Superdual,Tourismo,Gran Turismo 440,RS 500 R,Silver Vase 650,Superdual X","SYM":"ADX 125,ADX 300,CruiSym 300,Jet 14,Jet X,Joymax Z+,Joyride 125,Maxsym 400,Orbit 50,Symphony 50,Symphony 125,Cruisym 125,Jet 4 RX,Jet X 125,Joymax 300,Maxsym TL 508,Symphony ST 125,Wild 125","Suzuki":"Address 110,Bandit 600,Bandit 650,Bandit 1200,Burgman 125,Burgman 200,Burgman 400,Burgman 650,DL 650 V-Strom,DL 800 V-Strom,DL 1050 V-Strom,DR-Z400,GS500,GSF 650,GSX-8R,GSX-8S,GSX-R125,GSX-R600,GSX-R750,GSX-R1000,GSX-S125,GSX-S750,GSX-S1000,Hayabusa,Katana,SV650,VanVan 125,B-King,DR 350,DR 650,DR-Z 400 SM,GSX 1100,GSX 1300R,GSX-R1100,GSX-S950,GSX-S1000GT,Intruder 800,Intruder 1400,RF 600,SV650S,V-Strom 250,V-Strom 650 XT,V-Strom 800DE,V-Strom 1050DE","Super Soco":"CPx,TC,TS,TSx,CUx,TC Max,TS Street Hunter","Triumph":"Bonneville Bobber,Bonneville Speedmaster,Bonneville T100,Bonneville T120,Daytona 660,Daytona 675,Rocket 3,Scrambler 400,Scrambler 900,Scrambler 1200,Speed 400,Speed Triple,Street Triple,Street Twin,Thruxton,Tiger 660,Tiger 800,Tiger 850,Tiger 900,Tiger 1200,Trident 660,Bonneville T100 Black,Bonneville T120 Black,Daytona  Moto2 765,Daytona 955i,Explorer 1200,Legend TT,Speed Four,Speed Triple 1050,Speed Triple 1200 RS,Street Scrambler,Street Triple 765,Tiger 1050,Tiger 800 XC,Tiger 900 GT,Tiger 900 Rally,Tiger Sport 660,Tiger Sport 800","Ural":"Gear Up,cT,M70,Retro,T","Vespa":"946,Elettrica,GTS 125,GTS 250,GTS 300,GTV,Primavera 50,Primavera 125,Primavera 150,Sprint 50,Sprint 125,Sprint 150,ET2,ET4,GTS Super 300,GT 125,GT 200,GT 250,LX 50,LX 125,PK 50,PK 125,PX 125,PX 200","Vmoto":"CPx,CUx,Stash,CPx Explorer,VS1","Voge":"300AC,300DS,300R,500AC,500DS,650DS,650DSX,900DSX,SR1,SR4,SR16,300 Rally,525DSX,525R,525RR,625DSX,650R,DS900X,SR3,SR4 Max,SR16 125,SR16 200","Yamaha":"Aerox 50,MT-03,MT-07,MT-09,MT-10,NMAX 125,NMAX 155,TDM 900,TMAX 500,TMAX 530,TMAX 560,Tracer 7,Tracer 9,Tricity 125,Tricity 300,TT-R 125,XJ6,XMAX 125,XMAX 250,XMAX 300,XSR 700,XSR 900,YBR 125,YZF-R125,YZF-R3,YZF-R6,YZF-R7,YZF-R1,Tenere 700,125 XSR,125 MT,125 Tricity,125 NMAX,125 XMAX,125 YZF-R,250 Majesty,250 XMAX,350 Majesty,400 Majesty,450 MT,500 TMAX,600 Fazer,600 FZ6,600 XJ,600 XT,650 Drag Star,660 Tenere,700 Raptor,750 Super Tenere,900 Diversion,900 FZ,900 Tracer,1000 Fazer,1000 FZ1,1000 R1,1100 Bulldog,1200 Super Tenere,1300 FJR,DT 125,Majesty 400,WR 125,WR 250,WR 450,XJ 900,XJR 1300,XT 660,XT 1200,Zuma","Zero":"DS,DSR,FX,SR,SR/F,SR/S,DSR/X,FXE,S,SF,SR-X","Zontes":"125 D,125 G,125 M,125 U,125 X,310 T,310 V,310 X,350 D,350 E,350 R,350 T,350 X,703 F,703 RR,125 C,125 GK,125 U1,310 R,310 T2,350 GK,350 X1,368 G,368 K,368 Q"}};
+const IC={car:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17H3v-5l2-5h14l2 5v5h-2M3 12h18M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>',moto:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.500" cy="16" r="3.500"/><circle cx="18.500" cy="16" r="3.500"/><path d="M5.500 16L9 10h6l3.500 6M12 16h-1.500L9 10M15 10l-1.500-4H11"/></svg>',edit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>',fuel:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17M3 21h14M7 6h6v5H7zM16 8h2l2 2v7a2 2 0 0 0 4 0v-5l-2-2"/></svg>',cal:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 13h3M8 17h2"/></svg>',file:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>'};
+const T=['Reparación','Mantenimiento','ITV','Seguro','Factura','Repostaje','Otro'];
+// Modelo de recordatorio independiente del historial. Mantener campos simples/serializables facilita su migración a Android.
+function normalizeReminder(x){return {id:String(x.id),v:String(x.v||''),type:String(x.type||'custom'),title:String(x.title||x.t||'Recordatorio'),dueDate:String(x.dueDate||x.date||''),dueKm:x.dueKm==null?'':String(x.dueKm),repeatUnit:String(x.repeatUnit||'none'),repeatEvery:Math.max(1,parseInt(x.repeatEvery,10)||1),leadDays:Math.max(0,parseInt(x.leadDays==null?30:x.leadDays,10)||0),leadKm:Math.max(0,parseInt(x.leadKm==null?1000:x.leadKm,10)||0),enabled:x.enabled!==false,notes:String(x.notes||''),createdAt:String(x.createdAt||new Date().toISOString()),updatedAt:String(x.updatedAt||new Date().toISOString()),lastCompletedAt:String(x.lastCompletedAt||''),sourceDocId:String(x.sourceDocId||'')}}
+let S={v:[],r:[],k:[],m:[]},view='i',cm=new Date(),sel='',fv='',fq='',ft='',vehiclePhotoDraft='';
+try{const raw=JSON.parse(localStorage.getItem('garage'));if(raw&&Array.isArray(raw.v)&&Array.isArray(raw.r)){S={v:raw.v.filter(x=>x&&typeof x==='object'&&x.id),r:raw.r.filter(x=>x&&typeof x==='object'&&x.id),k:Array.isArray(raw.k)?raw.k.filter(x=>x&&typeof x==='object'&&x.id):[],m:Array.isArray(raw.m)?raw.m.filter(x=>x&&typeof x==='object'&&x.id).map(normalizeReminder):[]}}}catch(e){S={v:[],r:[],k:[],m:[]}}
+S.k=S.k||[];
+const $=s=>document.querySelector(s);
+const safeImage=value=>{const v=String(value||'');return /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(v)?v:'';};
+const save=()=>{try{localStorage.setItem('garage',JSON.stringify(S));return true}catch(e){toast('No se pudieron guardar los datos. Descarga una copia de seguridad.');return false}};
+// Archivos adjuntos se guardan en IndexedDB para no llenar el localStorage.
+let fileDB;
+function dbFiles(){return new Promise((resolve,reject)=>{if(fileDB)return resolve(fileDB);const req=indexedDB.open('MiGarajeFiles13',1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('files')){const st=db.createObjectStore('files',{keyPath:'id'});st.createIndex('vehicle','v',{unique:false})}};req.onsuccess=()=>{fileDB=req.result;resolve(fileDB)};req.onerror=()=>reject(req.error||new Error('No se pudo abrir el almacén de archivos'))})}
+function fileReq(mode,fn){return dbFiles().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction('files',mode),st=tx.objectStore('files');let result;try{result=fn(st)}catch(e){reject(e);return}tx.oncomplete=()=>resolve(result&&result.result);tx.onerror=()=>reject(tx.error||new Error('Error guardando archivos'));tx.onabort=()=>reject(tx.error||new Error('Operación cancelada'))}))}
+function allFiles(){return dbFiles().then(db=>new Promise((resolve,reject)=>{const req=db.transaction('files','readonly').objectStore('files').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)}))}
+function putFile(o){return fileReq('readwrite',st=>st.put(o))}
+function deleteFile(id){return fileReq('readwrite',st=>st.delete(id))}
+function clearFiles(){return fileReq('readwrite',st=>st.clear())}
+function fileSize(n){if(n<1024)return n+' B';if(n<1024*1024)return (n/1024).toFixed(1)+' KB';return (n/1024/1024).toFixed(1)+' MB'}
+function fileIcon(){return '<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>'}
+function safeName(n){return String(n||'archivo').replace(/[\\/:*?"<>|]/g,'_')}
+
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const fmt=s=>s?s.split('-').reverse().join('/'):'';
+const eur=n=>(+n||0).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const a=(n,...p)=>'data-a="'+n+'" data-p="'+esc(JSON.stringify(p))+'"';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const V=id=>S.v.find(x=>x.id==id);
+const vn=id=>{const v=V(id);return v?v.brand+' '+v.model:'—'};
+const km=v=>Math.max(+v.km||0,...S.r.filter(r=>r.v==v.id).map(r=>+r.km||0));
+function toast(t){const e=$('#t');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
+let pend='';function sure(k){if(pend==k)return true;pend=k;toast('Pulsa otra vez para confirmar');setTimeout(()=>pend='',3000);return false}
+function go(v){view=v;render()}
+function closeM(){$('#md').innerHTML=''}
+function modal(h){$('#md').innerHTML='<div class="md"><section class="sh" role="dialog" aria-modal="true" aria-labelledby="dialog-title">'+h+'</section></div>';const title=$('#md .sh h2');if(title){title.id='dialog-title';title.tabIndex=-1;title.focus()}labelControls($('#md .sh'));} 
+function labelControls(root){if(!root)return;root.querySelectorAll('input,select,textarea').forEach(el=>{if(el.type==='hidden')return;let label=el.id&&root.querySelector('label[for="'+CSS.escape(el.id)+'"]');if(!label){let prev=el.previousElementSibling;if(prev&&prev.tagName==='LABEL'){if(!el.id)el.id='field-'+Math.random().toString(36).slice(2,9);prev.htmlFor=el.id;label=prev;}}if(!label&&!el.hasAttribute('aria-label')&&!el.getAttribute('aria-labelledby')){const hint=el.getAttribute('placeholder')||el.getAttribute('title')||el.name||el.id||'Campo';el.setAttribute('aria-label',hint)}})}
+function render(){
+ $('#m').innerHTML=({i:rI,v:rV,h:rH,c:rC,s:rS}[view]||rI)();labelControls($('#m'));shAnimate();fitNames();
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==view));
+}
+function dateDues(v){
+ const by={},now=today();
+ S.r.filter(r=>r.v==v.id&&r.n&&/^\d{4}-\d{2}-\d{2}$/.test(r.n)).forEach(r=>{(by[r.t]=by[r.t]||[]).push(r)});
+ return Object.values(by).map(a=>{const future=a.filter(r=>r.n>=now).sort((x,y)=>x.n.localeCompare(y.n));return future[0]||a.filter(r=>r.n<now).sort((x,y)=>y.n.localeCompare(x.n))[0]}).filter(Boolean);
+}
+function dues(v){return dateDues(v).sort((a,b)=>a.n.localeCompare(b.n)).slice(0,2);
+}
+function rV(){
+ let h='<button class="w" data-a="openV">Añadir vehículo</button>';
+ if(!S.v.length)h+='<div class="empty"><p>Aún no tienes vehículos. Añade el primero para llevar sus gastos y avisos.</p></div>';
+ S.v.forEach(v=>{
+  const tot=S.r.filter(r=>r.v==v.id).reduce((a,r)=>a+(+r.c||0),0);
+  const d=dues(v).map(r=>'<div class="al-l '+(r.n<today()?'red':ds(r.n)<=60?'amb':'grn')+'">'+(r.n<today()?'Vencido: ':'Próximo: ')+esc(r.t)+', '+fmt(r.n)+'</div>').join('');
+  const sub=[v.year,v.type=='moto'&&v.cc?v.cc+' cc':''].filter(Boolean).map(esc).join(', ');
+  h+='<div class="card veh"><div class="bd"><div class="tt">'+(v.photo?'<img class="vphoto" src="'+safeImage(v.photo)+'" alt="Foto de '+esc(v.brand+' '+v.model)+'">':'<span class="vic">'+IC[v.type=='moto'?'moto':'car']+'</span>')+'<div class="nm"><h2>'+esc(v.brand)+' '+esc(v.model)+'</h2><div class="mu">'+(sub||(v.type=='moto'?'Moto':'Coche'))+'</div></div><button class="i" aria-label="Editar vehículo" '+a('openV',v.id)+'>'+IC.edit+'</button></div>'
+  +(v.plate?'<div class="meta"><span class="plate"><i>E</i><span>'+esc(v.plate)+'</span></span></div>':'')
+  +'<div class="figs"><div><span class="mu">Kilómetros</span><b>'+km(v).toLocaleString('es-ES')+'</b></div><div><span class="mu">Gasto total</span><b>'+eur(tot)+'</b></div></div>'+d+'<div class="al-l">'+kr(v)+'</div>'+cs(v)+'</div>'
+  +'<div class="acts v4-acts"><button class="v4-main" '+a('openR','',v.id)+'>+ Nuevo registro</button><button class="g" '+a('viewVehicle',v.id)+'>Ver ficha</button></div></div>';
+ });
+ return h;
+}
+function hL(){
+ const q=fq.toLowerCase();
+ const l=S.r.filter(r=>(!fv||r.v==fv)&&(!ft||r.t==ft)&&(!q||[r.t,r.x,r.f,vn(r.v),r.d].join(' ').toLowerCase().includes(q))).sort((x,y)=>x.d<y.d?1:-1);
+ return '<p class="mu">'+l.length+' registros · Total: <b>'+eur(l.reduce((s,r)=>s+(+r.c||0),0))+'</b></p>'+l.map(r=>rec(r)).join('');
+}
+function rH(){
+ return '<div class="row" style="margin-bottom:8px;flex-wrap:wrap"><select data-ch="filt"><option value="">Todos los vehículos</option>'+S.v.map(v=>'<option value="'+v.id+'"'+(fv==v.id?' selected':'')+'>'+esc(v.brand+' '+v.model)+'</option>').join('')+'</select><button data-a="openR">Añadir</button><button class="g" data-a="openImport">Importar historial</button></div>'
+ +'<div class="row" style="margin-bottom:10px"><input placeholder="Buscar…" aria-label="Buscar en el historial" value="'+esc(fq)+'" data-in="q"><select data-ch="ftype" style="width:48%;flex:none"><option value="">Todos los tipos</option>'+T.map(t=>'<option'+(ft==t?' selected':'')+'>'+t+'</option>').join('')+'</select></div><div id="hl">'+hL()+'</div>';
+}
+function rec(r){
+ const fuel=r.t==='Repostaje'&&(+r.l>0)?' · '+eur((+r.c||0)/(+r.l))+'/L':'';
+ return '<div class="card rec" '+a('openR',r.id)+'><div class="row"><b>'+esc(r.t)+'</b><span class="amt">'+eur(r.c)+'</span></div><div class="mu">'+fmt(r.d)+' · '+esc(vn(r.v))+(r.k?' · '+(+r.k).toLocaleString('es-ES')+' km':'')+(r.f?' · Fra. '+esc(r.f):'')+(+r.l>0?' · '+r.l+' L':'')+fuel+'</div>'
+ +(r.x?'<div style="margin-top:6px">'+esc(r.x)+'</div>':'')+(r.n?'<div class="'+(r.n<today()?'red':'grn')+'" style="margin-top:6px">Próxima: '+fmt(r.n)+'</div>':'')+'</div>';
+}
+function rC(){
+ const y=cm.getFullYear(),m=cm.getMonth(),off=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),ev={};
+ S.r.forEach(r=>{(ev[r.d]=ev[r.d]||[]).push({r,k:'d'});if(r.n)(ev[r.n]=ev[r.n]||[]).push({r,k:'n'})});
+ S.m.filter(r=>r.enabled&&r.dueDate).forEach(r=>{(ev[r.dueDate]=ev[r.dueDate]||[]).push({r,k:'m'})});
+ if(!sel)sel=today();
+ let h='<div class="row" style="margin-bottom:10px"><button class="g" data-a="prev" aria-label="Mes anterior">‹</button><b class="mes">'+cm.toLocaleDateString('es-ES',{month:'long',year:'numeric'})+'</b><button class="g" data-a="next" aria-label="Mes siguiente">›</button></div><div class="cal">';
+ 'LMXJVSD'.split('').forEach(c=>h+='<div class="h">'+c+'</div>');
+ for(let i=0;i<off;i++)h+='<div></div>';
+ for(let d=1;d<=n;d++){
+  const s=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),e=ev[s]||[];
+  h+='<div class="dy'+(s==sel?' sl':'')+(s==today()?' td':'')+'" '+a('pick',s)+'>'+d+'<br>'
+  +(e.some(x=>x.k=='d')?'<span class="dot" style="background:var(--ok)"></span>':'')+(e.some(x=>x.k=='n')?'<span class="dot" style="background:var(--due)"></span>':'')+'</div>';
+ }
+ h+='</div><p class="mu"><span class="dot" style="background:var(--ok)"></span> Hecho &nbsp; <span class="dot" style="background:var(--due)"></span> Próxima fecha (ITV, revisión…)</p>';
+ h+='<div class="row" style="margin:8px 0"><h2>'+fmt(sel)+'</h2><button '+a('openR','','',sel)+'>Nuevo registro</button></div>';
+ h+='<div class="row" style="margin:8px 0"><b>Recordatorios</b><button class="g" '+a('openReminder','',S.v[0]?.id||'',sel)+'>+ Nuevo recordatorio</button></div>';
+ const e=ev[sel]||[];
+ if(!e.length)h+='<p class="mu">Nada este día.</p>';
+ e.forEach(x=>{if(x.k=='m'){h+='<div class="card" '+a('openReminder',x.r.id)+'><b>'+esc(x.r.title)+'</b><div class="mu">'+esc(vn(x.r.v))+' · Recordatorio'+(x.r.dueKm?' · '+nf(x.r.dueKm)+' km':'')+'</div></div>'}else h+=(x.k=='n'?'<p class="red" style="margin:4px 0">Toca: ':'')+(x.k=='n'?esc(x.r.t)+' de '+esc(vn(x.r.v))+'</p>':rec(x.r))});
+ h+='<h2 class="sec">Todos los recordatorios</h2>';
+ const rr=S.m.slice().sort((a,b)=>(a.dueDate||'9999').localeCompare(b.dueDate||'9999'));
+ h+=rr.length?'<div class="list">'+rr.map(r=>'<div class="due '+(!r.enabled?'':'v'+(r.dueDate&&r.dueDate<today()?0:r.dueDate&&ds(r.dueDate)<=60?1:2))+'" '+a('openReminder',r.id)+'><div><b>'+esc(r.title)+'</b><span class="mu">'+esc(vn(r.v))+' · '+(r.enabled?'Activo':'Pausado')+'</span></div><span class="st8">'+(r.dueDate?fmt(r.dueDate):'Sin fecha')+(r.dueKm?' <br>'+nf(r.dueKm)+' km':'')+'</span></div>').join('')+'</div>':'<p class="mu">Aún no has creado recordatorios.</p>';
+ return h;
+}
+function fillBrands(){syncBody();
+ const t=$('#vt').value;
+ $('#bl').innerHTML=Object.keys(B[t]).sort().map(b=>'<option value="'+b+'">').join('');
+ $('#cw').style.display=t=='moto'?'block':'none';fillModels();
+}
+function fillModels(){
+ const t=$('#vt').value,b=$('#vb').value;
+ $('#ml').innerHTML=(B[t][b]||'').split(',').filter(Boolean).map(x=>'<option value="'+x+'">').join('');
+}
+function openV(id){
+ const v=V(id)||{type:'car'};vehiclePhotoDraft=v.photo||'';
+ modal('<h2>'+(id?'Editar':'Nuevo')+' vehículo</h2>'
+ +'<label>Foto del vehículo</label><input id="vphotoFile" type="file" accept="image/*"><img id="vphotoPreview" class="photo-preview"'+(vehiclePhotoDraft?' src="'+safeImage(vehiclePhotoDraft)+'"':' style="display:none"')+' alt="Vista previa de la foto"><div class="row" style="margin-top:6px"><button type="button" class="g" data-a="removeVehiclePhoto">Quitar foto</button></div>'
+ +'<label>Tipo</label><select id="vt" data-ch="fillBrands"><option value="car"'+(v.type=='car'?' selected':'')+'>Coche</option><option value="moto"'+(v.type=='moto'?' selected':'')+'>Moto</option></select>'
+ +'<label>Marca (elige o escribe otra)</label><input id="vb" list="bl" value="'+esc(v.brand)+'" data-in="fillModels">'
+ +'<label>Modelo (elige o escribe otro)</label><input id="vm" list="ml" value="'+esc(v.model)+'">'
+ +'<div id="cw"><label>Cilindrada (cc)</label><input id="vc" type="number" inputmode="numeric" list="cc" value="'+esc(v.cc)+'"></div>'
+ +'<label>Año</label><input id="vy" type="number" inputmode="numeric" value="'+esc(v.year)+'">'
+ +'<label>Matrícula</label><input id="vp" value="'+esc(v.plate)+'">'
+ +'<label>Kilómetros actuales</label><input id="vk" type="number" inputmode="numeric" value="'+esc(v.km)+'">'
+ +'<h3 class="sec">Ficha técnica</h3>'
+ +'<label>Combustible</label><select id="vf"><option value="">Sin indicar</option>'+['Gasolina','Diésel','Híbrido','Híbrido enchufable','Eléctrico','GLP','GNC','Otro'].map(x=>'<option'+(v.fuel==x?' selected':'')+'>'+x+'</option>').join('')+'</select>'
+ +'<label>Potencia (CV)</label><input id="vpow" type="number" value="'+esc(v.power)+'">'
+ +'<label>Motor / versión</label><input id="veng" value="'+esc(v.engine)+'">'
+ +'<label>Color</label><input id="vcol" value="'+esc(v.color)+'">'
+ +'<label>Color de pintura (para el escaparate)</label><div class="sws">'+PAINTS.map(p=>'<button type="button" class="swb" title="'+p.n+'" aria-label="'+p.n+'" style="background:'+p.h+'" '+a('pickPaint',p.h)+'></button>').join('')+'</div><input id="vpaint" type="color" value="'+paintOf(v.id?v:{})+'">'
+ +'<label>Carrocería (para la silueta)</label><select id="vbody">'+[['turismo','Turismo'],['suv','SUV'],['moto','Moto'],['scooter','Scooter']].map(x=>'<option value="'+x[0]+'"'+((v.body||(v.type=='moto'?'moto':'turismo'))==x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select>'
+ +'<label style="display:flex;gap:10px;align-items:center"><input id="vsil" type="checkbox" style="width:22px;min-height:0"'+(v.useSil?' checked':'')+'>Usar silueta aunque tenga foto</label>'
+ +'<label>Nº de bastidor (VIN)</label><input id="vvin" value="'+esc(v.vin)+'">'
+ +'<label>Fecha de compra</label><input id="vpurch" type="date" value="'+esc(v.purchaseDate)+'">'
+ +'<label>Precio de compra (€)</label><input id="vprice" type="number" step="0.01" value="'+esc(v.purchasePrice)+'">'
+ +'<label>Notas</label><textarea id="vnotes" rows="3">'+esc(v.notes)+'</textarea>'
+ +'<div class="row" style="margin-top:16px"><button '+a('saveV',id||'')+'>Guardar</button>'+(id?'<button class="d" '+a('delV',id)+'>Borrar</button>':'')+'<button class="g" data-a="closeM">Cancelar</button></div>');
+ fillBrands();
+}
+function removeVehiclePhoto(){vehiclePhotoDraft='';const p=$('#vphotoPreview');if(p){p.removeAttribute('src');p.style.display='none'}const f=$('#vphotoFile');if(f)f.value=''}
+function hasAlpha(d){for(let i=3;i<d.length;i+=4)if(d[i]<250)return true;return false}
+function encodePhoto(c,img){
+ if(!hasAlpha(c.getContext('2d').getImageData(0,0,c.width,c.height).data))return c.toDataURL('image/jpeg',.72);
+ let url=c.toDataURL('image/png');
+ while(url.length>900000&&c.width>240){c.width=Math.round(c.width*.8);c.height=Math.round(c.height*.8);c.getContext('2d').drawImage(img,0,0,c.width,c.height);url=c.toDataURL('image/png')}
+ return url;
+}
+function loadVehiclePhoto(file){if(!file)return;if(!file.type.startsWith('image/'))return toast('Selecciona una imagen');const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const max=720,scale=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);vehiclePhotoDraft=encodePhoto(c,img);const p=$('#vphotoPreview');if(p){p.src=vehiclePhotoDraft;p.style.display='block'}toast('Foto preparada. Pulsa Guardar para conservarla')};img.onerror=()=>toast('No se pudo procesar la imagen');img.src=String(reader.result||'')};reader.onerror=()=>toast('No se pudo leer la imagen');reader.readAsDataURL(file)}
+function saveV(id){
+ const o={id:id||uid(),type:$('#vt').value,brand:$('#vb').value.trim(),model:$('#vm').value.trim(),cc:$('#vc').value,year:$('#vy').value,plate:$('#vp').value.trim().toUpperCase(),km:$('#vk').value,fuel:$('#vf').value,power:$('#vpow').value,engine:$('#veng').value.trim(),color:$('#vcol').value.trim(),vin:$('#vvin').value.trim().toUpperCase(),purchaseDate:$('#vpurch').value,purchasePrice:$('#vprice').value,notes:$('#vnotes').value.trim(),photo:vehiclePhotoDraft,paint:$('#vpaint').value,body:$('#vbody').value,useSil:$('#vsil').checked};
+ if(!o.brand||!o.model)return toast('Pon marca y modelo');
+ if(o.type!='moto')o.cc='';
+ const i=S.v.findIndex(x=>x.id==id);i>=0?S.v[i]=o:S.v.push(o);
+ save();closeM();render();
+}
+function viewVehicle(id){
+ const v=V(id);if(!v)return;
+ const records=S.r.filter(r=>r.v==id).sort((a,b)=>b.d.localeCompare(a.d));
+ const total=records.reduce((n,r)=>n+(+r.c||0),0),fuel=records.filter(r=>r.t=='Repostaje');
+ const fields=[['Tipo',v.type=='moto'?'Moto':'Coche'],['Matrícula',v.plate],['Año',v.year],['Cilindrada',v.cc? v.cc+' cc':''],['Combustible',v.fuel],['Potencia',v.power?v.power+' CV':''],['Motor / versión',v.engine],['Color',v.color],['VIN',v.vin],['Fecha de compra',fmt(v.purchaseDate)],['Precio de compra',v.purchasePrice?eur(v.purchasePrice):'']];
+ const row=(label,value)=>value?'<div class="row"><span class="mu">'+esc(label)+'</span><b>'+esc(value)+'</b></div>':'';
+ modal((v.photo?'<img class="photo-preview" style="max-height:220px" src="'+safeImage(v.photo)+'" alt="Foto del vehículo">':'')+'<h2 style="margin-top:10px">'+esc(v.brand+' '+v.model)+'</h2><p class="mu">Ficha del vehículo</p>'
+ +'<div class="st"><div class="card"><b>'+nf(km(v))+' km</b><span class="mu">Kilometraje</span></div><div class="card"><b>'+eur(total)+'</b><span class="mu">Gasto registrado</span></div></div>'
+ +'<div class="card">'+fields.map(x=>row(x[0],x[1])).join('')+'</div>'
+ +(v.notes?'<div class="card"><b>Notas</b><p>'+esc(v.notes)+'</p></div>':'')
+ +'<h2 class="sec">Avisos por kilómetros</h2><div class="card">'+(kr(v)||'<span class="mu">Sin avisos de km</span>')+'</div><button class="g" '+a('openK','',id)+'>+ Nuevo aviso por km</button>'
+ +'<h2 class="sec">Últimos registros</h2>'+(records.slice(0,5).map(rec).join('')||'<p class="mu">Todavía no hay registros.</p>')+'<button class="g" '+a('vhist',id)+'>Ver historial completo</button>'
+ +'<h2 class="sec">Documentos, fotos y facturas</h2><div id="vfiles" class="fileempty">Cargando archivos…</div>'
+ +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="g" '+a('printVehicle',id)+'>Imprimir / Guardar PDF</button><button '+a('openD',id,'')+'>Adjuntar archivo</button><button class="g" '+a('openV',id)+'>Editar ficha</button><button class="g" '+a('openR','',id)+'>Añadir registro</button><button class="g" '+a('closeM')+'>Cerrar</button></div>');
+ loadVehicleFiles(id);
+}
+function loadVehicleFiles(id){
+ const box=$('#vfiles');if(!box)return;
+ allFiles().then(files=>{const el=$('#vfiles');if(!el)return;const arr=files.filter(f=>f.v==id).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ if(!arr.length){el.className='fileempty';el.textContent='Todavía no hay archivos adjuntos.';return}
+ el.className='filegrid';el.innerHTML=arr.map(f=>{const url=URL.createObjectURL(f.blob),isImg=(f.blob&&f.blob.type||'').startsWith('image/'),left=f.expiryDate?Math.ceil((new Date(f.expiryDate+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000):null,expiry=f.expiryDate?'<small style="color:'+(left<0?'var(--due)':left<=30?'var(--wr)':'var(--ok)')+';font-weight:600">'+(left<0?'Caducado hace '+Math.abs(left)+' días':left===0?'Caduca hoy':'Caduca el '+fmt(f.expiryDate))+'</small>':'';return '<article class="filecard"><div class="filethumb">'+(isImg?'<img src="'+url+'" alt="">':fileIcon())+'</div><div class="fileinfo"><b>'+esc(f.name)+'</b><small>'+esc(f.kind||'Documento')+' · '+esc(f.date||'')+'</small>'+expiry+'<small>'+fileSize(f.blob.size)+'</small><div class="row"><a href="'+url+'" download="'+esc(safeName(f.name))+'" style="font-size:13px">Abrir/descargar</a><button class="d" data-a="delD" data-p="[&quot;'+f.id+'&quot;,&quot;'+id+'&quot;]">Borrar</button></div></div></article>'}).join('');
+ }).catch(()=>{const el=$('#vfiles');if(el){el.className='fileempty';el.textContent='No se pudieron cargar los archivos. Comprueba que el navegador permita almacenamiento local.'}})
+}
+function openD(id,recordId){
+ const v=V(id);if(!v)return;
+ modal('<h2>Adjuntar documento</h2><p class="mu">Se guardará en este vehículo. Si indicas una fecha de caducidad, Mi Garaje creará automáticamente un aviso en la Agenda con 30 días de antelación.</p>'
+ +'<label>Tipo de documento</label><select id="dk">'+['ITV','Póliza / seguro','Impuesto de circulación','Permiso de circulación','Ficha técnica','Factura','Foto','Informe / revisión','Documento','Otro'].map(x=>'<option>'+x+'</option>').join('')+'</select>'
+ +'<label>Fecha del documento</label><input id="dd" type="date" value="'+today()+'">'
+ +'<label>Fecha de caducidad (opcional)</label><input id="dx" type="date"><p class="mu">Al guardar, se añadirá un recordatorio automático 30 días antes del vencimiento. Puedes gestionarlo desde Agenda.</p>'
+ +'<label>Relacionar con un registro (opcional)</label><select id="dr"><option value="">Sin registro concreto</option>'+S.r.filter(r=>r.v==id).sort((a,b)=>b.d.localeCompare(a.d)).map(r=>'<option value="'+r.id+'"'+(r.id==recordId?' selected':'')+'>'+esc(r.d+' · '+r.t+(r.x?' · '+r.x:''))+'</option>').join('')+'</select>'
+ +'<label>Descripción (opcional)</label><input id="dn" placeholder="Ej. Seguro a terceros, ITV favorable…">'
+ +'<label>Seleccionar archivo(s)</label><input id="df" type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt">'
+ +'<p class="mu">Máximo 10 MB por archivo. Los archivos permanecen en este dispositivo y navegador.</p>'
+ +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button '+a('saveD',id)+'>Guardar documento</button><button class="g" '+a('closeM')+'>Cancelar</button></div>');
+}
+async function saveD(id){
+ const input=$('#df'),files=Array.from(input.files||[]);if(!files.length)return toast('Selecciona al menos un archivo');
+ if(files.some(f=>f.size>10*1024*1024))return toast('Cada archivo debe pesar como máximo 10 MB');
+ const kind=$('#dk').value,date=$('#dd').value||today(),expiryDate=$('#dx').value,record=$('#dr').value,note=$('#dn').value.trim(),v=V(id);
+ if(expiryDate&&expiryDate<date)return toast('La caducidad no puede ser anterior a la fecha del documento');
+ try{for(const f of files){const fileId=uid();await putFile({id:fileId,v:id,r:record||'',name:f.name,kind,date,expiryDate,note,blob:f});if(expiryDate){const now=new Date().toISOString();S.m.push(normalizeReminder({id:uid(),v:id,type:'custom',title:'Caduca: '+kind,dueDate:expiryDate,dueKm:'',repeatUnit:'none',leadDays:30,leadKm:0,enabled:true,notes:'Documento: '+f.name+(note?' · '+note:''),createdAt:now,updatedAt:now,sourceDocId:fileId}))}}if(expiryDate){save();notifyReminderChange()}closeM();viewVehicle(id);toast(files.length===1?'Documento guardado':'Documentos guardados')}catch(e){toast('No se pudieron guardar los documentos. Puede faltar espacio en el navegador.');}
+}
+async function delD(fileId,vehicleId){if(!sure('file'+fileId))return;try{await deleteFile(fileId);const n=S.m.length;S.m=S.m.filter(r=>r.sourceDocId!==fileId);if(S.m.length!==n){save();notifyReminderChange()}viewVehicle(vehicleId);toast('Archivo borrado')}catch(e){toast('No se pudo borrar el archivo')}}
+async function delV(id){
+ if(!sure('v'+id))return;
+ try{const files=await allFiles();for(const f of files.filter(x=>x.v==id))await deleteFile(f.id)}catch(e){toast('No se pudieron eliminar los adjuntos; revisa la copia de seguridad')}
+ S.v=S.v.filter(x=>x.id!=id);S.r=S.r.filter(r=>r.v!=id);S.k=S.k.filter(k=>k.v!=id);save();closeM();render();
+}
+// Importador local de historiales: DOCX, XLSX, CSV y TXT. Los datos se revisan antes de guardarse.
+let importDraft=[];
+function openImport(){
+ if(!S.v.length)return toast('Primero añade el vehículo al que pertenece el historial');
+ importDraft=[];
+ modal('<h2>Importar historial</h2><p class="mu">Selecciona un documento Word (.docx), Excel (.xlsx), CSV o TXT. El archivo se procesa en este dispositivo y no sustituye los registros existentes.</p><label>Vehículo de destino</label><select id="iv">'+S.v.map(v=>'<option value="'+v.id+'"'+((fv&&fv==v.id)?' selected':'')+'>'+esc(v.brand+' '+v.model)+'</option>').join('')+'</select><label>Documento</label><input id="ifile" type="file" accept=".docx,.xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,text/csv"><div id="ipreview" class="mu" style="margin-top:12px">Selecciona un archivo para analizarlo.</div><div class="row" style="margin-top:14px"><button class="g" data-a="closeM">Cancelar</button></div>');
+}
+async function unzipText(file,wanted){
+ const buf=await file.arrayBuffer(),dv=new DataView(buf);let eocd=-1;
+ for(let i=dv.byteLength-22;i>=Math.max(0,dv.byteLength-65558);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+ if(eocd<0)throw Error('El archivo no parece un ZIP válido');
+ const count=dv.getUint16(eocd+10,true),start=dv.getUint32(eocd+16,true);let pos=start;
+ for(let n=0;n<count;n++){
+  if(dv.getUint32(pos,true)!==0x02014b50)break;
+  const method=dv.getUint16(pos+10,true),csize=dv.getUint32(pos+20,true),nlen=dv.getUint16(pos+28,true),elen=dv.getUint16(pos+30,true),clen=dv.getUint16(pos+32,true),off=dv.getUint32(pos+42,true),name=new TextDecoder().decode(new Uint8Array(buf,pos+46,nlen));
+  if(name===wanted){const ln=dv.getUint16(off+26,true),le=dv.getUint16(off+28,true),data=new Uint8Array(buf,off+30+ln+le,csize);if(method===0)return new TextDecoder().decode(data);if(method===8){if(!('DecompressionStream'in window))throw Error('Este navegador no permite descomprimir documentos Office');const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(stream).text()}throw Error('Compresión del documento no compatible')}
+  pos+=46+nlen+elen+clen;
+ }
+ throw Error('No se encontró el contenido del documento');
+}
+function xmlParagraphs(xml){const doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))throw Error('El documento Word no se pudo leer');const read=n=>{if(n.nodeType===3)return n.nodeValue||'';if(n.nodeType!==1)return '';const tag=(n.localName||'').toLowerCase();if(tag==='br'||tag==='cr')return '\n';if(tag==='tab')return ' ';return [...n.childNodes].map(read).join('')};return [...doc.getElementsByTagNameNS('*','p')].map(p=>read(p).replace(/\u00a0/g,' ').trim()).filter(Boolean).join('\n').split(/\n+/).map(x=>x.trim()).filter(Boolean)}
+function parseImportDate(line){let m=line.match(/\b(\d{1,2})[\/-](\d{1,2})[\/-](\d{2}|\d{4})\b/);if(m){let y=+m[3];if(y<100)y+=y<50?2000:1900;return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}return ''}
+function parseImportKm(line){const all=[...line.matchAll(/\b(\d{1,3}(?:[.,]\d{3})+|\d{5,6})\b/ig)];return all.length?all[all.length-1][1].replace(/[.,]/g,''):''}
+function importType(line){const x=line.toLowerCase();if(/itv|preitv/.test(x))return 'ITV';if(/aceite|filtro|rueda|neum[aá]tic|bater[ií]a|correa|distribuci[oó]n|embrague|amortiguador|revisi[oó]n|equilibrado|cruce/.test(x))return 'Mantenimiento';if(/seguro/.test(x))return 'Seguro';return 'Reparación'}
+function parseHistoryText(text){
+ const lines=text.replace(/\r/g,'\n').split(/\n+/).map(x=>x.replace(/^\s*[-•–]+\s*/, '').trim()).filter(x=>x&& !/^historial\b/i.test(x));
+ const merged=[];for(const line of lines){if(/^\d{1,3}(?:[.,]\d{3})+\s*(?:km)?$/i.test(line)&&merged.length){merged[merged.length-1]+=' · '+line}else merged.push(line)}
+ return merged.map(line=>({id:uid(),t:importType(line),d:parseImportDate(line),k:parseImportKm(line),c:'',l:'',f:'',x:line,n:''})).filter(x=>x.x.length>3);
+}
+async function readImportFile(file){
+ try{
+  const name=file.name.toLowerCase();let text='';
+  if(name.endsWith('.docx'))text=xmlParagraphs(await unzipText(file,'word/document.xml')).join('\n');
+  else if(name.endsWith('.xlsx')){const xml=await unzipText(file,'xl/sharedStrings.xml').catch(()=>''),sheet=await unzipText(file,'xl/worksheets/sheet1.xml');let strings=[];if(xml){const d=new DOMParser().parseFromString(xml,'application/xml');strings=[...d.getElementsByTagNameNS('*','si')].map(si=>[...si.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join(''))}const d=new DOMParser().parseFromString(sheet,'application/xml');text=[...d.getElementsByTagNameNS('*','row')].map(row=>[...row.getElementsByTagNameNS('*','c')].map(c=>{const v=c.getElementsByTagNameNS('*','v')[0]?.textContent||'';return c.getAttribute('t')==='s'?(strings[+v]||''):v}).join(' ; ')).join('\n')}
+  else if(name.endsWith('.csv')||name.endsWith('.txt'))text=await file.text();
+  else throw Error('Formato no compatible. Usa DOCX, XLSX, CSV o TXT.');
+  importDraft=parseHistoryText(text);if(!importDraft.length)throw Error('No se encontraron líneas de historial reconocibles');
+  showImportPreview(file.name);
+ }catch(e){const p=$('#ipreview');if(p)p.innerHTML='<span class="red">'+esc(e.message||'No se pudo leer el documento')+'</span>'}
+}
+function showImportPreview(fileName){
+ const p=$('#ipreview');if(!p)return;
+ p.innerHTML='<b>'+esc(fileName)+'</b><p>'+importDraft.length+' registros detectados. Revisa las descripciones y desmarca los que no quieras importar. Los datos ausentes se dejan en blanco.</p><div style="max-height:42vh;overflow:auto">'+importDraft.map((r,i)=>'<label class="card" style="display:block;margin:6px 0"><span class="row"><input type="checkbox" data-import-check="'+i+'" checked style="width:auto"><b>'+esc(r.t)+'</b><span class="mu">'+(r.k?esc(Number(r.k).toLocaleString('es-ES'))+' km':'Sin km')+'</span></span><span class="mu">'+(r.d?fmt(r.d):'Sin fecha')+'</span><div>'+esc(r.x)+'</div></label>').join('')+'</div><div class="row" style="margin-top:12px"><button data-a="commitImport">Importar seleccionados</button><button class="g" data-a="closeM">Cancelar</button></div>';
+}
+function commitImport(){
+ const vid=$('#iv')?.value;if(!vid)return toast('Selecciona el vehículo');
+ const chosen=[...document.querySelectorAll('[data-import-check]:checked')].map(el=>importDraft[+el.dataset.importCheck]).filter(Boolean);
+ if(!chosen.length)return toast('Marca al menos un registro');
+ const existing=new Set(S.r.filter(r=>r.v==vid).map(r=>(r.d||'')+'|'+(r.k||'')+'|'+(r.x||'').toLowerCase()));let added=0,dupes=0;
+ chosen.forEach(r=>{const key=(r.d||'')+'|'+(r.k||'')+'|'+r.x.toLowerCase();if(existing.has(key)){dupes++;return}S.r.push({...r,v:vid});existing.add(key);added++});
+ if(!save())return;closeM();fv=vid;view='h';render();toast(added+' registros importados'+(dupes?', '+dupes+' duplicados omitidos':''));
+}
+function openR(id,vid,date){
+ if(!S.v.length)return toast('Primero añade un vehículo');
+ const r=S.r.find(x=>x.id==id)||{v:vid||fv||S.v[0].id,t:'Reparación',d:date||today()};
+ modal('<h2>'+(id?'Editar':'Nuevo')+' registro</h2>'
+ +'<label>Vehículo</label><select id="rv">'+S.v.map(v=>'<option value="'+v.id+'"'+(r.v==v.id?' selected':'')+'>'+esc(v.brand+' '+v.model)+'</option>').join('')+'</select>'
+ +'<label>Tipo</label><select id="rt" data-ch="rtype">'+T.map(t=>'<option'+(r.t==t?' selected':'')+'>'+t+'</option>').join('')+'</select>'
+ +'<label>Fecha</label><input id="rd" type="date" value="'+esc(r.d)+'">'
+ +'<label>Kilómetros</label><input id="rk" type="number" inputmode="numeric" value="'+esc(r.k)+'">'
+ +'<label>Importe (€)</label><input id="rc" type="number" inputmode="decimal" step="0.01" value="'+esc(r.c)+'">'
+ +'<div id="lw" style="display:'+(r.t=='Repostaje'?'block':'none')+'"><label>Litros repostados</label><input id="rl" type="number" inputmode="decimal" step="0.01" value="'+esc(r.l)+'"></div>'
+ +'<label>Nº de factura</label><input id="rf" value="'+esc(r.f)+'">'
+ +'<label>Descripción</label><textarea id="rx" rows="3">'+esc(r.x)+'</textarea>'
+ +'<label>Próxima fecha (ITV, revisión…) opcional</label><input id="rn" type="date" value="'+esc(r.n)+'">'
+ +'<div class="row" style="margin-top:16px"><button '+a('saveR',id||'')+'>Guardar</button>'+(id?'<button class="d" '+a('delR',id)+'>Borrar</button>':'')+'<button class="g" data-a="closeM">Cancelar</button></div>');
+}
+function saveR(id){
+ const o={id:id||uid(),v:$('#rv').value,t:$('#rt').value,d:$('#rd').value,k:$('#rk').value,c:$('#rc').value,l:$('#rl').value,f:$('#rf').value.trim(),x:$('#rx').value.trim(),n:$('#rn').value};
+ if(!o.d)return toast('Pon la fecha');
+ const i=S.r.findIndex(x=>x.id==id);i>=0?S.r[i]=o:S.r.push(o);
+ save();closeM();render();
+}
+function delR(id){if(!sure('r'+id))return;S.r=S.r.filter(r=>r.id!=id);save();closeM();render()}
+function openReminder(id,vid,date){
+ if(!S.v.length)return toast('Primero añade un vehículo');
+ const old=S.m.find(x=>x.id==id),r=old||normalizeReminder({id:'',v:vid||fv||S.v[0].id,title:'',dueDate:date||today(),repeatUnit:'none'});
+ const types=[['itv','ITV'],['oil','Cambio de aceite'],['service','Revisión periódica'],['insurance','Seguro'],['tax','Impuesto de circulación'],['tyres','Neumáticos'],['other','Otro']];
+ modal('<h2>'+(id?'Editar':'Nuevo')+' recordatorio</h2><p class="mu">Los avisos se guardan por separado del historial y están preparados para conectarse al planificador de notificaciones Android.</p>'
+ +'<label>Vehículo</label><select id="mv">'+S.v.map(v=>'<option value="'+v.id+'"'+(r.v==v.id?' selected':'')+'>'+esc(v.brand+' '+v.model)+'</option>').join('')+'</select>'
+ +'<label>Tipo</label><select id="mt">'+types.map(x=>'<option value="'+x[0]+'"'+(r.type==x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select>'
+ +'<label>Nombre del aviso</label><input id="mname" maxlength="90" value="'+esc(r.title)+'" placeholder="Ej. ITV, aceite 5W30…">'
+ +'<label>Fecha de vencimiento</label><input id="mdate" type="date" value="'+esc(r.dueDate)+'">'
+ +'<label>Kilometraje de vencimiento (opcional)</label><input id="mkm" type="number" min="0" step="1" inputmode="numeric" value="'+esc(r.dueKm)+'">'
+ +'<label>Repetición</label><select id="mrepeat"><option value="none"'+(r.repeatUnit=='none'?' selected':'')+'>No se repite</option><option value="day"'+(r.repeatUnit=='day'?' selected':'')+'>Cada X días</option><option value="week"'+(r.repeatUnit=='week'?' selected':'')+'>Cada X semanas (1 = semanal, 2 = cada dos semanas)</option><option value="month"'+(r.repeatUnit=='month'?' selected':'')+'>Cada X meses</option><option value="year"'+(r.repeatUnit=='year'?' selected':'')+'>Cada X años</option><option value="km"'+(r.repeatUnit=='km'?' selected':'')+'>Cada X kilómetros</option></select>'
+ +'<label>Intervalo personalizado (por ejemplo, 1 o 2)</label><input id="minterval" type="number" min="1" step="1" value="'+esc(r.repeatEvery)+'">'
+ +'<label>Avisar con antelación (días)</label><input id="mlead" type="number" min="0" step="1" value="'+esc(r.leadDays)+'">'
+ +'<label>Avisar con antelación (km)</label><input id="mleadkm" type="number" min="0" step="1" value="'+esc(r.leadKm)+'">'
+ +'<label>Notas</label><textarea id="mnotes" rows="2">'+esc(r.notes)+'</textarea>'
+ +'<label class="row" style="justify-content:flex-start"><input id="menabled" type="checkbox" '+(r.enabled?'checked':'')+' style="width:auto"> Recordatorio activo</label>'
+ +'<div class="row" style="margin-top:16px;flex-wrap:wrap"><button '+a('saveReminder',id||'')+'>Guardar</button>'+(id?'<button class="g" '+a('completeReminder',id)+'>Marcar realizado</button><button class="d" '+a('deleteReminder',id)+'>Borrar</button>':'')+'<button class="g" data-a="closeM">Cancelar</button></div>');
+}
+function saveReminder(id){
+ const old=S.m.find(x=>x.id==id),now=new Date().toISOString();
+ const o=normalizeReminder({id:id||uid(),v:$('#mv').value,type:$('#mt').value,title:$('#mname').value.trim(),dueDate:$('#mdate').value,dueKm:$('#mkm').value,repeatUnit:$('#mrepeat').value,repeatEvery:$('#minterval').value,leadDays:$('#mlead').value,leadKm:$('#mleadkm').value,notes:$('#mnotes').value.trim(),enabled:$('#menabled').checked,createdAt:old?.createdAt||now,updatedAt:now,lastCompletedAt:old?.lastCompletedAt||'',sourceDocId:old?.sourceDocId||''});
+ if(!o.title)return toast('Escribe el nombre del recordatorio');
+ if(!o.dueDate&&!o.dueKm)return toast('Indica una fecha o un kilometraje de vencimiento');
+ if(o.repeatUnit!=='none'&&!(+o.repeatEvery>0))return toast('El intervalo de repetición debe ser mayor que cero');
+ if(['day','week','month','year'].includes(o.repeatUnit)&&!o.dueDate)return toast('Para repetir por tiempo, indica una fecha de vencimiento');
+ if(o.repeatUnit==='km'&&!o.dueKm)return toast('Para repetir por kilómetros, indica el kilometraje');
+ if(o.repeatUnit!=='none'&&o.dueDate&&o.dueKm)return toast('Para evitar vencimientos duplicados, usa fecha o kilómetros en los avisos repetitivos, no ambos');
+ if(o.dueDate&&!/^\d{4}-\d{2}-\d{2}$/.test(o.dueDate))return toast('La fecha no es válida');
+ const i=S.m.findIndex(x=>x.id==id);i>=0?S.m[i]=o:S.m.push(o);save();notifyReminderChange();closeM();render();
+}
+function completeReminder(id){
+ const r=S.m.find(x=>x.id==id);if(!r)return;
+ const now=new Date();r.lastCompletedAt=now.toISOString();r.updatedAt=r.lastCompletedAt;
+ if(r.repeatUnit==='day'&&r.dueDate){const d=new Date(r.dueDate+'T12:00:00');d.setDate(d.getDate()+r.repeatEvery);r.dueDate=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ else if(r.repeatUnit==='week'&&r.dueDate){const d=new Date(r.dueDate+'T12:00:00');d.setDate(d.getDate()+(7*r.repeatEvery));r.dueDate=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ else if(r.repeatUnit==='month'&&r.dueDate){const d=new Date(r.dueDate+'T12:00:00');const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+r.repeatEvery);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));r.dueDate=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ else if(r.repeatUnit==='year'&&r.dueDate){const d=new Date(r.dueDate+'T12:00:00');const month=d.getMonth(),day=d.getDate();d.setFullYear(d.getFullYear()+r.repeatEvery);if(d.getMonth()!==month)d.setDate(0);r.dueDate=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ else if(r.repeatUnit==='km'&&r.dueKm){r.dueKm=String((+r.dueKm||0)+(+r.repeatEvery||0))}
+ else r.enabled=false;
+ save();notifyReminderChange();closeM();render();toast(r.enabled?'Realizado. Próximo vencimiento actualizado':'Recordatorio marcado como realizado');
+}
+function deleteReminder(id){if(!sure('m'+id))return;S.m=S.m.filter(x=>x.id!=id);save();notifyReminderChange();closeM();render()}
+// Contrato de integración futura: Android recibirá recordatorios con id estable y campos normalizados.
+// La implementación nativa podrá observar el evento garage:reminders-changed y programar/cancelar AlarmManager.
+// Android WebView contract (future APK): expose @JavascriptInterface onRemindersChanged(json).
+// Native side must treat this as a full snapshot, upsert by id, and cancel alarms for removed/disabled ids.
+window.GarageAndroidBridge={schemaVersion:2,getReminderSnapshot:()=>JSON.stringify({schemaVersion:2,reminders:S.m.map(x=>({...x}))})};
+function notifyReminderChange(){const payload=JSON.stringify({schemaVersion:2,reminders:S.m.map(x=>({...x}))});try{window.dispatchEvent(new CustomEvent('garage:reminders-changed',{detail:JSON.parse(payload)}))}catch(e){}try{if(window.AndroidGarage&&typeof window.AndroidGarage.onRemindersChanged==='function')window.AndroidGarage.onRemindersChanged(payload)}catch(e){}}
+let backupConfirmReady=false;
+function openB(){
+ backupConfirmReady=false;
+ modal('<h2>Copia de seguridad</h2><p class="mu">Descarga una copia JSON para guardarla fuera del navegador. La copia incluye vehículos, historial, avisos por km, recordatorios y archivos adjuntos.</p><p class="mu">Para recuperar una copia: selecciona el archivo JSON, espera a que se cargue y pulsa <b>Importar copia</b>. Después tendrás que confirmar la sustitución de los datos actuales.</p><div class="row" style="margin:12px 0;flex-wrap:wrap"><button data-a="exportB">Descargar JSON</button><label style="margin:0"><span class="mu">Seleccionar copia JSON</span><input id="bfile" type="file" accept=".json,application/json" style="margin-top:4px"></label></div><textarea id="bk" rows="8" placeholder="El contenido de la copia aparecerá aquí al seleccionar el archivo o pegar el JSON…"></textarea><div class="row" style="margin-top:14px"><button data-a="impB">Importar copia</button><button class="g" data-a="closeM">Cerrar</button></div>');
+}
+async function blobToData(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||''));r.onerror=()=>reject(r.error);r.readAsDataURL(blob)})}
+async function dataToBlob(data){const parts=String(data||'').split(','),mime=(parts[0].match(/data:([^;]+)/)||[])[1]||'application/octet-stream';const bin=atob(parts[1]||'');const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes],{type:mime})}
+async function exportB(){try{const files=await allFiles(),attachments=[];for(const f of files){attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name,kind:f.kind,date:f.date,expiryDate:f.expiryDate||'',note:f.note,data:await blobToData(f.blob)})}const payload={...S,attachments,appVersion:'3.2'},blob=new Blob([JSON.stringify(payload)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mi-garaje-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Copia de seguridad descargada')}catch(e){toast('No se pudo crear la copia. Comprueba el espacio disponible.')}}
+function validBackup(o){return !!o&&Array.isArray(o.v)&&Array.isArray(o.r)&&o.v.every(x=>x&&typeof x==='object'&&x.id)&&o.r.every(x=>x&&typeof x==='object'&&x.id)&&(!o.k||Array.isArray(o.k))&&(!o.m||(Array.isArray(o.m)&&o.m.every(x=>x&&typeof x==='object'&&x.id)))&&(!o.attachments||Array.isArray(o.attachments))}
+async function restoreBackup(txt,confirmed=false){try{const o=JSON.parse(txt);if(!validBackup(o)){toast('La copia no tiene el formato esperado');return}if(!confirmed){toast('Pulsa otra vez «Importar copia» para confirmar que quieres sustituir los datos actuales.');return}S={v:o.v.map(v=>({...v,photo:safeImage(v.photo)})),r:o.r,k:o.k||[],m:Array.isArray(o.m)?o.m.map(normalizeReminder):[]};if(!save())return;notifyReminderChange();await clearFiles();for(const f of (o.attachments||[])){if(!f||!f.id||!f.v||!f.data)continue;await putFile({id:f.id,v:f.v,r:f.r||'',name:f.name||'archivo',kind:f.kind||'Documento',date:f.date||'',expiryDate:f.expiryDate||'',note:f.note||'',blob:await dataToBlob(f.data)})}closeM();render();toast('Datos y archivos importados')}catch(e){toast('No se pudo importar la copia. Puede estar dañada o no tener espacio suficiente.')}}
+function impB(){const txt=$('#bk').value;try{if(!validBackup(JSON.parse(txt))){toast('La copia no tiene el formato esperado');return}}catch(e){toast('No hay una copia JSON válida cargada');return}if(!backupConfirmReady){backupConfirmReady=true;const b=document.querySelector('[data-a="impB"]');if(b)b.textContent='Confirmar sustitución de datos';toast('Revisa la copia y vuelve a pulsar para confirmar');return}restoreBackup(txt,true)}
+let yr=today().slice(0,4),gv='';
+const ds=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5);
+const nf=n=>Math.round(n).toLocaleString('es-ES');
+function kinfo(k){const v=V(k.v),rem=(+k.l||0)+(+k.e||0)-(v?km(v):0);return {rem,lv:rem<0?0:rem<=1500?1:2}}
+function kr(v){
+ return S.k.filter(k=>k.v==v.id).map(k=>{const i=kinfo(k);
+  return '<div class="'+['red','amb','grn'][i.lv]+'" style="cursor:pointer" '+a('openK',k.id)+'>'+esc(k.t)+': '+(i.rem<0?'pasado '+nf(-i.rem)+' km':'faltan '+nf(i.rem)+' km')+'</div>'}).join('');
+}
+function cs(v){
+ const all=S.r.filter(r=>r.v==v.id&&+r.k>0).sort((x,y)=>+x.k-+y.k);let o='';
+ if(all.length>1){const g=+all[all.length-1].k-+all[0].k,t=S.r.filter(r=>r.v==v.id).reduce((s,r)=>s+(+r.c||0),0);if(g>0&&t>0)o+='<div class="mu">'+eur(t/g*100)+' cada 100 km</div>'}
+ const f=all.filter(r=>+r.l>0);
+ if(f.length>1){const g=+f[f.length-1].k-+f[0].k,l=f.slice(1).reduce((s,r)=>s+(+r.l),0);if(g>0)o+='<div class="mu">Consumo medio: '+(l/g*100).toFixed(1).replace('.',',')+' l/100 km</div>'}
+ return o;
+}
+function items(){
+ const o=[];
+ S.m.filter(x=>x.enabled).forEach(r=>{const d=r.dueDate?ds(r.dueDate):999999;const v=V(r.v);o.push({t:r.title,v:r.v,lv:d<0?0:d<=60?1:2,o:d,x:r.dueDate?(d<0?'hace '+(-d)+' días':d==0?'hoy':'en '+d+' días'):(r.dueKm?'a '+nf(r.dueKm)+' km':'sin fecha'),kind:'m',id:r.id})});
+ S.v.forEach(v=>{
+  dateDues(v).forEach(r=>{const d=ds(r.n);o.push({t:r.t,v:v.id,lv:d<0?0:d<=60?1:2,o:d,x:d<0?'hace '+(-d)+' días':d==0?'hoy':'en '+d+' días'})});
+  S.k.filter(k=>k.v==v.id).forEach(k=>{const i=kinfo(k);o.push({t:k.t,v:v.id,lv:i.lv,o:i.rem/40,x:i.rem<0?'pasado '+nf(-i.rem)+' km':'faltan '+nf(i.rem)+' km'})});
+ });
+ return o;
+}
+const PAINTS=[['Rojo rally','#C8102E'],['Azul cobalto','#1F4FB4'],['Violeta eléctrico','#5B3FA8'],['Verde racing','#0F6B4F'],['Naranja fuego','#D9480F'],['Amarillo Imola','#E0A800'],['Gris Nardo','#6B7280'],['Negro mate','#26262B'],['Blanco perla','#E9E7E2'],['Azul noche','#14264F'],['Granate','#7A1F3D'],['Turquesa','#0E7C86']].map(x=>({n:x[0],h:x[1]}));
+function hex2rgb(h){h=String(h||'').replace('#','');if(h.length==3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return h.length!=6||isNaN(n)?[90,90,110]:[n>>16&255,n>>8&255,n&255]}
+function lum(c){const f=x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])}
+function contrast(a,b){const x=lum(hex2rgb(a)),y=lum(hex2rgb(b));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function rgb2hsl(c){const r=c[0]/255,g=c[1]/255,b=c[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;if(d){s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx==r?(g-b)/d+(g<b?6:0):mx==g?(b-r)/d+2:(r-g)/d+4;h*=60}return [h,s,l]}
+function hsl2hex(h,s,l){const k=n=>(n+h/30)%12,q=s*Math.min(l,1-l),f=n=>l-q*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return '#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
+function paintGradient(hex){const [h,s,l]=rgb2hsl(hex2rgb(hex));let L=Math.min(l,.5)*.8,top=hsl2hex(h,s,L);while(contrast(top,'#ffffff')<4.5&&L>0){L=Math.max(0,L-.02);top=hsl2hex(h,s,L)}return {top,bottom:hsl2hex(h,Math.min(s,.4),.9),ink:'#ffffff'}}
+function blockColors(hex){
+ const [h,sat]=rgb2hsl(hex2rgb(hex)),g=paintGradient(hex);
+ const bg=[g.top,hsl2hex(h,Math.min(sat,.5),.13),hsl2hex(h,Math.min(sat,.35),.93),g.top,hsl2hex(h,Math.min(sat,.2),.95)];
+ return {bg,ink:bg.map(c=>contrast(c,'#ffffff')>=4.5?'#ffffff':'#17161D')};
+}
+function paintOf(v){if(v&&v.paint)return v.paint;let i=S.v.findIndex(x=>v&&x.id==v.id);if(i<0)i=S.v.length;return PAINTS[i%PAINTS.length].h}
+function syncBody(){const b=$('#vbody'),t=$('#vt');if(b&&t&&(b.value=='moto'||b.value=='turismo'))b.value=t.value=='moto'?'moto':'turismo'}
+function silhouette(body,paint){
+ const wh=(x,y,r)=>'<g class="wh"><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#15151b"/><circle cx="'+x+'" cy="'+y+'" r="'+r*.5+'" fill="#aab0ba"/><circle cx="'+x+'" cy="'+y+'" r="'+r*.16+'" fill="#15151b"/></g>',gl='fill="#10131a" fill-opacity=".6"';
+ let g;
+ if(body=='moto')g='<path d="M178 104L250 108 244 122H184Z" fill="#2a2d36"/><path d="M180 108Q130 118 70 106" stroke="#aab0ba" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M98 88L118 70Q138 62 168 66L214 60Q244 52 270 64L300 62 324 48 340 56 346 70 318 102 250 108 176 104Z" fill="'+paint+'"/><path d="M108 82L126 67H176L180 77 116 88Z" fill="#15151b"/><path d="M324 50L312 34 332 46Z" '+gl+'/><path d="M326 52L310 118M178 106L92 118" stroke="#7d838e" stroke-width="6" stroke-linecap="round"/><path d="M322 50L302 44" stroke="#15151b" stroke-width="5" stroke-linecap="round"/>'+wh(92,118,34)+wh(310,118,34);
+ else if(body=='scooter')g='<path d="M62 98Q58 62 108 58H170L188 98Z" fill="'+paint+'"/><path d="M150 98H262L268 110H150Z" fill="'+paint+'"/><path d="M262 102L270 62 288 42H304L298 72 308 108 270 112Z" fill="'+paint+'"/><path d="M68 60Q110 50 170 56L174 66Q112 66 72 70Z" fill="#15151b"/><path d="M300 44L322 34M298 72L312 124" stroke="#7d838e" stroke-width="6" stroke-linecap="round"/><path d="M286 46L298 46 294 62 282 62Z" '+gl+'/>'+wh(96,122,24)+wh(312,122,24);
+ else if(body=='suv')g='<path d="M26 118L30 92Q34 84 52 80L84 76 98 52Q102 46 114 46L290 46Q304 46 312 56L336 80 362 86Q374 90 376 104L378 120Q378 126 370 126H32Q26 126 26 120Z" fill="'+paint+'"/><path d="M112 76L122 56H196V76Z M206 56H288Q298 58 306 76H206Z" '+gl+'/>'+wh(100,124,29)+wh(304,124,29);
+ else g='<path d="M30 114L36 96Q40 88 56 84L100 78Q122 48 160 44H246Q282 46 306 76L352 84Q372 88 374 104L376 118Q376 124 368 124H32Q26 124 28 118Z" fill="'+paint+'"/><path d="M112 76Q130 54 160 52H200V78Z M210 52H246Q268 54 288 76H210Z" '+gl+'/>'+wh(100,122,26)+wh(304,122,26);
+g=g.split('fill="'+paint+'"').join('fill="'+paint+'" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-linejoin="round"');
+ return '<svg class="sil" viewBox="0 0 400 160" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><ellipse cx="200" cy="152" rx="172" ry="7" fill="#000" fill-opacity=".22"/>'+g+'</svg>';
+}
+let selV=0,shLast=null,tx=null,shDir=0;
+const nameSize=t=>Math.max(26,Math.min(64,Math.floor(330/(String(t).length*.46))));
+const AR={l:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',r:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'};
+function specsFor(v){
+ const ND='Sin datos',y=today().slice(0,4),mine=S.r.filter(r=>r.v==v.id);
+ const itv=mine.filter(r=>r.t=='ITV'&&r.n).sort((p,q)=>q.n.localeCompare(p.n))[0];
+ const nx=items().filter(i=>i.v==v.id).sort((p,q)=>p.lv-q.lv||p.o-q.o)[0];
+ const yr=mine.filter(r=>(r.d||'').startsWith(y)),fc=fuelStats(v).consumption,k=km(v);
+ return [{l:'Kilómetros',v:k>0?nf(k)+' km':ND},{l:'Próxima ITV',v:itv?fmt(itv.n):ND},{l:'Próximo aviso',v:nx?nx.t+' · '+nx.x:ND},
+  {l:'Gasto del año',v:yr.length?eur(yr.reduce((n,r)=>n+(+r.c||0),0)):ND},{l:'Consumo medio',v:fc==null?ND:fc.toFixed(1).replace('.',',')+' L/100 km'},
+  v.type=='moto'?{l:'Cilindrada',v:v.cc?v.cc+' cc':ND}:{l:'Potencia',v:v.power?v.power+' CV':ND}];
+}
+function rShowroom(){
+ const n=S.v.length;
+ if(!n){const g=paintGradient('#6B7280');return '<section class="shw" style="--t:'+g.top+';--b:'+g.bottom+'"><div class="shname"><span style="font-size:64px">TU GARAJE</span></div><div class="shveh">'+silhouette('turismo','#9aa0ab')+'</div><div class="shcard" style="margin-top:14px"><div class="row"><h2>Aún no tienes vehículos</h2><button class="pill" data-a="openV">Añadir vehículo</button></div></div></section>'}
+ selV=Math.min(Math.max(0,selV|0),n-1);
+ const v=S.v[selV],pt=paintOf(v),g=paintGradient(pt),from=shLast||g,nm=esc(v.brand+' '+v.model);shLast=g;
+ const ph=!!(v.photo&&!v.useSil),art=ph?'<img src="'+safeImage(v.photo)+'" alt="Foto de '+nm+'">':silhouette(v.body||(v.type=='moto'?'moto':'turismo'),pt);
+ const dc=shDir>0?' shn':shDir<0?' shp':'';shDir=0;
+ return '<section class="shw'+dc+'" style="--t:'+from.top+';--b:'+from.bottom+'" data-t="'+g.top+'" data-b="'+g.bottom+'">'
+ +'<div class="shtop"><span>'+(selV+1)+' de '+n+'</span>'+(v.plate?'<span class="plate"><i>E</i><span>'+esc(v.plate)+'</span></span>':'')+'</div>'
+ +'<div class="shname"><span style="font-size:'+nameSize(v.brand)+'px">'+esc(String(v.brand).toUpperCase())+'</span><span style="font-size:'+nameSize(v.model)+'px">'+esc(String(v.model).toUpperCase())+'</span></div>'
+ +'<div class="shveh'+(ph?' ph':'')+'" role="button" tabindex="0" aria-label="Abrir ficha de '+nm+'" '+a('viewVehicle',v.id)+'>'+art+'</div>'
+ +(n>1?'<div class="shnav"><button class="arw" aria-label="Vehículo anterior" data-a="shPrev">'+AR.l+'</button><button class="arw" aria-label="Vehículo siguiente" data-a="shNext">'+AR.r+'</button></div>':'<div style="height:14px"></div>')
+ +'<div class="shcard"><div class="row"><h2>Datos clave</h2><button class="pill" '+a('viewVehicle',v.id)+'>Ficha completa</button></div><div class="specs">'+specsFor(v).map(x=>'<div><span class="mu">'+x.l+'</span><b'+(x.v=='Sin datos'?' class="nd"':'')+'>'+esc(x.v)+'</b></div>').join('')+'</div></div></section>';
+}
+function fitNames(){document.querySelectorAll('.shname span').forEach(e=>{let z=parseFloat(e.style.fontSize)||0;while(z>24&&e.scrollWidth>e.clientWidth){z-=2;e.style.fontSize=z+'px'}})}
+function shxLaunch(d){
+ document.querySelectorAll('.shx-ghost').forEach(e=>e.remove());
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const src=document.querySelector('.shw .shveh');if(!src)return;
+ const r=src.getBoundingClientRect(),g=src.cloneNode(true);
+ g.className='shx-ghost '+(d>0?'shx-l':'shx-r');
+ ['data-a','data-p','role','tabindex','aria-label'].forEach(n=>g.removeAttribute(n));g.setAttribute('aria-hidden','true');
+ g.style.left=r.left+'px';g.style.top=r.top+'px';g.style.width=r.width+'px';g.style.height=r.height+'px';
+ g.insertAdjacentHTML('beforeend','<i class="shx-ln shx-a"></i><i class="shx-ln shx-b"></i><i class="shx-ln shx-c"></i>');
+ document.body.appendChild(g);
+ g.addEventListener('animationend',e=>{if(e.target===g)g.remove()});setTimeout(()=>g.remove(),800);
+}
+function shAnimate(){shBlocks();const e=document.querySelector('.shw[data-t]');if(!e)return;const t=e.dataset.t,b=e.dataset.b;if(e.style.getPropertyValue('--t')==t)return;requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.setProperty('--t',t);e.style.setProperty('--b',b)}))}
+let blkLast=null;
+function blkWrap(sh,h,pk){
+ const cur={'--k2':pk.bg[1],'--k3':pk.bg[2],'--k4':pk.bg[3],'--k5':pk.bg[4],'--i3':pk.ink[2],'--i4':pk.ink[3],'--i5':pk.ink[4]},from=blkLast||cur;blkLast=cur;
+ return '<div class="blk-root" style="'+Object.keys(from).map(k=>k+':'+from[k]).join(';')+'" data-k="'+esc(JSON.stringify(cur))+'">'+sh+h+'</div>';
+}
+function shBlocks(){const k=document.querySelector('.blk-root[data-k]');if(!k)return;const cur=JSON.parse(k.dataset.k);if(k.style.getPropertyValue('--k2').trim().toLowerCase()==cur['--k2'].toLowerCase())return;requestAnimationFrame(()=>requestAnimationFrame(()=>Object.keys(cur).forEach(n=>k.style.setProperty(n,cur[n]))))}
+function rI(){
+ const y=today().slice(0,4),m=today().slice(0,7),sp=f=>eur(S.r.filter(r=>f(r.d)).reduce((s,r)=>s+(+r.c||0),0));
+ const all=items().sort((x,y)=>x.lv-y.lv||x.o-y.o),urgent=all.filter(i=>i.lv===0),soon=all.filter(i=>i.lv===1),it=all.filter(i=>i.lv<2);
+ const tAll=S.r.reduce((n,r)=>n+(+r.c||0),0),yAll=S.r.filter(r=>(r.d||'').startsWith(y)).reduce((n,r)=>n+(+r.c||0),0),kp2=Math.abs(tAll-yAll)<.005?'<span class="mu">Media al mes</span><b>'+eur(yAll/(new Date().getMonth()+1))+'</b>':'<span class="mu">Gasto acumulado</span><b>'+eur(tAll)+'</b>';
+ const totalKm=S.v.reduce((n,v)=>n+km(v),0),monthSpend=sp(d=>d.startsWith(m)),yearSpend=sp(d=>d.startsWith(y));
+ const sh=rShowroom(),pk=blockColors(S.v.length?paintOf(S.v[selV]):'#6B7280');
+ let h='<div class="blk blk-2"><section class="panel"><span class="lb">Gasto este mes</span><span class="big">'+monthSpend+'</span><div class="kp"><div><span class="lb">Este año</span><b>'+yearSpend+'</b></div><div><span class="lb">Vehículos</span><b>'+S.v.length+'</b></div><div><span class="lb">Vencidos</span><b'+(urgent.length?' class="al"':'')+'>'+urgent.length+'</b></div><div><span class="lb">Próximos 60 días</span><b>'+soon.length+'</b></div></div></section>';
+ h+='<div class="home-kpis"><div class="card"><span class="mu">Kilómetros de la flota</span><b>'+nf(totalKm)+' km</b></div><div class="card">'+kp2+'</div></div>';
+ h+='</div><div class="blk blk-3"><h2 class="sec home-section">Accesos rápidos</h2><div class="home-actions"><button data-a="quickFuel">'+IC.fuel+' Añadir repostaje</button><button data-a="quickRepair">'+IC.edit+' Añadir reparación</button><button data-a="quickReminder">'+IC.cal+' Crear recordatorio</button><button data-a="quickDoc">'+IC.file+' Añadir documento</button></div>';
+ h+='</div><div class="blk blk-4"><h2 class="sec home-section">Avisos que requieren atención</h2>';
+ if(urgent.length)h+='<div class="list">'+urgent.slice(0,5).map(i=>'<div class="due v0" '+(i.kind==='m'?a('openReminder',i.id):'')+'><div><b>'+esc(i.t)+'</b><span class="mu">'+esc(vn(i.v))+'</span></div><span class="st8">Vencido<br>'+esc(i.x)+'</span></div>').join('')+'</div>';
+ else h+='<div class="empty home-empty">No tienes avisos vencidos.</div>';
+ h+='<h2 class="sec home-section">Próximos vencimientos</h2>';
+ if(soon.length)h+='<div class="list">'+soon.slice(0,6).map(i=>'<div class="due" '+(i.kind==='m'?a('openReminder',i.id):'')+'><div><b>'+esc(i.t)+'</b><span class="mu">'+esc(vn(i.v))+'</span></div><span class="st8">Próximo<br>'+esc(i.x)+'</span></div>').join('')+'</div>';
+ else h+='<div class="empty home-empty">No hay vencimientos en los próximos 60 días.</div>';
+ h+='<div class="row" style="margin-top:9px"><span class="mu">Consulta todos tus avisos y fechas.</span><button class="g" data-a="go" data-p="[&quot;c&quot;]">Abrir agenda</button></div>';
+ const recent=S.r.slice().sort((a,b)=>(b.d||'').localeCompare(a.d||'')).slice(0,4);
+ h+='</div><div class="blk blk-5"><h2 class="sec home-section">Últimos movimientos</h2>';
+ h+=recent.length?'<div class="list">'+recent.map(r=>'<div class="home-mini" '+a('openR',r.id)+' style="cursor:pointer"><div><b>'+esc(r.t)+' · '+esc(vn(r.v))+'</b><span class="mu">'+fmt(r.d)+(r.k?' · '+nf(r.k)+' km':'')+'</span></div><b>'+eur(r.c)+'</b></div>').join('')+'</div>':'<div class="empty home-empty">Todavía no hay movimientos registrados.</div>';
+ h+='<div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="g" data-a="openB">Copia de seguridad</button></div></div>';
+ return blkWrap(sh,h,pk);
+}
+function quickFuel(){if(!S.v.length)return toast('Primero añade un vehículo');openR('','',today());$('#rt').value='Repostaje';$('#lw').style.display='block'}
+function quickRepair(){if(!S.v.length)return toast('Primero añade un vehículo');openR('','',today())}
+function quickReminder(){if(!S.v.length)return toast('Primero añade un vehículo');openReminder('','',today())}
+function quickDoc(){if(!S.v.length)return toast('Primero añade un vehículo');if(S.v.length===1)return openD(S.v[0].id,'');modal('<h2>¿A qué vehículo quieres adjuntar el documento?</h2><label>Vehículo</label><select id="qdocv">'+S.v.map(v=>'<option value="'+v.id+'">'+esc(v.brand+' '+v.model)+'</option>').join('')+'</select><div class="row" style="margin-top:14px"><button data-a="chooseDoc">Continuar</button><button class="g" data-a="closeM">Cancelar</button></div>')}
+function chooseDoc(){const id=$('#qdocv')?.value;if(id){closeM();openD(id,'')}}
+
+const TC={'Reparación':'#e5484d','Mantenimiento':'#2f7de1','ITV':'#f5a524','Seguro':'#8e4ec6','Factura':'#12a594','Repostaje':'#30a46c','Otro':'#7d8a99'},PAL=['#2f7de1','#e5484d','#f5a524','#30a46c','#8e4ec6','#12a594','#e5628f','#7d8a99'];
+const tc=t=>TC[t]||'#7d8a99';
+let selM=null;
+const cmp=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1).replace('.',',')+'k':String(Math.round(n));
+function bars(a,col){const mx=Math.max(1,...a.map(x=>x.n));return a.map((x,i)=>'<div class="row"><span>'+(col?'<i class="sw" style="background:'+col(x,i)+'"></i>':'')+esc(x.l)+'</span><b>'+eur(x.n)+'</b></div><div class="bt"><div class="bar" style="width:'+Math.round(x.n/mx*100)+'%'+(col?';background:'+col(x,i):'')+'"></div></div>').join('')||'<p class="mu">Sin datos</p>'}
+function lgd(ts){return '<div class="lg">'+ts.map(t=>'<span><i class="sw" style="background:'+tc(t)+'"></i>'+esc(t)+'</span>').join('')+'</div>'}
+function stk(cols,sel,act,ts){
+ const W=360,H=210,pl=36,pr=6,pt=10,pb=24,iw=W-pl-pr,ih=H-pt-pb;
+ let mx=Math.max(0,...cols.map(c=>c.tot));
+ if(!mx)return '<p class="mu" style="margin:0">Sin datos</p>';
+ const mag=Math.pow(10,Math.floor(Math.log10(mx)));mx=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=mx-1e-9);
+ const step=iw/cols.length,bw=Math.min(40,step*.66);
+ let s='<svg class="ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gráfica de gastos por tipo">';
+ for(let i=0;i<=4;i++){const y=pt+ih-ih*i/4;s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--bd)" stroke-width="1"/><text x="'+(pl-5)+'" y="'+(y+3.5)+'" text-anchor="end" class="ax">'+cmp(mx*i/4)+'</text>'}
+ cols.forEach((c,i)=>{
+  const x0=pl+step*i,x=x0+(step-bw)/2;let y=pt+ih;const on=sel!=null&&sel==c.k;
+  s+='<g data-a="'+act+'" data-p="'+esc(JSON.stringify([c.k]))+'" style="cursor:pointer" opacity="'+(sel==null||on?1:.5)+'"><rect x="'+x0+'" y="'+pt+'" width="'+step+'" height="'+(ih+pb)+'" fill="transparent"/>';
+  ts.forEach(t=>{const v=c.p[t]||0;if(v<=0)return;const h=Math.max(1.5,ih*v/mx);y-=h;s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" fill="'+tc(t)+'" stroke="var(--cd)" stroke-width=".7"/>'});
+  s+='<text x="'+(x0+step/2)+'" y="'+(H-8)+'" text-anchor="middle" class="ax'+(on?' on':'')+'">'+esc(c.l)+'</text></g>';
+ });
+ return s+'</svg>';
+}
+function donut(a,tot){
+ let cum=0,s='<svg class="dn" viewBox="0 0 42 42" role="img" aria-label="Reparto por tipo"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--sf)" stroke-width="6"/>';
+ a.forEach(x=>{const p=x.n/tot*100;s+='<circle cx="21" cy="21" r="15.9155" fill="none" stroke="'+x.c+'" stroke-width="6" stroke-dasharray="'+p+' '+(100-p)+'" stroke-dashoffset="'+(25-cum)+'"/>';cum+=p});
+ return s+'<text x="21" y="22.5" text-anchor="middle" style="font:700 6px Barlow,sans-serif;fill:var(--tx);stroke:none">'+cmp(tot)+' €</text></svg>';
+}
+function fuelStats(v){
+ const f=S.r.filter(r=>r.v===v.id&&r.t==='Repostaje'&&(+r.l>0));
+ const litres=f.reduce((n,r)=>n+(+r.l||0),0),cost=f.reduce((n,r)=>n+(+r.c||0),0);
+ const byKm=f.filter(r=>+r.k>0).sort((a,b)=>(+a.k)-(+b.k));
+ let consumption=null;
+ if(byKm.length>1){const distance=(+byKm[byKm.length-1].k)-(+byKm[0].k);const used=byKm.slice(1).reduce((n,r)=>n+(+r.l||0),0);if(distance>0&&used>0)consumption=used/distance*100;}
+ return {count:f.length,litres,cost,price:litres>0?cost/litres:null,consumption,last:f.sort((a,b)=>b.d.localeCompare(a.d))[0]||null};
+}
+function gChips(){if(S.v.length<2)return '';
+ const c=(id,t)=>'<button class="v4-chip'+(gv===id?' on':'')+'" '+a('gvf',id)+'>'+esc(t)+'</button>';
+ return '<div class="v4-chips">'+c('','Todos')+S.v.map(v=>c(v.id,v.brand+' '+v.model)).join('')+'</div>'}
+function rS(){
+ if(gv&&!S.v.some(v=>v.id===gv))gv='';
+ const vs=gv?S.v.filter(v=>v.id===gv):S.v,keep=r=>!gv||r.v===gv;
+ const ys=[...new Set(S.r.map(r=>r.d.slice(0,4)).concat(yr))].sort().reverse();
+ const l=S.r.filter(r=>r.d.slice(0,4)==yr&&keep(r)),sum=x=>x.reduce((s,r)=>s+(+r.c||0),0);
+ const grp=f=>{const o={};l.forEach(r=>{const k=f(r);o[k]=(o[k]||0)+(+r.c||0)});return Object.keys(o).map(k=>({l:k,n:o[k]})).sort((x,y)=>y.n-x.n)};
+ const TT=[...new Set(T.concat(S.r.map(r=>r.t)))];
+ const ag=x=>{const o={};x.forEach(r=>{o[r.t]=(o[r.t]||0)+(+r.c||0)});return o};
+ const col=(k,lb,rows)=>{const p=ag(rows);return {k,l:lb,p,tot:Object.values(p).reduce((s,n)=>s+n,0)}};
+ const MN='Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre'.split(' ');
+ const mc=MN.map((n,i)=>col(i,n.slice(0,3),l.filter(r=>+r.d.slice(5,7)==i+1)));
+ const ac=[...ys].reverse().map(y=>col(y,y,S.r.filter(r=>r.d.slice(0,4)==y&&keep(r))));
+ const used=TT.filter(t=>S.r.some(r=>keep(r)&&r.t==t&&+r.c>0));
+ let sm=selM;
+ if(sm==null){sm=today().slice(0,4)==yr?new Date().getMonth():mc.reduce((q,c,i)=>c.tot>0?i:q,-1);if(sm<0)sm=null}
+ const dm=sm!=null?mc[sm]:null,dts=dm?TT.filter(t=>dm.p[t]>0):[];
+ const detail=dm?'<div class="card"><div class="row"><b>'+MN[sm]+' '+yr+'</b><b>'+eur(dm.tot)+'</b></div>'+(dm.tot?'<div class="sb">'+dts.map(t=>'<i style="width:'+(dm.p[t]/dm.tot*100)+'%;background:'+tc(t)+'"></i>').join('')+'</div>'+dts.map(t=>'<div class="row" style="margin-top:6px"><span><i class="sw" style="background:'+tc(t)+'"></i>'+esc(t)+'</span><b>'+eur(dm.p[t])+'</b></div>').join(''):'<p class="mu" style="margin:6px 0 0">Sin gastos este mes</p>')+'</div>':'';
+ const tp=grp(r=>r.t).map(x=>({...x,c:tc(x.l)})),tt=sum(l);
+ const lt=l.filter(r=>+r.l>0).reduce((s,r)=>s+(+r.l),0),H=t=>'<h2 class="sec">'+t+'</h2>';
+ return gChips()+'<select data-ch="yr" style="margin-bottom:12px">'+ys.map(y=>'<option'+(y==yr?' selected':'')+'>'+y+'</option>').join('')+'</select>'
+   +(gv?'':H('Gasto por vehículo · '+yr)+'<div class="card">'+bars(S.v.map(v=>({l:v.brand+' '+v.model,n:S.r.filter(r=>r.v===v.id&&r.d.slice(0,4)==yr).reduce((a,r)=>a+(+r.c||0),0)})).sort((a,b)=>b.n-a.n),(x,i)=>PAL[i%PAL.length])+'</div>')
+  +'<div class="st"><div class="card"><b>'+eur(tt)+'</b><span class="mu">Total '+yr+'</span></div><div class="card"><b>'+eur(tt/12)+'</b><span class="mu">Media al mes</span></div></div>'
+ +(lt?'<p class="mu">'+nf(lt)+' litros repostados</p>':'')
+ +H('Combustible por vehículo · histórico')+(vs.length?vs.map(v=>{const f=fuelStats(v);if(!f.count)return '<div class="card v4-slim"><div class="row"><b>'+esc(v.brand+' '+v.model)+'</b><span class="mu">Sin repostajes</span></div></div>';return '<div class="card"><div class="row"><b>'+esc(v.brand+' '+v.model)+'</b><span class="mu">'+f.count+' repostajes</span></div>'+(f.count?'<div class="figs"><div><span class="mu">Litros acumulados</span><b>'+nf(f.litres)+' L</b></div><div><span class="mu">Gasto combustible</span><b>'+eur(f.cost)+'</b></div></div>':'<p class="mu" style="margin:8px 0 0">Todavía no hay repostajes registrados. Añade un registro de tipo «Repostaje» para ver aquí sus datos.</p>')+'</div>'}).join(''):'<div class="empty"><p>Añade un vehículo para ver el consumo individual.</p></div>')
+
+ +'<div class="fuel-summary"><h2 class="sec" style="margin-top:8px">Consumo y coste general · histórico</h2>'+(vs.length?vs.map(v=>{const f=fuelStats(v),all=S.r.filter(r=>r.v==v.id&&+r.k>0).sort((a,b)=>(+a.k)-(+b.k)),distance=all.length>1?(+all[all.length-1].k)-(+all[0].k):0,total=S.r.filter(r=>r.v==v.id).reduce((n,r)=>n+(+r.c||0),0);if(!total&&!f.count&&!distance)return '<div class="card v4-slim"><div class="row"><b>'+esc(v.brand+' '+v.model)+'</b><span class="mu">Sin gastos registrados</span></div></div>';return '<div class="card"><b>'+esc(v.brand+' '+v.model)+'</b><div class="figs"><div><span class="mu">Coste registrado</span><b>'+eur(total)+'</b></div><div><span class="mu">Coste por 100 km</span><b>'+(distance>0&&total>0?eur(total/distance*100):'—')+'</b></div></div><div class="figs"><div><span class="mu">Consumo medio</span><b>'+(f.consumption===null?'—':f.consumption.toFixed(1).replace('.',',')+' L/100 km')+'</b></div><div><span class="mu">Precio medio combustible</span><b>'+(f.price===null?'—':eur(f.price)+'/L')+'</b></div></div><p class="mu" style="margin:4px 0 0">'+(distance>0?'Calculado sobre '+nf(distance)+' km.': 'Para calcular costes por km, registra al menos dos lecturas de kilometraje diferentes.')+(f.count?' '+f.count+' repostajes registrados.':' Aún no hay repostajes: añade uno con litros, importe y kilómetros.')+'</p></div>'}).join(''):'<div class="empty"><p>Añade un vehículo para ver sus datos de consumo y coste.</p></div>')
+
+
+ +H('Gasto mensual '+yr)+'<div class="card">'+(used.length?lgd(used):'')+stk(mc,sm,'mon',TT)+'<p class="cap">Toca un mes para ver el detalle</p></div>'+detail
+ +H('Gasto anual')+'<div class="card">'+stk(ac,yr,'yr',TT)+'<p class="cap">Toca un año para cambiar de año</p></div>'
+ +H('Por tipo '+yr)+'<div class="card">'+(tt>0?'<div class="dw">'+donut(tp,tt)+'<div class="dl">'+tp.map(x=>'<div class="row"><span><i class="sw" style="background:'+x.c+'"></i>'+esc(x.l)+'<small>'+Math.round(x.n/tt*100)+'%</small></span><b>'+eur(x.n)+'</b></div>').join('')+'</div></div>':'<p class="mu" style="margin:0">Sin datos</p>')+'</div>'
+
+;
+}
+function openK(id,vid){
+ if(!S.v.length)return toast('Primero añade un vehículo');
+ const k=S.k.find(x=>x.id==id)||{v:vid||S.v[0].id,t:'',e:'',l:''};
+ modal('<h2>'+(id?'Editar':'Nuevo')+' aviso por km</h2>'
+ +'<label>Vehículo</label><select id="kv">'+S.v.map(v=>'<option value="'+v.id+'"'+(k.v==v.id?' selected':'')+'>'+esc(v.brand+' '+v.model)+'</option>').join('')+'</select>'
+ +'<label>Qué (ej. Cambio de aceite)</label><input id="kt" value="'+esc(k.t)+'">'
+ +'<label>Cada cuántos km</label><input id="ke" type="number" inputmode="numeric" value="'+esc(k.e)+'">'
+ +'<label>Hecho por última vez a los km (vacío = km actuales)</label><input id="kl" type="number" inputmode="numeric" value="'+esc(k.l)+'">'
+ +'<div class="row" style="margin-top:16px;flex-wrap:wrap"><button '+a('saveK',id||'')+'>Guardar</button>'+(id?'<button class="g" '+a('kdone',id)+'>Hecho ahora</button><button class="d" '+a('delK',id)+'>Borrar</button>':'')+'<button class="g" data-a="closeM">Cancelar</button></div>');
+}
+function saveK(id){
+ const o={id:id||uid(),v:$('#kv').value,t:$('#kt').value.trim(),e:$('#ke').value,l:$('#kl').value};
+ if(!o.t||!(+o.e>0))return toast('Pon el nombre y cada cuántos km');
+ if(o.l==='')o.l=String(km(V(o.v)));
+ const i=S.k.findIndex(x=>x.id==id);i>=0?S.k[i]=o:S.k.push(o);save();closeM();render();
+}
+function kdone(id){const k=S.k.find(x=>x.id==id);if(k){k.l=String(km(V(k.v)));save()}closeM();render()}
+function delK(id){if(!sure('k'+id))return;S.k=S.k.filter(k=>k.id!=id);save();closeM();render()}
+function printVehicle(id){
+ const v=V(id);if(!v)return toast('No se encuentra el vehículo');
+ const records=S.r.filter(r=>r.v==id).sort((a,b)=>(b.d||'').localeCompare(a.d||''));
+ const escH=x=>String(x==null?'':x).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
+ const fields=[['Tipo',v.type==='moto'?'Moto':'Coche'],['Matrícula',v.plate],['Año',v.year],['Cilindrada',v.cc? v.cc+' cc':''],['Combustible',v.fuel],['Potencia',v.power?v.power+' CV':''],['Motor / versión',v.engine],['Color',v.color],['VIN',v.vin],['Fecha de compra',v.purchaseDate],['Precio de compra',v.purchasePrice?eur(v.purchasePrice):''],['Kilometraje',nf(km(v))+' km']];
+ const rows=fields.filter(x=>x[1]).map(x=>'<tr><th>'+escH(x[0])+'</th><td>'+escH(x[1])+'</td></tr>').join('');
+ const recs=records.slice(0,20).map(r=>'<tr><td>'+escH(r.d||'')+'</td><td>'+escH(r.t||'')+'</td><td>'+escH(r.x||r.desc||'')+'</td><td>'+escH(r.k?nf(r.k)+' km':'')+'</td><td>'+escH(r.c?eur(r.c):'')+'</td></tr>').join('');
+ const img=v.photo?'<img class="photo" src="'+safeImage(v.photo)+'">':'';
+ const html='<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ficha '+escH(v.brand+' '+v.model)+'</title><style>body{font:15px Arial,sans-serif;color:#222;margin:28px;line-height:1.45}h1{margin-bottom:4px}h2{margin-top:26px;border-bottom:1px solid #bbb;padding-bottom:6px}.muted{color:#666}.photo{max-width:100%;max-height:230px;object-fit:contain;margin:12px 0}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd}th{width:34%;background:#f5f5f5}.actions{position:sticky;top:0;background:#fff;padding:10px 0;border-bottom:1px solid #ddd}button{padding:11px 16px;border:0;border-radius:8px;background:#1769aa;color:#fff;font-size:15px}@media print{body{margin:0}.actions{display:none}tr{break-inside:avoid}}</style></head><body><div class="actions"><button onclick="window.print()">Imprimir / Guardar como PDF</button> <span class="muted">En el menú de impresión, elige «Guardar como PDF».</span></div><h1>'+escH(v.brand+' '+v.model)+'</h1><div class="muted">Ficha de vehículo · Mi Garaje</div>'+img+'<h2>Datos del vehículo</h2><table>'+rows+'</table>'+(v.notes?'<h2>Notas</h2><p>'+escH(v.notes)+'</p>':'')+'<h2>Historial reciente</h2>'+(recs?'<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th><th>Km</th><th>Coste</th></tr></thead><tbody>'+recs+'</tbody></table>':'<p class="muted">Sin registros.</p>')+'<p class="muted">Generado el '+new Date().toLocaleDateString('es-ES')+'</p></body></html>';
+ try{
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download=('Ficha_'+(v.brand+'_'+v.model).replace(/[^a-z0-9_-]+/gi,'_')+'.html');link.style.display='none';document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  toast('Ficha preparada. Ábrela y pulsa «Imprimir / Guardar como PDF».');
+ }catch(err){
+  const w=window.open();if(w){w.document.open();w.document.write(html);w.document.close()}else toast('El navegador ha bloqueado la descarga. Permite las descargas para Mi Garaje.');
+ }
+}
+const ACT={gvf:id=>{gv=id;selM=null;render()},vhist:id=>{closeM();fv=id;go('h')},shNext:()=>{shxLaunch(1);selV=(selV+1)%S.v.length;shDir=1;render()},shPrev:()=>{shxLaunch(-1);selV=(selV-1+S.v.length)%S.v.length;shDir=-1;render()},pickPaint:h=>{const i=$('#vpaint');if(i)i.value=h},exportB,viewVehicle,printVehicle,openImport,commitImport,removeVehiclePhoto,openD,saveD,delD,quickFuel,quickRepair,quickReminder,quickDoc,chooseDoc,openK,saveK,kdone,delK,openReminder,saveReminder,completeReminder,deleteReminder,q:v=>{fq=v;$("#hl").innerHTML=hL()},ftype:v=>{ft=v;render()},yr:v=>{yr=v;selM=null;render()},mon:v=>{selM=+v;render()},rtype:()=>{$("#lw").style.display=$("#rt").value=="Repostaje"?"block":"none"},go,openB,openV,openR,saveV,delV,saveR,delR,impB,closeM,fillBrands,fillModels,
+ filt:v=>{fv=v;render()},hist:id=>{fv=id;go('h')},
+ prev:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()-1,1);render()},
+ next:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()+1,1);render()},
+ pick:s=>{sel=s;render()}};
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='ifile'&&e.target.files&&e.target.files[0])readImportFile(e.target.files[0]);if(e.target&&e.target.id==='vphotoFile'&&e.target.files&&e.target.files[0])loadVehiclePhoto(e.target.files[0]);if(e.target&&e.target.id==='bfile'&&e.target.files&&e.target.files[0]){const f=e.target.files[0],r=new FileReader();r.onload=()=>{const t=document.getElementById('bk');if(t){t.value=String(r.result||'');backupConfirmReady=false;const b=document.querySelector('[data-a="impB"]');if(b)b.textContent='Importar copia';toast('Copia cargada. Ahora pulsa «Importar copia».')}};r.onerror=()=>toast('No se pudo leer el archivo');r.readAsText(f)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#md').firstElementChild){closeM();return}if(e.key==='Tab'&&$('#md [role=dialog]')){const d=$('#md [role=dialog]'),items=[...d.querySelectorAll('button,a,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled);if(items.length){const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}});
+document.addEventListener('click',e=>{
+ if(e.target.classList&&e.target.classList.contains('md')){closeM();return}
+ const el=e.target.closest('[data-a]');if(!el)return;
+ let p=[];try{p=JSON.parse(el.dataset.p||'[]')}catch(x){}
+ const f=ACT[el.dataset.a];if(f)f(...p);
+});
+['change','input'].forEach(t=>document.addEventListener(t,e=>{
+ const n=e.target.dataset&&e.target.dataset[t=='change'?'ch':'in'];
+ if(n&&ACT[n])ACT[n](e.target.value);
+}));
+document.addEventListener('touchstart',e=>{tx=e.target.closest&&e.target.closest('.shw')?e.touches[0].clientX:null},{passive:true});
+document.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>50&&S.v.length>1)ACT[dx<0?'shNext':'shPrev']()});
+document.addEventListener('load',e=>{const i=e.target;if(!i||i.tagName!='IMG'||!i.closest||!i.closest('.shveh.ph'))return;try{const c=document.createElement('canvas'),n=c.width=c.height=32,x=c.getContext('2d');x.drawImage(i,0,0,n,n);if([[0,0],[n-1,0],[0,n-1],[n-1,n-1],[n>>1,0],[0,n>>1]].every(q=>x.getImageData(q[0],q[1],1,1).data[3]>=250))i.classList.add('solid')}catch(err){}},true);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitNames);
+render();
+
+// PWA: registra el Service Worker sin intervenir en importaciones ni descargas JSON.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // La aplicación sigue funcionando aunque el navegador no permita registrar el SW.
+    });
+  });
+}
