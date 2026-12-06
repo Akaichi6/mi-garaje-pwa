@@ -8,7 +8,7 @@ body{background:var(--bg);color:var(--tx);font:16px/1.45 Barlow,system-ui,-apple
 html{scroll-padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))}
 #m{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px));scroll-margin-bottom:190px}
 header{display:flex;justify-content:space-between;align-items:center;max-width:680px;margin:auto;padding:16px 16px 12px}
-.brand{display:flex;align-items:center;gap:10px}.brand .mk{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:var(--hd);color:var(--faro)}
+.brand{display:flex;align-items:center;gap:10px}.brand .mk{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border-radius:9px;overflow:hidden;background:transparent}.brand .mk img{display:block;width:36px;height:36px;object-fit:contain}
 h1{font:700 23px/1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif;margin:0}
 h2{font:600 19px/1.25 "Barlow Semi Condensed",Barlow,system-ui,sans-serif;margin:0}
 h2.sec{margin:22px 2px 10px}
