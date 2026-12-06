@@ -94,4 +94,5 @@ Al entregar:
 | 2026-12-06 | Implementado en GitHub; pendiente de prueba en dispositivo | Plan de trabajo y coordinación entre IA | `91e06440d0afde1f895e9c15d067bdd476a73480` |
 | 2026-12-06 | Implementado en GitHub; pendiente de prueba en dispositivo | Identidad verde, selector claro/oscuro/sistema, colores PWA y caché v6 | `84115af2`, `9f15febc`, `f4e0bd91`, `ce1b59da`, `ba079772` |
 | 2026-12-06 | Implementado en GitHub; pendiente de prueba en dispositivo | Buscador auxiliar en desplegables con 12 o más opciones; estilos y caché v7 | `38442d42`, `79cb6f1a`, `43526b86` |
+| 2026-12-06 | Implementado en GitHub; pendiente de prueba en Android y navegador | Navegación atrás: historial de vistas y cierre prioritario de diálogos | `2749e3b4`, `b2cf455b` |
 | Pendiente | En espera de revisión del usuario | Tres propuestas de logo | — |
