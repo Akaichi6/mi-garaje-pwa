@@ -249,7 +249,10 @@ function initScrollReveal(){
  scrollRevealObserver=new IntersectionObserver(entries=>{
   entries.forEach(entry=>{
    if(entry.isIntersecting){
-    entry.target.classList.add('scroll-revealed');
+    const el=entry.target;
+    el.classList.remove('scroll-revealed');
+    void el.offsetWidth;
+    el.classList.add('scroll-revealed');
    }else{
     entry.target.classList.remove('scroll-revealed');
    }
