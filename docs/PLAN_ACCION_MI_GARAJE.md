@@ -1,0 +1,94 @@
+# Mi Garaje — plan de trabajo y coordinación entre IA
+
+Documento vivo para continuar el desarrollo de Mi Garaje sin duplicar trabajo ni poner en riesgo los datos locales.
+
+## Decisiones aprobadas para la fase 1
+
+| Área | Decisión |
+|---|---|
+| Identidad cromática | Verde |
+| Navegación inferior | Mantener la estructura actual y mejorar su comportamiento |
+| Organización de bloques | Arrastrar y soltar |
+| Logo | Explorar tres conceptos antes de elegir: monograma MG, letras con referencia automovilística y emblema geométrico |
+| Desplegables | Select nativo para listas cortas; selector buscable donde las listas sean largas |
+
+## Principios obligatorios
+
+1. No borrar, reinicializar ni migrar registros del usuario por cambios visuales.
+2. Mantener claves de almacenamiento, IDs, estructura de registros y formato de copias JSON.
+3. Hacer cambios pequeños, revisables y con commits descriptivos.
+4. Priorizar HTML, CSS y JavaScript nativos; no añadir servicios de pago ni dependencias sin aprobación.
+5. Cuidar accesibilidad: teclado, foco visible, etiquetas, contraste y áreas táctiles.
+6. Si cambian recursos de la app shell, revisar la versión de caché del Service Worker.
+7. Distinguir pruebas realizadas de las que quedan pendientes en el dispositivo del usuario.
+
+## Estado de partida revisado
+
+- Repositorio: [Akaichi6/mi-garaje-pwa](https://github.com/Akaichi6/mi-garaje-pwa)
+- Versión de interfaz observada: Mi Garaje 4.5.
+- Archivos principales: `index.html`, `app.js`, `styles.css`, `sw.js`, `manifest.json`.
+- Service Worker: caché `mi-garaje-shell-v5`.
+- Ya existen variables CSS y soporte parcial para tema oscuro según el sistema, pero no había selector persistente de tema en Ajustes.
+- Ajustes locales: `garage-app-settings-v1`. Mantener esta clave y añadir propiedades compatibles.
+- Los datos de vehículos, registros, avisos y adjuntos se almacenan localmente. Las copias JSON deben seguir siendo importables.
+- Las notificaciones actuales se comprueban al abrir o recuperar la app. No se debe prometer ejecución fiable con la PWA cerrada sin Push/backend o integración nativa.
+
+## Fase 1 — experiencia visual y navegación
+
+| ID | Entrega | Alcance y aceptación |
+|---|---|---|
+| 1.1 | Sistema visual verde | Tokens de marca, estados, formularios y controles coherentes. No cambia la lógica ni los datos. |
+| 1.2 | Tema claro / oscuro / sistema | Preferencia persistente; sistema sigue `prefers-color-scheme`; revisar todos los componentes y contraste. |
+| 1.3 | Logo e iconografía | Preparar tres propuestas SVG; no sustituir iconos instalables hasta elegir diseño. |
+| 1.4 | Navegación atrás | Mantener barra inferior; atrás cierra primero modal y después vuelve a la vista anterior. |
+| 1.5 | Orden de bloques | Arrastrar y soltar con alternativa accesible; persistir solo el orden. |
+
+## Fase 2 — datos, documentos y seguridad
+
+- Copias de seguridad: validar esquema, vista previa, exportación completa, importación segura, recuperación ante errores y valorar cifrado local.
+- Auditoría de almacenamiento: IndexedDB/localStorage, adjuntos, límites y privacidad.
+- Documentos inteligentes: extraer texto y fechas de ficha técnica, seguro e impuesto; exigir confirmación humana antes de crear avisos.
+- Filtro global por vehículo: sincronizar Inicio, Historial, Gastos y ficha sin cambiar IDs.
+- Privacidad/legal: inventariar datos, almacenamiento, cookies, terceros y textos informativos. No afirmar cumplimiento legal sin revisar el tratamiento real.
+
+## Fase 3 — capacidades avanzadas
+
+- Notificaciones en segundo plano: comparar Web Push con backend y tareas nativas Android; documentar límites de PWA.
+- Imágenes y enlaces externos: decidir tratamiento de fondos/imagenes y mostrar aviso antes de abrir webs externas.
+- Sincronización/APK: diseñar autenticación, sincronización y resolución de conflictos antes de migrar datos.
+
+## Guía para otras IA
+
+Antes de editar:
+- Leer este documento y consultar el estado actual de la rama y los commits recientes.
+- Inspeccionar el archivo completo y sus dependencias; no confiar solo en resúmenes de conversación.
+- No revertir commits ajenos ni sobrescribir cambios no relacionados.
+- Si varias IA trabajan en paralelo, separar archivos o entregas y acordar una rama de integración.
+
+Al implementar:
+- Mantener compatibilidad con navegadores actuales y el patrón de eventos existente cuando proceda.
+- Escapar valores dinámicos insertados en HTML y no usar `innerHTML` con contenido no confiable.
+- Añadir claves nuevas con valores por defecto; no modificar claves antiguas.
+- Las funciones de arrastrar deben ofrecer alternativa por teclado y persistir solo el orden.
+- No añadir permisos, endpoints, trackers ni librerías sin justificación.
+
+Al entregar:
+- Indicar archivos modificados, comportamiento, limitaciones y pruebas.
+- Incluir SHA del commit y enlaces.
+- Actualizar el registro de cambios.
+
+## Orden inmediato
+
+1. Registrar el documento.
+2. Aplicar identidad verde y selector de tema persistente.
+3. Probar los tres modos y el almacenamiento de preferencia.
+4. Mejorar desplegables según longitud de lista.
+5. Preparar tres propuestas de logo.
+6. Implementar navegación atrás y orden de bloques.
+7. Ejecutar regresión: vehículos, historial, combustible, gastos, documentos, copias y agenda.
+
+## Registro de cambios
+
+| Fecha | Estado | Cambio | Commit |
+|---|---|---|---|
+| 2026-12-06 | En curso | Plan de trabajo y primera entrega de identidad/tema | Pendiente |
