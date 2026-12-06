@@ -146,3 +146,13 @@ Al entregar:
 - Caché del Service Worker actualizada a v15.
 - Pendiente de confirmación visual en el dispositivo.
 - Commits: `e33e576f`, `9dbf4bdb`.
+
+
+## Identificación visible de versión — 2026-12-06
+
+- Se actualiza el número comercial visible de Mi Garaje de 4.5 a 4.6.0.
+- Se añade identificador de compilación 16 junto al nombre de la app y en Ajustes > Aplicación para que el usuario pueda comprobar si recibió la actualización.
+- Se actualiza el nombre del manifiesto PWA y la caché del Service Worker a `mi-garaje-shell-v16`.
+- Archivos: `index.html`, `app.js`, `manifest.json`, `sw.js`.
+- Commits: `f852d600`, `a9638aa5`, `4ec666f6`, `e554ff51`.
+- Esta identificación permite confirmar la versión cargada, pero no corrige por sí misma la incidencia visual del organizador; esa queda pendiente de diagnóstico específico.
