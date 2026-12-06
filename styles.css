@@ -167,6 +167,17 @@ nav :focus-visible,.shw :focus-visible{outline-color:var(--faro)}
 @keyframes blkIn{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 /* Aparición progresiva al recorrer la pantalla */
 @keyframes scrollRevealIn{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+/* El mismo lenguaje de aparición se extiende a acciones y controles */
+#m button.scroll-revealed,#m input.scroll-revealed,#m select.scroll-revealed,#m textarea.scroll-revealed,
+#m a.scroll-revealed,#m .cal .dy.scroll-revealed,#m .v4-chip.scroll-revealed,#m .pill.scroll-revealed{
+ animation:scrollRevealIn .48s cubic-bezier(.2,.72,.25,1) both;
+}
+#m .panel.scroll-revealed,#m .filecard.scroll-revealed,#m .home-mini.scroll-revealed{
+ animation:scrollRevealIn .58s cubic-bezier(.2,.72,.25,1) both;
+}
+#m button.scroll-revealed{animation-delay:25ms}
+#m .home-actions button.scroll-revealed{animation-delay:45ms}
+
 #m .scroll-revealed{animation:scrollRevealIn .62s cubic-bezier(.2,.72,.25,1) both}
 #m .blk.scroll-revealed{animation:scrollRevealIn .72s cubic-bezier(.2,.72,.25,1) both}
 #m .scroll-revealed .figs,#m .scroll-revealed .meta{animation:scrollRevealIn .55s ease both}
