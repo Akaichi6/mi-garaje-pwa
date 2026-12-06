@@ -79,11 +79,11 @@ Al entregar:
 
 ## Orden inmediato
 
-1. Registrar el documento.
+1. Registrar y mantener este documento de coordinación.
 2. Aplicar identidad verde y selector de tema persistente.
-3. Probar los tres modos y el almacenamiento de preferencia.
-4. Mejorar desplegables según longitud de lista.
-5. Preparar tres propuestas de logo.
+3. Probar los tres modos y el almacenamiento de preferencia en navegador y Android.
+4. Mejorar desplegables según longitud de lista: select nativo para listas cortas y búsqueda auxiliar para listas largas.
+5. Dejar las tres propuestas de logo pendientes hasta que el usuario las pueda revisar.
 6. Implementar navegación atrás y orden de bloques.
 7. Ejecutar regresión: vehículos, historial, combustible, gastos, documentos, copias y agenda.
 
@@ -93,3 +93,5 @@ Al entregar:
 |---|---|---|---|
 | 2026-12-06 | Implementado en GitHub; pendiente de prueba en dispositivo | Plan de trabajo y coordinación entre IA | `91e06440d0afde1f895e9c15d067bdd476a73480` |
 | 2026-12-06 | Implementado en GitHub; pendiente de prueba en dispositivo | Identidad verde, selector claro/oscuro/sistema, colores PWA y caché v6 | `84115af2`, `9f15febc`, `f4e0bd91`, `ce1b59da`, `ba079772` |
+| 2026-12-06 | Implementado en GitHub; pendiente de prueba en dispositivo | Buscador auxiliar en desplegables con 12 o más opciones; estilos y caché v7 | `38442d42`, `79cb6f1a`, `43526b86` |
+| Pendiente | En espera de revisión del usuario | Tres propuestas de logo | — |
