@@ -391,7 +391,7 @@ async function delD(fileId,vehicleId){if(!sure('file'+fileId))return;try{await d
 async function delV(id){
  if(!sure('v'+id))return;
  try{const files=await allFiles();for(const f of files.filter(x=>x.v==id))await deleteFile(f.id)}catch(e){toast('No se pudieron eliminar los adjuntos; revisa la copia de seguridad')}
- S.v=S.v.filter(x=>x.id!=id);S.r=S.r.filter(r=>r.v!=id);S.k=S.k.filter(k=>k.v!=id);save();closeM();render();
+ S.v=S.v.filter(x=>x.id!=id);S.r=S.r.filter(r=>r.v!=id);S.k=S.k.filter(k=>k.v!=id);if(gv==id){gv='';fv='';try{localStorage.removeItem('mi-garaje-vehicle-filter')}catch(e){}}save();closeM();render();
 }
 // Importador local de historiales: DOCX, XLSX, CSV y TXT. Los datos se revisan antes de guardarse.
 let importDraft=[];
