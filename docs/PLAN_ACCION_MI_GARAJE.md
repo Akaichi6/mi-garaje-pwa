@@ -510,3 +510,12 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - La restauración sigue mostrando un resumen y exige una segunda confirmación; la copia preventiva cifrada continúa siendo obligatoria cuando el almacenamiento privado está disponible.
 - No se cambia el esquema de datos ni se toca el almacenamiento activo durante la validación. Una copia que no supera las comprobaciones se rechaza antes de preparar o escribir los datos restaurados.
 - Pruebas ejecutadas sobre el validador aislado: copia sintética coherente aceptada; IDs duplicados, referencias a vehículos inexistentes y tamaño declarado excesivo rechazados. Sintaxis JavaScript comprobada. No se ha restaurado ninguna copia real ni se ha probado el flujo completo en el dispositivo del usuario.
+
+
+### Revisión adicional AUD-15 — compilación 49 (4.7.25)
+
+- Se completa la validación de avisos por kilometraje: el intervalo debe ser numérico, finito y mayor que cero; el kilometraje de referencia debe ser numérico y no negativo (se admite vacío como cero por compatibilidad con el formato anterior).
+- Se refuerza la validación de fotos: Base64 con padding correcto y firma binaria coherente con el MIME declarado (PNG, JPEG, GIF o WebP). No se decodifican ni se muestran imágenes durante la validación.
+- Se corrige el número de compilación mostrado en Ajustes, que seguía indicando 46 pese a estar ejecutándose la 48.
+- Pruebas sintéticas aisladas: copia coherente con 3 vehículos, 35 movimientos, 1 recordatorio y 3 documentos aceptada; IDs duplicados, referencias inexistentes, Base64 inválido, fecha imposible, tamaño excesivo, intervalo km no numérico/negativo y MIME de imagen discordante rechazados. Estas pruebas no sustituyen la comprobación de lectura de la copia real del usuario.
+- No se ha restaurado ni modificado ningún dato real.
