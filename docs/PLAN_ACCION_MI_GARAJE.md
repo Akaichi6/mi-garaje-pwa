@@ -156,3 +156,13 @@ Al entregar:
 - Archivos: `index.html`, `app.js`, `manifest.json`, `sw.js`.
 - Commits: `f852d600`, `a9638aa5`, `4ec666f6`, `e554ff51`.
 - Esta identificación permite confirmar la versión cargada, pero no corrige por sí misma la incidencia visual del organizador; esa queda pendiente de diagnóstico específico.
+
+
+## Corrección del arrastre y ancho de controles — 2026-12-06
+
+- Incidencia: el movimiento manual no detectaba de forma fiable el bloque de destino, y la barra de controles se extendía a todo el ancho de la tarjeta.
+- `app.js`: el arrastre ahora inspecciona los elementos situados bajo el puntero y excluye la tarjeta que se está moviendo; captura el puntero y finaliza también ante `pointercancel` para mejorar el comportamiento táctil.
+- `styles.css`: los controles pasan a ocupar el ancho intrínseco de sus botones (`inline-flex` / `max-content`), manteniendo el contraste y el tamaño táctil.
+- `sw.js`: caché incrementada a `mi-garaje-shell-v17` para que la PWA solicite los recursos actualizados.
+- No se modifica la clave `mi-garaje-block-order-v1` ni se borran preferencias guardadas.
+- Pendiente de validación real en el dispositivo: probar arrastre con dedo, botones subir/bajar y ancho visual de la barra.
