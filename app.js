@@ -29,11 +29,24 @@ const T=['Reparación','Mantenimiento','ITV','Seguro','Factura','Repostaje','Otr
 // Modelo de recordatorio independiente del historial. Mantener campos simples/serializables facilita su migración a Android.
 function normalizeReminder(x){return {id:String(x.id),v:String(x.v||''),type:String(x.type||'custom'),title:String(x.title||x.t||'Recordatorio'),dueDate:String(x.dueDate||x.date||''),dueKm:x.dueKm==null?'':String(x.dueKm),repeatUnit:String(x.repeatUnit||'none'),repeatEvery:Math.max(1,parseInt(x.repeatEvery,10)||1),leadDays:Math.max(0,parseInt(x.leadDays==null?30:x.leadDays,10)||0),leadKm:Math.max(0,parseInt(x.leadKm==null?1000:x.leadKm,10)||0),enabled:x.enabled!==false,notes:String(x.notes||''),createdAt:String(x.createdAt||new Date().toISOString()),updatedAt:String(x.updatedAt||new Date().toISOString()),lastCompletedAt:String(x.lastCompletedAt||''),sourceDocId:String(x.sourceDocId||'')}}
 let S={v:[],r:[],k:[],m:[]},view='i',cm=new Date(),sel='',fv='',fq='',ft='',vehiclePhotoDraft='';
-try{const raw=JSON.parse(localStorage.getItem('garage'));if(raw&&Array.isArray(raw.v)&&Array.isArray(raw.r)){S={v:raw.v.filter(x=>x&&typeof x==='object'&&x.id),r:raw.r.filter(x=>x&&typeof x==='object'&&x.id),k:Array.isArray(raw.k)?raw.k.filter(x=>x&&typeof x==='object'&&x.id):[],m:Array.isArray(raw.m)?raw.m.filter(x=>x&&typeof x==='object'&&x.id).map(normalizeReminder):[]}}}catch(e){S={v:[],r:[],k:[],m:[]}}
+let dataRecoveryBlocked=false,dataRecoveryReason='';
+const validStoredRecords=value=>Array.isArray(value)&&value.every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.id!=null&&String(x.id).length>0);
+try{
+ const storedText=localStorage.getItem('garage');
+ if(storedText!==null){
+  const raw=JSON.parse(storedText);
+  if(!raw||typeof raw!=='object'||Array.isArray(raw)||!validStoredRecords(raw.v)||!validStoredRecords(raw.r)||(raw.k!=null&&!validStoredRecords(raw.k))||(raw.m!=null&&!validStoredRecords(raw.m)))throw new Error('La estructura de los datos guardados no es válida');
+  S={v:raw.v,r:raw.r,k:raw.k||[],m:(raw.m||[]).map(normalizeReminder)};
+ }
+}catch(e){
+ dataRecoveryBlocked=true;
+ dataRecoveryReason='No se han podido leer o validar los datos guardados.';
+ S={v:[],r:[],k:[],m:[]};
+}
 S.k=S.k||[];
 const $=s=>document.querySelector(s);
 const safeImage=value=>{const v=String(value||'');return /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(v)?v:'';};
-const save=()=>{try{localStorage.setItem('garage',JSON.stringify(S));return true}catch(e){toast('No se pudieron guardar los datos. Descarga una copia de seguridad.');return false}};
+const save=()=>{if(dataRecoveryBlocked){toast('Protección de datos activa: no se permite sobrescribir el almacenamiento.');return false}try{localStorage.setItem('garage',JSON.stringify(S));return true}catch(e){toast('No se pudieron guardar los datos. Descarga una copia de seguridad.');return false}};
 // Archivos adjuntos se guardan en IndexedDB para no llenar el localStorage.
 let fileDB;
 function dbFiles(){return new Promise((resolve,reject)=>{if(fileDB)return resolve(fileDB);const req=indexedDB.open('MiGarajeFiles13',1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('files')){const st=db.createObjectStore('files',{keyPath:'id'});st.createIndex('vehicle','v',{unique:false})}};req.onsuccess=()=>{fileDB=req.result;resolve(fileDB)};req.onerror=()=>reject(req.error||new Error('No se pudo abrir el almacén de archivos'))})}
@@ -261,7 +274,22 @@ function initScrollReveal(){
  targets.forEach(el=>{el.classList.remove('scroll-revealed');scrollRevealObserver.observe(el)});
 }
 function render(){
- $('#m').innerHTML=({i:rI,v:rV,h:rH,c:rC,s:rS,a:rA}[view]||rI)();enhanceLongSelects($('#m'));labelControls($('#m'));shAnimate();fitNames();initScrollReveal();
+ const main=$('#m');
+ if(dataRecoveryBlocked){
+  main.replaceChildren();
+  const notice=document.createElement('section');
+  notice.className='card';
+  notice.setAttribute('role','alert');
+  notice.style.cssText='margin:18px;padding:20px;border:2px solid #c47b22;background:var(--cd,#fff);color:var(--tx,#17211b);border-radius:16px';
+  const heading=document.createElement('h2');heading.textContent='Protección de datos activada';
+  const message=document.createElement('p');message.textContent=dataRecoveryReason+' Mi Garaje ha bloqueado las operaciones para evitar sobrescribir la información original.';
+  const advice=document.createElement('p');advice.textContent='No desinstales la aplicación, no borres los datos del navegador y no intentes crear registros nuevos. Conserva este dispositivo y contacta con el soporte de la aplicación para iniciar una recuperación segura.';
+  notice.append(heading,message,advice);main.appendChild(notice);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==view));
+  const back=$('#backApp');if(back)back.hidden=view==='i';
+  return;
+ }
+ main.innerHTML=({i:rI,v:rV,h:rH,c:rC,s:rS,a:rA}[view]||rI)();enhanceLongSelects(main);labelControls(main);shAnimate();fitNames();initScrollReveal();
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==view));
  const back=$('#backApp');if(back)back.hidden=view==='i';
  initBlockOrdering();
@@ -591,7 +619,7 @@ function rA(){
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
  +'<div class="row" style="margin-top:10px"><span><b>Avisos por kilometraje</b><div class="mu">Avisar al acercarse al siguiente mantenimiento</div></span><button class="g" data-a="toggleKmAlerts">'+(appSettings.kmAlerts?'Activados':'Desactivados')+'</button></div></div>'
  +'<div class="card"><b>Datos y privacidad</b><p class="mu">Tus vehículos, repostajes, mantenimientos y ajustes se guardan en este dispositivo. No hay cuenta ni sincronización en la nube.</p><div class="row"><span>Almacenamiento</span><b>Local</b></div><button class="g" data-a="openB">Copia de seguridad e importación</button></div>'
- +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.19 · compilación 43</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
+ +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.20 · compilación 44</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
 }
 let backupConfirmReady=false,backupImportText='';
 function openB(){
@@ -915,10 +943,11 @@ const ACT={backInApp,setTheme,openSettings,enableNotifications,toggleNotificatio
  prev:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()-1,1);render()},
  next:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()+1,1);render()},
  pick:s=>{sel=s;render()}};
-document.addEventListener('change',async e=>{if(e.target&&e.target.id==='ifile'&&e.target.files&&e.target.files[0])readImportFile(e.target.files[0]);if(e.target&&e.target.id==='vphotoFile'&&e.target.files&&e.target.files[0])loadVehiclePhoto(e.target.files[0]);if(e.target&&e.target.id==='bfile'&&e.target.files&&e.target.files[0]){try{backupImportText=await e.target.files[0].text();backupConfirmReady=false;const o=JSON.parse(backupImportText);if(!validBackup(o))throw new Error('Formato JSON no válido');const p=$('#backupPreview'),b=document.querySelector('[data-a="impB"]');if(p)p.innerHTML=backupPreview(o);if(b){b.disabled=false;b.textContent='Revisar copia'}toast('Copia JSON antigua cargada')}catch(err){backupImportText='';if($('#backupPreview'))$('#backupPreview').textContent='El archivo seleccionado no es una copia válida.';const b=document.querySelector('[data-a="impB"]');if(b)b.disabled=true;toast('La copia no tiene el formato esperado')}}if(e.target&&e.target.id==='benc'&&e.target.files&&e.target.files[0]){backupEncryptedText=await e.target.files[0].text();await loadEncryptedBackupPair()}if(e.target&&e.target.id==='bkey'&&e.target.files&&e.target.files[0]){backupRecoveryText=await e.target.files[0].text();await loadEncryptedBackupPair()}});
+document.addEventListener('change',async e=>{if(dataRecoveryBlocked){toast('Protección de datos activa: las operaciones están bloqueadas.');return}if(e.target&&e.target.id==='ifile'&&e.target.files&&e.target.files[0])readImportFile(e.target.files[0]);if(e.target&&e.target.id==='vphotoFile'&&e.target.files&&e.target.files[0])loadVehiclePhoto(e.target.files[0]);if(e.target&&e.target.id==='bfile'&&e.target.files&&e.target.files[0]){try{backupImportText=await e.target.files[0].text();backupConfirmReady=false;const o=JSON.parse(backupImportText);if(!validBackup(o))throw new Error('Formato JSON no válido');const p=$('#backupPreview'),b=document.querySelector('[data-a="impB"]');if(p)p.innerHTML=backupPreview(o);if(b){b.disabled=false;b.textContent='Revisar copia'}toast('Copia JSON antigua cargada')}catch(err){backupImportText='';if($('#backupPreview'))$('#backupPreview').textContent='El archivo seleccionado no es una copia válida.';const b=document.querySelector('[data-a="impB"]');if(b)b.disabled=true;toast('La copia no tiene el formato esperado')}}if(e.target&&e.target.id==='benc'&&e.target.files&&e.target.files[0]){backupEncryptedText=await e.target.files[0].text();await loadEncryptedBackupPair()}if(e.target&&e.target.id==='bkey'&&e.target.files&&e.target.files[0]){backupRecoveryText=await e.target.files[0].text();await loadEncryptedBackupPair()}});
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#md').firstElementChild){closeM();return}if(e.key==='Tab'&&$('#md [role=dialog]')){const d=$('#md [role=dialog]'),items=[...d.querySelectorAll('button,a,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled);if(items.length){const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}});
 document.addEventListener('click',e=>{
+ if(dataRecoveryBlocked){const safeAction=e.target.closest('[data-a="go"],[data-a="openSettings"],[data-a="backInApp"]');if(!safeAction){e.preventDefault();toast('Protección de datos activa: no se permiten modificaciones.');return}}
  const start=e.target.closest('[data-order-start]');if(start){const target=start.dataset.orderStart,targetView=target==='home'?'i':target==='vehicles'?'v':'s';activeOrderGroup=target;blockOrderMode=true;go(targetView);if(view===targetView)render();return}
  const finish=e.target.closest('[data-order-finish]');if(finish){finishBlockOrganization();return}
  const reset=e.target.closest('[data-order-reset]');if(reset){restoreOriginalBlockOrder();return}
