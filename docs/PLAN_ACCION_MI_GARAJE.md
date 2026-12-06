@@ -320,3 +320,14 @@ Al entregar:
 - Versión visible: 4.7.16, compilación 40; caché Service Worker v40.
 - Validación realizada: sintaxis JavaScript correcta y presencia de los controles de vista previa/restauración atómica. Pendiente prueba funcional con una copia real en navegador y Android, incluyendo adjuntos y copia antigua.
 - Commits: `866ea072` (`app.js`), `729f2234` (`index.html`), `47a18ac8` (`manifest.json`), `315e91df` (`sw.js`).
+
+
+## Copias de seguridad sin edición manual — Mi Garaje 4.7.17 (2026-12-06)
+
+- Se elimina el área de texto que permitía pegar o modificar manualmente el JSON de una copia.
+- La restauración solo acepta archivos seleccionados mediante el control de archivo; el contenido queda en memoria y no se ofrece como texto editable.
+- La aplicación valida el archivo al seleccionarlo, muestra un estado de carga y exige revisar el resumen antes de habilitar la confirmación final.
+- Se conserva la exportación JSON, la vista previa, la validación estricta y la restauración atómica de adjuntos con reversión del estado principal ante errores.
+- No se cambia el formato de copia ni las claves/esquemas de almacenamiento; no se modifican los datos existentes al actualizar.
+- Versión visible: 4.7.17, compilación 41; caché Service Worker v41.
+- Pruebas pendientes: exportar una copia nueva, seleccionarla, comprobar vista previa y confirmar restauración; verificar vehículos, movimientos, recordatorios y adjuntos.
