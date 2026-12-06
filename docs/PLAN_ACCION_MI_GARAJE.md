@@ -497,3 +497,16 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - La eliminación de recordatorios asociados evita que queden avisos huérfanos de un vehículo eliminado.
 - Limitación: localStorage e IndexedDB son almacenes distintos; no existe una transacción atómica común entre ambos. La compensación cubre errores detectados, pero no un cierre forzado del navegador o pérdida de energía entre ambas operaciones. Ante un fallo de compensación, la app muestra un aviso explícito.
 - Pruebas estáticas y prueba real de fallos IndexedDB/localStorage pendientes. No se debe probar eliminando vehículos reales del usuario.
+
+
+## AUD-15 — Validación reforzada de copias de seguridad — Mi Garaje 4.7.24 (compilación 48)
+
+- Se sustituye la validación mínima de copias por una validación estructural y semántica antes de habilitar la restauración.
+- Se comprueban IDs no vacíos y únicos por colección, límites de longitud, estructura de registros y referencias de movimientos, avisos por km, recordatorios y documentos a vehículos existentes.
+- Se comprueban relaciones opcionales entre documentos y movimientos, así como los vínculos de recordatorios generados desde documentos.
+- Se validan fechas de calendario, campos textuales, fotos de vehículo y la estructura Base64 de cada adjunto.
+- Límites de seguridad: archivo JSON hasta 60 MiB; 100 vehículos; 10.000 movimientos; 1.000 avisos por km; 1.000 recordatorios; 100 documentos; 10 MiB por adjunto y 40 MiB acumulados de adjuntos. Los límites son deliberadamente superiores al volumen de datos observado en las copias probadas.
+- Se comprueba el tamaño de los archivos seleccionados antes de leerlos en memoria. Las envolturas cifradas se limitan a 85 MiB y el archivo de clave externa a 4 KiB.
+- La restauración sigue mostrando un resumen y exige una segunda confirmación; la copia preventiva cifrada continúa siendo obligatoria cuando el almacenamiento privado está disponible.
+- No se cambia el esquema de datos ni se toca el almacenamiento activo durante la validación. Una copia que no supera las comprobaciones se rechaza antes de preparar o escribir los datos restaurados.
+- Pruebas ejecutadas sobre el validador aislado: copia sintética coherente aceptada; IDs duplicados, referencias a vehículos inexistentes y tamaño declarado excesivo rechazados. Sintaxis JavaScript comprobada. No se ha restaurado ninguna copia real ni se ha probado el flujo completo en el dispositivo del usuario.
