@@ -261,3 +261,6 @@ select option{background:var(--cd);color:var(--tx)}
 .order-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;margin:0 0 12px}
 .order-toolbar .mu{flex:1 1 100%;font-size:12px}
 .order-toolbar button{min-height:40px}
+
+/* El organizador no añade barras ni botones a las vistas: sus controles viven en Ajustes */
+.order-toolbar{display:none!important}
