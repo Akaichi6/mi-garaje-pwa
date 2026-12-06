@@ -96,3 +96,12 @@ Al entregar:
 | 2026-12-06 | Implementado en GitHub; pendiente de prueba en dispositivo | Buscador auxiliar en desplegables con 12 o más opciones; estilos y caché v7 | `38442d42`, `79cb6f1a`, `43526b86` |
 | 2026-12-06 | Implementado en GitHub; pendiente de prueba en Android y navegador | Navegación atrás: historial de vistas y cierre prioritario de diálogos | `2749e3b4`, `b2cf455b` |
 | Pendiente | En espera de revisión del usuario | Tres propuestas de logo | — |
+
+
+## Incidencia de navegación atrás — 2026-12-06
+
+- Reporte: el botón atrás no navegaba, aparecía también en Inicio y el gesto Android cerraba la PWA.
+- Corrección aplicada en `app.js`: pila interna explícita de vistas, estado inicial marcado siempre con `garageApp`, sincronización al recibir `popstate` y retorno a Inicio como fallback controlado.
+- La cabecera ya condiciona la flecha con `hidden` cuando `view === 'i'`; se conserva esa regla.
+- Service Worker actualizado a `mi-garaje-shell-v11` para forzar la descarga de los recursos de interfaz.
+- Pendiente de validación real en Android: navegación entre pestañas, gesto atrás, cierre de modal y ocultación de flecha en Inicio. No declarar resuelto hasta recibir confirmación del usuario.
