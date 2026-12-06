@@ -519,3 +519,14 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se corrige el número de compilación mostrado en Ajustes, que seguía indicando 46 pese a estar ejecutándose la 48.
 - Pruebas sintéticas aisladas: copia coherente con 3 vehículos, 35 movimientos, 1 recordatorio y 3 documentos aceptada; IDs duplicados, referencias inexistentes, Base64 inválido, fecha imposible, tamaño excesivo, intervalo km no numérico/negativo y MIME de imagen discordante rechazados. Estas pruebas no sustituyen la comprobación de lectura de la copia real del usuario.
 - No se ha restaurado ni modificado ningún dato real.
+
+
+### Revisión adicional AUD-15 — compilación 50 (4.7.26)
+
+- Se corrige un falso rechazo: los vehículos sin fotografía, permitidos por el formulario, ahora se aceptan en copias de seguridad.
+- Se endurecen los recordatorios: se validan tipo, unidad e intervalo de repetición, fecha o kilometraje de vencimiento, antelación y estado habilitado. Se mantienen valores predeterminados compatibles con recordatorios antiguos.
+- Se limita la longitud Base64 de cada adjunto antes de ejecutar expresiones regulares, evitando procesar cadenas desproporcionadas antes de comprobar el límite de 10 MiB.
+- Pruebas sintéticas aisladas con una estructura representativa (3 vehículos, 35 movimientos, 1 recordatorio y 3 documentos): copia válida aceptada; ID duplicado, vehículo inexistente, movimiento vinculado incorrectamente, documento origen inexistente, Base64 corrupto, adjunto superior a 10 MiB rechazados; repetición anual y por kilometraje válidas.
+- Se comprobó sintaxis JavaScript de `app.js`. Las pruebas usan datos ficticios y no acceden al almacenamiento del usuario.
+- Pendiente: lectura real de los dos archivos exportados del usuario en la compilación 50, deteniéndose en la vista previa. No se debe confirmar restauración.
+- La validación de firma de imagen comprueba cabecera y MIME, pero no sustituye un decodificador completo ni garantiza que el archivo de imagen esté íntegro o libre de contenido malicioso.
