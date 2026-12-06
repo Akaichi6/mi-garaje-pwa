@@ -458,3 +458,18 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - La recuperación guiada desde una copia válida queda pendiente de diseñar y probar; no se permite restaurar desde esta pantalla porque la copia preventiva habitual podría capturar el estado vacío temporal.
 - Compilación 44; caché del Service Worker v44; versión visible 4.7.20.
 - Verificaciones pendientes: pruebas en Chrome Android con almacenamiento válido, ausente, JSON ilegible, estructura incorrecta, registros incompletos y cuota/permiso denegado. No se afirma todavía una prueba funcional real en dispositivo.
+
+
+## Corrección AUD-12 — Mi Garaje 4.7.21 (compilación 45)
+
+- La función central `save()` conserva una instantánea del último estado confirmado en `localStorage.garage`. Si la serialización o escritura falla, restaura el estado en memoria a esa instantánea y devuelve `false`.
+- Si también falla la recuperación de esa instantánea en memoria, activa el bloqueo de protección de datos para impedir nuevas escrituras.
+- Las operaciones de alta, edición y borrado de vehículos, registros, recordatorios y avisos por kilometraje comprueban el resultado de `save()`. No cierran el formulario, no notifican cambios ni muestran éxito si la persistencia falla.
+- La finalización de un recordatorio tampoco actualiza la agenda ni muestra confirmación si no se ha guardado.
+- La importación de historiales comprueba el guardado y no cierra el flujo ni muestra éxito si falla.
+- En la eliminación de un vehículo, primero se persiste el cambio principal y solo después se intenta eliminar sus adjuntos. Si la escritura principal falla, los adjuntos no se borran. La coordinación completamente atómica de registros y adjuntos permanece como trabajo AUD-14.
+- Al borrar un documento asociado a un recordatorio, primero se guarda la eliminación del recordatorio; si falla, el archivo permanece.
+- El guardado de documentos con caducidad limpia los archivos recién creados si falla el guardado de sus recordatorios. La transacción atómica de lotes de documentos continúa pendiente de AUD-13.
+- Se actualizan la versión visible en Ajustes y los metadatos de las copias de seguridad a 4.7.21.
+- Verificación estática: sintaxis JavaScript, coherencia de versión/caché y revisión de todas las llamadas a `save()`. No se ha simulado un fallo real de cuota en el dispositivo ni se ha ejecutado una prueba funcional que fuerce el error de almacenamiento.
+- No se ha cambiado el esquema de datos ni se ha ejecutado ninguna migración o restauración.
