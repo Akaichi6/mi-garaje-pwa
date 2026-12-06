@@ -225,9 +225,11 @@ select option{background:var(--cd);color:var(--tx)}
 .vehicles-order-list .order-tools{margin-bottom:8px}
 .order-item.order-editing>.order-tools{display:flex}
 .order-item.order-editing{border:1px dashed var(--act);border-radius:13px;padding:7px;background:color-mix(in srgb,var(--act) 5%,transparent)}
-.order-tools{display:flex!important;position:relative!important;z-index:9999!important;isolation:isolate;width:100%;justify-content:flex-end;align-items:center;gap:6px;margin:0 0 10px;padding:6px;background:var(--cd)!important;border:2px solid var(--act)!important;border-radius:10px;box-shadow:0 3px 12px rgba(0,0,0,.24)!important;overflow:visible!important}
+.order-tools{display:inline-flex!important;position:relative!important;z-index:9999!important;isolation:isolate;width:max-content!important;max-width:100%;box-sizing:border-box;justify-content:flex-start;align-items:center;gap:6px;margin:0 0 10px;padding:4px 6px;background:var(--cd)!important;border:1px solid var(--act)!important;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.16)!important;overflow:visible!important}
 .order-tools button{min-width:36px;min-height:36px;padding:5px 10px;background:var(--ac);color:#fff;border:0;border-radius:9px;font-weight:700}
-.order-tools .order-grip{touch-action:none;cursor:grab;font-size:20px;line-height:1}
+.order-tools .order-grip{touch-action:none;cursor:grab;font-size:20px;line-height:1;user-select:none;-webkit-user-select:none}
+.order-dragging{position:relative;z-index:30}
+.order-tools button{flex:0 0 auto;white-space:nowrap}
 .order-dragging{opacity:.55}
 .order-editing .card,.order-editing .blk{margin-bottom:0}
 .order-toolbar button.g{color:#fff!important;background:#18794E!important;border:1px solid #18794E!important;opacity:1!important;text-shadow:none!important}
