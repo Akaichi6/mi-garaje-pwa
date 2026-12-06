@@ -591,12 +591,12 @@ function rA(){
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
  +'<div class="row" style="margin-top:10px"><span><b>Avisos por kilometraje</b><div class="mu">Avisar al acercarse al siguiente mantenimiento</div></span><button class="g" data-a="toggleKmAlerts">'+(appSettings.kmAlerts?'Activados':'Desactivados')+'</button></div></div>'
  +'<div class="card"><b>Datos y privacidad</b><p class="mu">Tus vehículos, repostajes, mantenimientos y ajustes se guardan en este dispositivo. No hay cuenta ni sincronización en la nube.</p><div class="row"><span>Almacenamiento</span><b>Local</b></div><button class="g" data-a="openB">Copia de seguridad e importación</button></div>'
- +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.9 · compilación 33</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
+ +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.17 · compilación 41</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
 }
-let backupConfirmReady=false;
+let backupConfirmReady=false,backupImportText='';
 function openB(){
- backupConfirmReady=false;
- modal('<h2>Copia de seguridad</h2><p class="mu">Descarga una copia JSON para guardarla fuera del navegador. Incluye vehículos, historial, avisos por km, recordatorios y documentos adjuntos.</p><p class="mu">Al importar, primero se comprobará el contenido. La sustitución solo se realizará después de revisar el resumen y confirmar.</p><div class="row" style="margin:12px 0;flex-wrap:wrap"><button data-a="exportB">Descargar JSON</button><label style="margin:0"><span class="mu">Seleccionar copia JSON</span><input id="bfile" type="file" accept=".json,application/json" style="margin-top:4px"></label></div><textarea id="bk" rows="8" placeholder="El contenido de la copia aparecerá aquí al seleccionar el archivo o pegar el JSON…"></textarea><div id="backupPreview" class="mu" style="margin-top:10px"></div><div class="row" style="margin-top:14px"><button data-a="impB">Importar copia</button><button class="g" data-a="closeM">Cerrar</button></div>');
+ backupConfirmReady=false;backupImportText='';
+ modal('<h2>Copia de seguridad</h2><p class="mu">Descarga una copia JSON para guardarla fuera del navegador. Incluye vehículos, historial, avisos por km, recordatorios y documentos adjuntos.</p><p class="mu">Para restaurar, selecciona una copia creada por Mi Garaje. La aplicación comprobará su contenido y te mostrará un resumen antes de sustituir los datos actuales.</p><div class="row" style="margin:12px 0;flex-wrap:wrap"><button data-a="exportB">Descargar copia</button><label style="margin:0"><span class="mu">Seleccionar copia de seguridad</span><input id="bfile" type="file" accept=".json,application/json" style="margin-top:4px"></label></div><div id="backupPreview" class="mu" style="margin-top:10px">Selecciona un archivo JSON de copia de seguridad para comenzar.</div><div class="row" style="margin-top:14px"><button data-a="impB" disabled>Revisar copia</button><button class="g" data-a="closeM">Cerrar</button></div>');
 }
 async function blobToData(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||''));r.onerror=()=>reject(r.error);r.readAsDataURL(blob)})}
 async function dataToBlob(data){const match=String(data||'').match(/^data:([^;,]+);base64,([a-z0-9+/=]+)$/i);if(!match)throw new Error('Adjunto con formato no válido');const bin=atob(match[2]),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes],{type:match[1]})}
@@ -639,13 +639,14 @@ async function restoreBackup(txt,confirmed=false){
  }
 }
 function impB(){
- const txt=$('#bk').value;let o;
+ const txt=backupImportText;let o;
+ if(!txt){toast('Selecciona primero una copia de seguridad');return}
  try{o=JSON.parse(txt);if(!validBackup(o)){toast('La copia no tiene el formato esperado');return}}
- catch(e){toast('No hay una copia JSON válida cargada');return}
+ catch(e){toast('No se ha podido leer una copia JSON válida');return}
  if(!backupConfirmReady){
   backupConfirmReady=true;
   const preview=$('#backupPreview');if(preview)preview.innerHTML=backupPreview(o);
-  const b=document.querySelector('[data-a="impB"]');if(b)b.textContent='Confirmar importación';
+  const b=document.querySelector('[data-a="impB"]');if(b){b.disabled=false;b.textContent='Confirmar importación'}
   toast('Comprueba el resumen antes de sustituir los datos');return;
  }
  restoreBackup(txt,true);
@@ -895,8 +896,8 @@ const ACT={backInApp,setTheme,openSettings,enableNotifications,toggleNotificatio
  prev:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()-1,1);render()},
  next:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()+1,1);render()},
  pick:s=>{sel=s;render()}};
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='ifile'&&e.target.files&&e.target.files[0])readImportFile(e.target.files[0]);if(e.target&&e.target.id==='vphotoFile'&&e.target.files&&e.target.files[0])loadVehiclePhoto(e.target.files[0]);if(e.target&&e.target.id==='bfile'&&e.target.files&&e.target.files[0]){const f=e.target.files[0],r=new FileReader();r.onload=()=>{const t=document.getElementById('bk');if(t){t.value=String(r.result||'');backupConfirmReady=false;const p=document.getElementById('backupPreview');if(p)p.textContent='';const b=document.querySelector('[data-a="impB"]');if(b)b.textContent='Importar copia';toast('Copia cargada. Ahora pulsa «Importar copia».')}};r.onerror=()=>toast('No se pudo leer el archivo');r.readAsText(f)}});
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='bk'){backupConfirmReady=false;const b=document.querySelector('[data-a="impB"]');if(b)b.textContent='Importar copia';const p=document.getElementById('backupPreview');if(p)p.textContent=''}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='ifile'&&e.target.files&&e.target.files[0])readImportFile(e.target.files[0]);if(e.target&&e.target.id==='vphotoFile'&&e.target.files&&e.target.files[0])loadVehiclePhoto(e.target.files[0]);if(e.target&&e.target.id==='bfile'&&e.target.files&&e.target.files[0]){const f=e.target.files[0],r=new FileReader();r.onload=()=>{backupImportText=String(r.result||'');backupConfirmReady=false;const p=document.getElementById('backupPreview'),b=document.querySelector('[data-a="impB"]');let valid=false;try{valid=validBackup(JSON.parse(backupImportText))}catch(err){}if(!valid){backupImportText='';if(p)p.textContent='El archivo no es una copia válida de Mi Garaje. Selecciona otro archivo.';if(b){b.disabled=true;b.textContent='Revisar copia'}toast('La copia no tiene el formato esperado');return}if(p)p.textContent='Copia cargada correctamente. Pulsa «Revisar copia» para comprobar su contenido.';if(b){b.disabled=false;b.textContent='Revisar copia'}toast('Copia de seguridad cargada')}};r.onerror=()=>{backupImportText='';toast('No se pudo leer el archivo')};r.readAsText(f)}});
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#md').firstElementChild){closeM();return}if(e.key==='Tab'&&$('#md [role=dialog]')){const d=$('#md [role=dialog]'),items=[...d.querySelectorAll('button,a,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled);if(items.length){const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}});
 document.addEventListener('click',e=>{
  const start=e.target.closest('[data-order-start]');if(start){const target=start.dataset.orderStart,targetView=target==='home'?'i':target==='vehicles'?'v':'s';activeOrderGroup=target;blockOrderMode=true;go(targetView);if(view===targetView)render();return}
