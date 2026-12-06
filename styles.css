@@ -256,3 +256,8 @@ select option{background:var(--cd);color:var(--tx)}
 .order-item.order-dragging{transition:none!important;will-change:transform;contain:layout paint}
 .order-placeholder{pointer-events:none;transition:height 90ms ease,margin 90ms ease}
 .order-tools .order-grip{touch-action:none!important;-webkit-user-select:none;user-select:none}
+
+/* La organización se inicia desde Ajustes, no desde las pantallas principales */
+.order-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;margin:0 0 12px}
+.order-toolbar .mu{flex:1 1 100%;font-size:12px}
+.order-toolbar button{min-height:40px}
