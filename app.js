@@ -680,6 +680,36 @@ async function dataToBlob(data){const match=String(data||'').match(/^data:([^;,]
 async function exportB(){try{const payload=await buildBackupPayload(),id=backupId(),raw=new Uint8Array(32);crypto.getRandomValues(raw);const key=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12)),aad=new TextEncoder().encode('MIGARAJE-EXPORT|1|'+id),plain=new TextEncoder().encode(JSON.stringify(payload)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},key,plain);const envelope={format:'MIGARAJE-EXPORT',version:1,id,createdAt:new Date().toISOString(),iv:bytesToB64(iv),data:bytesToB64(new Uint8Array(cipher))},recovery={format:'MIGARAJE-KEY',version:1,key:bytesToB64(raw)};downloadJson(envelope,'mi-garaje-'+today()+'.mgbak');downloadJson(recovery,'mi-garaje-'+today()+'.mgkey');raw.fill(0);toast('Copia cifrada y clave de recuperación descargadas. Guarda ambos archivos.')}catch(e){toast('No se pudo exportar la copia cifrada. Comprueba el espacio disponible.')}}
 
 let backupEncryptedText='',backupRecoveryText='';
+async function handleProtectedBackupFile(file){
+ if(!file)return;
+ try{
+  const raw=await file.text();
+  let parsed;
+  try{parsed=JSON.parse(raw)}catch(e){throw new Error('El archivo no contiene un JSON de copia válido.')}
+  if(parsed&&parsed.format==='MIGARAJE-EXPORT'){
+   if(file.size>BACKUP_LIMITS.envelopeBytes)throw new Error('El archivo de copia supera el tamaño máximo admitido.');
+   backupEncryptedText=raw;
+  }else if(parsed&&parsed.format==='MIGARAJE-KEY'){
+   if(file.size>4096)throw new Error('El archivo de clave supera el tamaño máximo admitido.');
+   backupRecoveryText=raw;
+  }else{
+   throw new Error('Este archivo no es una copia cifrada ni una clave de recuperación.');
+  }
+  backupImportText='';backupConfirmReady=false;
+  const preview=$('#backupPreview'),button=document.querySelector('[data-a="impB"]');
+  if(button){button.disabled=true;button.textContent='Revisar copia'}
+  if(!backupEncryptedText||!backupRecoveryText){
+   if(preview)preview.textContent=parsed.format==='MIGARAJE-EXPORT'?'Copia cifrada reconocida. Ahora selecciona la clave de recuperación.':'Clave de recuperación reconocida. Ahora selecciona la copia cifrada.';
+   return;
+  }
+  if(preview)preview.textContent='Los dos archivos están seleccionados. Comprobando la clave y descifrando la copia…';
+  await loadEncryptedBackupPair();
+ }catch(error){
+  const preview=$('#backupPreview'),button=document.querySelector('[data-a="impB"]');
+  if(preview)preview.textContent=error.message||'No se ha podido leer el archivo seleccionado.';
+  if(button)button.disabled=true;
+ }
+}
 const BACKUP_DIR='mi-garaje-backups-v1',BACKUP_DB='MiGarajeBackupKeys1';
 const backupId=()=>Date.now().toString(36)+'-'+crypto.getRandomValues(new Uint32Array(2)).join('');
 const bytesToB64=b=>{let s='';for(const x of b)s+=String.fromCharCode(x);return btoa(s)};
@@ -1012,7 +1042,7 @@ const ACT={backInApp,setTheme,openSettings,enableNotifications,toggleNotificatio
  prev:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()-1,1);render()},
  next:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()+1,1);render()},
  pick:s=>{sel=s;render()}};
-document.addEventListener('change',async e=>{if(dataRecoveryBlocked){toast('Protección de datos activa: las operaciones están bloqueadas.');return}if(e.target&&e.target.id==='ifile'&&e.target.files&&e.target.files[0])readImportFile(e.target.files[0]);if(e.target&&e.target.id==='vphotoFile'&&e.target.files&&e.target.files[0])loadVehiclePhoto(e.target.files[0]);if(e.target&&e.target.id==='bfile'&&e.target.files&&e.target.files[0]){try{if(e.target.files[0].size>BACKUP_LIMITS.jsonChars){backupImportText='';throw new Error('La copia supera el tamaño máximo admitido')}backupImportText=await e.target.files[0].text();backupConfirmReady=false;const o=JSON.parse(backupImportText);if(!validBackup(o,backupImportText.length))throw new Error('Formato JSON no válido o supera los límites de seguridad');const p=$('#backupPreview'),b=document.querySelector('[data-a="impB"]');if(p)p.innerHTML=backupPreview(o);if(b){b.disabled=false;b.textContent='Revisar copia'}toast('Copia JSON antigua cargada')}catch(err){backupImportText='';if($('#backupPreview'))$('#backupPreview').textContent='El archivo seleccionado no es una copia válida.';const b=document.querySelector('[data-a="impB"]');if(b)b.disabled=true;toast('La copia no tiene el formato esperado')}}if(e.target&&e.target.id==='benc'&&e.target.files&&e.target.files[0]){if(e.target.files[0].size>BACKUP_LIMITS.envelopeBytes){backupEncryptedText='';toast('El archivo de copia supera el tamaño máximo admitido');return}backupEncryptedText=await e.target.files[0].text();if(!backupRecoveryText){const p=$('#backupPreview');if(p)p.textContent='Copia cifrada seleccionada. Ahora selecciona también su clave de recuperación.';return}await loadEncryptedBackupPair()}if(e.target&&e.target.id==='bkey'&&e.target.files&&e.target.files[0]){if(e.target.files[0].size>4096){backupRecoveryText='';toast('El archivo de clave no tiene un tamaño válido');return}backupRecoveryText=await e.target.files[0].text();if(!backupEncryptedText){const p=$('#backupPreview');if(p)p.textContent='Clave seleccionada. Ahora selecciona también el archivo de copia cifrada.';return}await loadEncryptedBackupPair()}});
+document.addEventListener('change',async e=>{if(dataRecoveryBlocked){toast('Protección de datos activa: las operaciones están bloqueadas.');return}if(e.target&&e.target.id==='ifile'&&e.target.files&&e.target.files[0])readImportFile(e.target.files[0]);if(e.target&&e.target.id==='vphotoFile'&&e.target.files&&e.target.files[0])loadVehiclePhoto(e.target.files[0]);if(e.target&&e.target.id==='bfile'&&e.target.files&&e.target.files[0]){try{if(e.target.files[0].size>BACKUP_LIMITS.jsonChars){backupImportText='';throw new Error('La copia supera el tamaño máximo admitido')}backupImportText=await e.target.files[0].text();backupConfirmReady=false;const o=JSON.parse(backupImportText);if(!validBackup(o,backupImportText.length))throw new Error('Formato JSON no válido o supera los límites de seguridad');const p=$('#backupPreview'),b=document.querySelector('[data-a="impB"]');if(p)p.innerHTML=backupPreview(o);if(b){b.disabled=false;b.textContent='Revisar copia'}toast('Copia JSON antigua cargada')}catch(err){backupImportText='';if($('#backupPreview'))$('#backupPreview').textContent='El archivo seleccionado no es una copia válida.';const b=document.querySelector('[data-a="impB"]');if(b)b.disabled=true;toast('La copia no tiene el formato esperado')}}if(e.target&&(e.target.id==='benc'||e.target.id==='bkey')&&e.target.files&&e.target.files[0]){const selected=e.target.files[0];e.target.value='';await handleProtectedBackupFile(selected)}});
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#md').firstElementChild){closeM();return}if(e.key==='Tab'&&$('#md [role=dialog]')){const d=$('#md [role=dialog]'),items=[...d.querySelectorAll('button,a,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled);if(items.length){const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}});
 document.addEventListener('click',e=>{
