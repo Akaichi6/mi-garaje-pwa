@@ -44,9 +44,11 @@ try{
  S={v:[],r:[],k:[],m:[]};
 }
 S.k=S.k||[];
+// Último estado confirmado en localStorage; permite revertir la memoria si falla una escritura.
+let persistedStateSnapshot=dataRecoveryBlocked?'':JSON.stringify(S);
 const $=s=>document.querySelector(s);
 const safeImage=value=>{const v=String(value||'');return /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(v)?v:'';};
-const save=()=>{if(dataRecoveryBlocked){toast('Protección de datos activa: no se permite sobrescribir el almacenamiento.');return false}try{localStorage.setItem('garage',JSON.stringify(S));return true}catch(e){toast('No se pudieron guardar los datos. Descarga una copia de seguridad.');return false}};
+const save=()=>{if(dataRecoveryBlocked){toast('Protección de datos activa: no se permite sobrescribir el almacenamiento.');return false}try{const serialized=JSON.stringify(S);localStorage.setItem('garage',serialized);persistedStateSnapshot=serialized;return true}catch(e){try{if(persistedStateSnapshot)S=JSON.parse(persistedStateSnapshot)}catch(rollbackError){dataRecoveryBlocked=true;dataRecoveryReason='Ha fallado el guardado y no se ha podido recuperar el último estado confirmado en memoria.'}toast('No se pudieron guardar los datos. Se ha conservado el último estado guardado; libera espacio o revisa el almacenamiento antes de volver a intentarlo.');return false}};
 // Archivos adjuntos se guardan en IndexedDB para no llenar el localStorage.
 let fileDB;
 function dbFiles(){return new Promise((resolve,reject)=>{if(fileDB)return resolve(fileDB);const req=indexedDB.open('MiGarajeFiles13',1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('files')){const st=db.createObjectStore('files',{keyPath:'id'});st.createIndex('vehicle','v',{unique:false})}};req.onsuccess=()=>{fileDB=req.result;resolve(fileDB)};req.onerror=()=>reject(req.error||new Error('No se pudo abrir el almacén de archivos'))})}
@@ -402,7 +404,7 @@ function saveV(id){
  if(!o.brand||!o.model)return toast('Pon marca y modelo');
  if(o.type!='moto')o.cc='';
  const i=S.v.findIndex(x=>x.id==id);i>=0?S.v[i]=o:S.v.push(o);
- save();closeM();render();
+ if(!save())return;closeM();render();
 }
 function viewVehicle(id){
  const v=V(id);if(!v)return;
@@ -445,14 +447,27 @@ async function saveD(id){
  if(files.some(f=>f.size>10*1024*1024))return toast('Cada archivo debe pesar como máximo 10 MB');
  const kind=$('#dk').value,date=$('#dd').value||today(),expiryDate=$('#dx').value,record=$('#dr').value,note=$('#dn').value.trim(),v=V(id);
  if(expiryDate&&expiryDate<date)return toast('La caducidad no puede ser anterior a la fecha del documento');
- try{for(const f of files){const fileId=uid();await putFile({id:fileId,v:id,r:record||'',name:f.name,kind,date,expiryDate,note,blob:f});if(expiryDate){const now=new Date().toISOString();S.m.push(normalizeReminder({id:uid(),v:id,type:'custom',title:'Caduca: '+kind,dueDate:expiryDate,dueKm:'',repeatUnit:'none',leadDays:30,leadKm:0,enabled:true,notes:'Documento: '+f.name+(note?' · '+note:''),createdAt:now,updatedAt:now,sourceDocId:fileId}))}}if(expiryDate){save();notifyReminderChange()}closeM();viewVehicle(id);toast(files.length===1?'Documento guardado':'Documentos guardados')}catch(e){toast('No se pudieron guardar los documentos. Puede faltar espacio en el navegador.');}
+ const savedFileIds=[];
+ try{
+  for(const f of files){const fileId=uid();await putFile({id:fileId,v:id,r:record||'',name:f.name,kind,date,expiryDate,note,blob:f});savedFileIds.push(fileId);if(expiryDate){const now=new Date().toISOString();S.m.push(normalizeReminder({id:uid(),v:id,type:'custom',title:'Caduca: '+kind,dueDate:expiryDate,dueKm:'',repeatUnit:'none',leadDays:30,leadKm:0,enabled:true,notes:'Documento: '+f.name+(note?' · '+note:''),createdAt:now,updatedAt:now,sourceDocId:fileId}))}}
+  if(expiryDate&&!save()){for(const fileId of savedFileIds){try{await deleteFile(fileId)}catch(cleanupError){}}return}
+  if(expiryDate)notifyReminderChange();closeM();viewVehicle(id);toast(files.length===1?'Documento guardado':'Documentos guardados');
+ }catch(e){for(const fileId of savedFileIds){try{await deleteFile(fileId)}catch(cleanupError){}}toast('No se pudieron guardar los documentos. Puede faltar espacio en el navegador.');}
 }
-async function delD(fileId,vehicleId){if(!sure('file'+fileId))return;try{await deleteFile(fileId);const n=S.m.length;S.m=S.m.filter(r=>r.sourceDocId!==fileId);if(S.m.length!==n){save();notifyReminderChange()}viewVehicle(vehicleId);toast('Archivo borrado')}catch(e){toast('No se pudo borrar el archivo')}}
+async function delD(fileId,vehicleId){
+ if(!sure('file'+fileId))return;
+ try{const n=S.m.length;S.m=S.m.filter(r=>r.sourceDocId!==fileId);if(S.m.length!==n){if(!save())return;notifyReminderChange()}await deleteFile(fileId);viewVehicle(vehicleId);toast('Archivo borrado')}catch(e){toast('No se pudo borrar el archivo')}
+}
 async function delV(id){
  if(!sure('v'+id))return;
- try{const files=await allFiles();for(const f of files.filter(x=>x.v==id))await deleteFile(f.id)}catch(e){toast('No se pudieron eliminar los adjuntos; revisa la copia de seguridad')}
- S.v=S.v.filter(x=>x.id!=id);S.r=S.r.filter(r=>r.v!=id);S.k=S.k.filter(k=>k.v!=id);if(gv==id){gv='';fv='';try{localStorage.removeItem('mi-garaje-vehicle-filter')}catch(e){}}save();closeM();render();
+ let files=[];try{files=(await allFiles()).filter(x=>x.v==id)}catch(e){toast('No se pudieron revisar los documentos del vehículo; no se ha eliminado nada.');return}
+ S.v=S.v.filter(x=>x.id!=id);S.r=S.r.filter(r=>r.v!=id);S.k=S.k.filter(k=>k.v!=id);
+ if(!save())return;
+ if(gv==id){gv='';fv='';try{localStorage.removeItem('mi-garage-vehicle-filter')}catch(e){}}
+ closeM();render();
+ for(const f of files){try{await deleteFile(f.id)}catch(e){toast('El vehículo se ha eliminado, pero algún documento no pudo borrarse. Revisa la copia de seguridad.');break}}
 }
+
 // Importador local de historiales: DOCX, XLSX, CSV y TXT. Los datos se revisan antes de guardarse.
 let importDraft=[];
 function openImport(){
@@ -524,9 +539,9 @@ function saveR(id){
  const o={id:id||uid(),v:$('#rv').value,t:$('#rt').value,d:$('#rd').value,k:$('#rk').value,c:$('#rc').value,l:$('#rl').value,f:$('#rf').value.trim(),x:$('#rx').value.trim(),n:$('#rn').value};
  if(!o.d)return toast('Pon la fecha');
  const i=S.r.findIndex(x=>x.id==id);i>=0?S.r[i]=o:S.r.push(o);
- save();closeM();render();
+ if(!save())return;closeM();render();
 }
-function delR(id){if(!sure('r'+id))return;S.r=S.r.filter(r=>r.id!=id);save();closeM();render()}
+function delR(id){if(!sure('r'+id))return;S.r=S.r.filter(r=>r.id!=id);if(!save())return;closeM();render()}
 function openReminder(id,vid,date){
  if(!S.v.length)return toast('Primero añade un vehículo');
  const old=S.m.find(x=>x.id==id),r=old||normalizeReminder({id:'',v:vid||fv||S.v[0].id,title:'',dueDate:date||today(),repeatUnit:'none'});
@@ -555,7 +570,7 @@ function saveReminder(id){
  if(o.repeatUnit==='km'&&!o.dueKm)return toast('Para repetir por kilómetros, indica el kilometraje');
  if(o.repeatUnit!=='none'&&o.dueDate&&o.dueKm)return toast('Para evitar vencimientos duplicados, usa fecha o kilómetros en los avisos repetitivos, no ambos');
  if(o.dueDate&&!/^\d{4}-\d{2}-\d{2}$/.test(o.dueDate))return toast('La fecha no es válida');
- const i=S.m.findIndex(x=>x.id==id);i>=0?S.m[i]=o:S.m.push(o);save();notifyReminderChange();closeM();render();
+ const i=S.m.findIndex(x=>x.id==id);i>=0?S.m[i]=o:S.m.push(o);if(!save())return;notifyReminderChange();closeM();render();
 }
 function completeReminder(id){
  const r=S.m.find(x=>x.id==id);if(!r)return;
@@ -566,9 +581,9 @@ function completeReminder(id){
  else if(r.repeatUnit==='year'&&r.dueDate){const d=new Date(r.dueDate+'T12:00:00');const month=d.getMonth(),day=d.getDate();d.setFullYear(d.getFullYear()+r.repeatEvery);if(d.getMonth()!==month)d.setDate(0);r.dueDate=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
  else if(r.repeatUnit==='km'&&r.dueKm){r.dueKm=String((+r.dueKm||0)+(+r.repeatEvery||0))}
  else r.enabled=false;
- save();notifyReminderChange();closeM();render();toast(r.enabled?'Realizado. Próximo vencimiento actualizado':'Recordatorio marcado como realizado');
+ if(!save())return;notifyReminderChange();closeM();render();toast(r.enabled?'Realizado. Próximo vencimiento actualizado':'Recordatorio marcado como realizado');
 }
-function deleteReminder(id){if(!sure('m'+id))return;S.m=S.m.filter(x=>x.id!=id);save();notifyReminderChange();closeM();render()}
+function deleteReminder(id){if(!sure('m'+id))return;S.m=S.m.filter(x=>x.id!=id);if(!save())return;notifyReminderChange();closeM();render()}
 // Contrato de integración futura: Android recibirá recordatorios con id estable y campos normalizados.
 // La implementación nativa podrá observar el evento garage:reminders-changed y programar/cancelar AlarmManager.
 // Android WebView contract (future APK): expose @JavascriptInterface onRemindersChanged(json).
@@ -917,10 +932,10 @@ function saveK(id){
  const o={id:id||uid(),v:$('#kv').value,t:$('#kt').value.trim(),e:$('#ke').value,l:$('#kl').value};
  if(!o.t||!(+o.e>0))return toast('Pon el nombre y cada cuántos km');
  if(o.l==='')o.l=String(km(V(o.v)));
- const i=S.k.findIndex(x=>x.id==id);i>=0?S.k[i]=o:S.k.push(o);save();closeM();render();
+ const i=S.k.findIndex(x=>x.id==id);i>=0?S.k[i]=o:S.k.push(o);if(!save())return;closeM();render();
 }
-function kdone(id){const k=S.k.find(x=>x.id==id);if(k){k.l=String(km(V(k.v)));save()}closeM();render()}
-function delK(id){if(!sure('k'+id))return;S.k=S.k.filter(k=>k.id!=id);save();closeM();render()}
+function kdone(id){const k=S.k.find(x=>x.id==id);if(k){k.l=String(km(V(k.v)));if(!save())return}closeM();render()}
+function delK(id){if(!sure('k'+id))return;S.k=S.k.filter(k=>k.id!=id);if(!save())return;closeM();render()}
 function printVehicle(id){
  const v=V(id);if(!v)return toast('No se encuentra el vehículo');
  const records=S.r.filter(r=>r.v==id&&r.t!=='Repostaje').sort((a,b)=>(b.d||'').localeCompare(a.d||''));
