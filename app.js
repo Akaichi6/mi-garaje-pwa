@@ -165,14 +165,24 @@ function finishBlockOrganization(){
  if(view!=='a'){view='a';appViewStack=[]}
  render();toast('Organización guardada');
 }
+function refreshOrderControls(container){
+ if(!container)return;
+ [...container.querySelectorAll(':scope > .order-item')].forEach(item=>{
+  const tools=item.querySelector(':scope > .order-tools');if(!tools)return;
+  const fixed=item.classList.contains('order-fixed')||item.dataset.orderKey==='showroom';
+  const prev=item.previousElementSibling,next=item.nextElementSibling;
+  const up=tools.querySelector('[data-order-up]'),down=tools.querySelector('[data-order-down]');
+  if(up)up.disabled=fixed||!prev||prev.classList.contains('order-fixed');
+  if(down)down.disabled=fixed||!next;
+ });
+}
 function moveOrderItem(item,dir){
  const group=view==='i'?'home':view==='v'?'vehicles':'expenses',container=item&&item.parentElement;
- if(!container||item.classList.contains('order-fixed'))return;
+ if(!blockOrderMode||group!==activeOrderGroup||!container||!item.classList.contains('order-item')||item.classList.contains('order-fixed'))return;
  const sibling=dir<0?item.previousElementSibling:item.nextElementSibling;
  if(!sibling||!sibling.classList.contains('order-item')||sibling.classList.contains('order-fixed'))return;
- if(dir<0)container.insertBefore(item,sibling);else container.insertBefore(sibling,item);
- saveBlockOrder(group,container);
- initBlockOrdering();
+ animateOrderMove(container,()=>{if(dir<0)container.insertBefore(item,sibling);else container.insertBefore(sibling,item)});
+ saveBlockOrder(group,container);refreshOrderControls(container);
 }
 function render(){
  $('#m').innerHTML=({i:rI,v:rV,h:rH,c:rC,s:rS,a:rA}[view]||rI)();enhanceLongSelects($('#m'));labelControls($('#m'));shAnimate();fitNames();
@@ -504,7 +514,7 @@ function rA(){
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
  +'<div class="row" style="margin-top:10px"><span><b>Avisos por kilometraje</b><div class="mu">Avisar al acercarse al siguiente mantenimiento</div></span><button class="g" data-a="toggleKmAlerts">'+(appSettings.kmAlerts?'Activados':'Desactivados')+'</button></div></div>'
  +'<div class="card"><b>Datos y privacidad</b><p class="mu">Tus vehículos, repostajes, mantenimientos y ajustes se guardan en este dispositivo. No hay cuenta ni sincronización en la nube.</p><div class="row"><span>Almacenamiento</span><b>Local</b></div><button class="g" data-a="openB">Copia de seguridad e importación</button></div>'
- +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.3 · compilación 27</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
+ +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.4 · compilación 28</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
 }
 let backupConfirmReady=false;
 function openB(){
@@ -829,7 +839,7 @@ function finishOrderDrag(e){
  item.classList.remove('order-dragging');
  ['position','left','top','width','height','margin','zIndex','pointerEvents','transform','transition','boxSizing'].forEach(k=>item.style[k]='');
  customProps.forEach(name=>item.style.removeProperty(name));
- orderPointer=null;saveBlockOrder(group,container);initBlockOrdering();
+ orderPointer=null;saveBlockOrder(group,container);refreshOrderControls(container);
 }
 document.addEventListener('pointerup',finishOrderDrag);
 document.addEventListener('pointercancel',finishOrderDrag);
