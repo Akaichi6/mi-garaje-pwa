@@ -105,3 +105,14 @@ Al entregar:
 - La cabecera ya condiciona la flecha con `hidden` cuando `view === 'i'`; se conserva esa regla.
 - Service Worker actualizado a `mi-garaje-shell-v11` para forzar la descarga de los recursos de interfaz.
 - Pendiente de validación real en Android: navegación entre pestañas, gesto atrás, cierre de modal y ocultación de flecha en Inicio. No declarar resuelto hasta recibir confirmación del usuario.
+
+
+## Personalización del orden de bloques — 2026-12-06
+
+- Implementación publicada en `app.js`: nueva preferencia local `mi-garaje-block-order-v1` separada de los datos de vehículos y gastos.
+- Se añade un modo «Organizar bloques» en Inicio, Vehículos y Gastos, con controles de arrastre y botones para subir/bajar. Se puede restaurar el orden original de cada sección.
+- Las preferencias se guardan por sección en el dispositivo. Los bloques nuevos que no existan en una configuración guardada se conservan al final.
+- Los vehículos utilizan su identificador interno como clave de orden; no se modifican sus registros ni identificadores.
+- Archivos modificados: `app.js`, `styles.css`, `sw.js`.
+- Validación realizada: comprobación sintáctica de `app.js` correcta; pendiente de prueba funcional en navegador y Android (arrastre, flechas, persistencia al cambiar de pestaña y restauración).
+- Commits: `bf79d59f` (primera implementación), `4634a241` (claves estables y restauración), `17b602ba` (estilos), `0cdc3fc9` (caché v12).
