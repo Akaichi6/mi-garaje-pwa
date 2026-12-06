@@ -166,32 +166,22 @@ nav :focus-visible,.shw :focus-visible{outline-color:var(--faro)}
 .shw{margin:0 -12px;border-radius:0;padding:10px 14px 62px}
 @keyframes blkIn{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 /* Aparición progresiva al recorrer la pantalla */
-@keyframes scrollRevealIn{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-/* El mismo lenguaje de aparición se extiende a acciones y controles */
+@keyframes scrollRevealIn{from{opacity:0;transform:translate3d(0,24px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+/* Animación general de controles y tarjetas */
 #m button.scroll-revealed,#m input.scroll-revealed,#m select.scroll-revealed,#m textarea.scroll-revealed,
 #m a.scroll-revealed,#m .cal .dy.scroll-revealed,#m .v4-chip.scroll-revealed,#m .pill.scroll-revealed{
- animation:scrollRevealIn .82s cubic-bezier(.2,.72,.25,1) both;
+ animation:scrollRevealIn .86s cubic-bezier(.2,.72,.25,1) both;
 }
 #m .panel.scroll-revealed,#m .filecard.scroll-revealed,#m .home-mini.scroll-revealed{
- animation:scrollRevealIn .88s cubic-bezier(.2,.72,.25,1) both;
+ animation:scrollRevealIn .92s cubic-bezier(.2,.72,.25,1) both;
 }
-#m button.scroll-revealed{animation-delay:25ms}
-#m .home-actions button.scroll-revealed{animation-delay:45ms}
-/* Ritmo escalonado más pausado para el contenido de Inicio */
-#m .blk-3.scroll-revealed > *,#m .blk-4.scroll-revealed > *,#m .blk-5.scroll-revealed > *{animation-duration:1s}
-#m .blk-3 .scroll-revealed,#m .blk-4 .scroll-revealed,#m .blk-5 .scroll-revealed{
- animation:scrollRevealIn .9s cubic-bezier(.2,.72,.25,1) both;
+#m .scroll-revealed{animation:scrollRevealIn .9s cubic-bezier(.2,.72,.25,1) both}
+#m .blk.scroll-revealed{animation:scrollRevealIn 1s cubic-bezier(.2,.72,.25,1) both}
+/* En Inicio, cada elemento completo entra de forma individual y escalonada */
+#m .home-reveal-item.scroll-revealed{
+ animation:scrollRevealIn 1.05s cubic-bezier(.18,.72,.22,1) both;
  animation-delay:var(--reveal-delay,0ms);
 }
-#m .blk-3 .home-actions > *,#m .blk-4 .list > *,#m .blk-4 .due,#m .blk-5 .list > *,#m .blk-5 .home-mini{
- animation:scrollRevealIn .9s cubic-bezier(.2,.72,.25,1) both;
- animation-delay:var(--reveal-delay,0ms);
-}
-
-
-#m .scroll-revealed{animation:scrollRevealIn .88s cubic-bezier(.2,.72,.25,1) both}
-#m .blk.scroll-revealed{animation:scrollRevealIn .98s cubic-bezier(.2,.72,.25,1) both}
-#m .scroll-revealed .figs,#m .scroll-revealed .meta{animation:scrollRevealIn .78s ease both}
 @media(prefers-reduced-motion:reduce){#m .scroll-revealed,#m .scroll-revealed *{animation:none!important;transition:none!important}}
 
 @supports (animation-timeline:view()){.blk>h2,.blk-2 .panel{animation:blkIn linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}
