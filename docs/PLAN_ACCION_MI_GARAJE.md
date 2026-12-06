@@ -241,3 +241,13 @@ Al entregar:
 - Versión de aplicación: `4.7.1`, compilación `25`; nombre PWA actualizado y caché del Service Worker `mi-garaje-shell-v24`.
 - Validación: sintaxis de JavaScript comprobada. Pendiente comprobar el flujo táctil y la finalización real en Android.
 - Commits: `4ad990e6` (`app.js`), `14e03f23` (`index.html`), `04478758` (`manifest.json`), `1a31f4e5` (`sw.js`).
+
+
+## Mantener organización activa tras mover bloques — 2026-12-06
+
+- Causa: `initBlockOrdering()` reconstruía los contenedores de Vehículos y Gastos en cada llamada. Después del primer movimiento, los bloques ya no eran hijos directos de `#m`, por lo que la detección fallaba y desaparecían los controles.
+- Corrección: las ramas de Vehículos y Gastos reutilizan primero sus contenedores `.vehicles-order-list` y `.expenses-order-list` existentes; solo los crean cuando aún no existen en una vista recién renderizada.
+- La organización permanece activa después de cada movimiento manual o arrastre; solo termina al pulsar «Guardar y terminar».
+- Versión `4.7.2`, compilación `26`; caché Service Worker `mi-garaje-shell-v25`.
+- Validación: sintaxis JS comprobada; pendiente prueba en Android para confirmar varios movimientos consecutivos.
+- Commits: `d073dccf` (`app.js`), `4e4b9556` (`index.html`), `9da0da65` (`manifest.json`), `60d7f531` (`sw.js`).
