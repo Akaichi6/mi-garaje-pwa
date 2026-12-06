@@ -549,6 +549,15 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Esta compilación corrige instrumentación y flujo de selección, pero todavía no demuestra que las copias reales superen la validación. No restaurar ni eliminar copias. Pendiente: ejecutar pruebas sintéticas con el esquema completo y, después, una lectura no destructiva de las copias reales hasta el resumen.
 
 
+
+
+### Pruebas sintéticas adicionales del validador 4.7.30
+
+- Se ejecutó la función `validBackup` extraída del código publicado, aislada del almacenamiento del usuario.
+- Aceptados: payload coherente con vehículo, movimiento, recordatorio y documento; fotografía PNG y JPEG con cabeceras válidas; documento con vínculo histórico ya eliminado; recordatorio heredado con campos opcionales ausentes; vehículo heredado sin foto/fecha de compra; adjunto heredado sin caducidad/nota; movimiento sin próxima fecha.
+- Rechazados en la tanda anterior: fecha imposible, vehículo inexistente, documento vinculado a vehículo inexistente e IDs duplicados.
+- Resultado: las estructuras sintéticas habituales y heredadas probadas pasan; las incoherencias seleccionadas se rechazan.
+- Límite: no se dispone del contenido de las copias reales y no se ha ejecutado el navegador ni el descifrado AES-GCM en un navegador aislado. Por tanto, aún no se conoce qué dato o etapa provoca el rechazo de las copias del usuario. La siguiente comprobación autorizada es seleccionar los dos archivos reales y detenerse en la vista previa, sin pulsar ninguna acción de revisión/confirmación/restauración.
 ## Build 54 — importación externa más tolerante (4.7.30)
 
 - Se modifica la selección de los archivos externos para identificar el tipo real por el campo `format` del JSON, no por el input donde se seleccionó.
