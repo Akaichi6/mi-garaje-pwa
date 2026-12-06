@@ -91,4 +91,5 @@ Al entregar:
 
 | Fecha | Estado | Cambio | Commit |
 |---|---|---|---|
-| 2026-12-06 | En curso | Plan de trabajo y primera entrega de identidad/tema | Pendiente |
+| 2026-12-06 | Implementado en GitHub; pendiente de prueba en dispositivo | Plan de trabajo y coordinación entre IA | `91e06440d0afde1f895e9c15d067bdd476a73480` |
+| 2026-12-06 | Implementado en GitHub; pendiente de prueba en dispositivo | Identidad verde, selector claro/oscuro/sistema, colores PWA y caché v6 | `84115af2`, `9f15febc`, `f4e0bd91`, `ce1b59da`, `ba079772` |
