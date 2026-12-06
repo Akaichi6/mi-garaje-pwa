@@ -504,7 +504,7 @@ function rA(){
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
  +'<div class="row" style="margin-top:10px"><span><b>Avisos por kilometraje</b><div class="mu">Avisar al acercarse al siguiente mantenimiento</div></span><button class="g" data-a="toggleKmAlerts">'+(appSettings.kmAlerts?'Activados':'Desactivados')+'</button></div></div>'
  +'<div class="card"><b>Datos y privacidad</b><p class="mu">Tus vehículos, repostajes, mantenimientos y ajustes se guardan en este dispositivo. No hay cuenta ni sincronización en la nube.</p><div class="row"><span>Almacenamiento</span><b>Local</b></div><button class="g" data-a="openB">Copia de seguridad e importación</button></div>'
- +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.2 · compilación 26</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
+ +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.3 · compilación 27</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
 }
 let backupConfirmReady=false;
 function openB(){
@@ -843,11 +843,54 @@ checkLocalNotifications();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkLocalNotifications()});
 window.addEventListener('focus',checkLocalNotifications);
 
-// PWA: registra el Service Worker sin intervenir en importaciones ni descargas JSON.
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {
-      // La aplicación sigue funcionando aunque el navegador no permita registrar el SW.
-    });
+// PWA: comprobación activa de actualizaciones con aplicación bajo confirmación del usuario.
+(function setupPwaUpdates(){
+ if(!('serviceWorker' in navigator) || !(location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1'))return;
+ let registration=null,updateNotice=null,reloadOnControllerChange=!!navigator.serviceWorker.controller,reloading=false;
+ function showUpdateNotice(){
+  if(updateNotice||!document.body)return;
+  updateNotice=document.createElement('div');
+  updateNotice.setAttribute('role','status');
+  updateNotice.style.cssText='position:fixed;z-index:20000;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;padding:14px;background:var(--cd,#fff);color:var(--tx,#17211b);border:1px solid var(--bd,#cbd5ce);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.22);display:flex;align-items:center;gap:12px;flex-wrap:wrap';
+  const message=document.createElement('span');message.textContent='Hay una nueva versión de Mi Garaje disponible.';message.style.cssText='flex:1 1 190px;font-size:14px;font-weight:600';
+  const button=document.createElement('button');button.type='button';button.className='g';button.textContent='Actualizar ahora';button.style.cssText='color:#fff;background:#18794e;min-height:42px;padding:8px 14px;border:0;border-radius:10px;font-weight:700';
+  button.addEventListener('click',()=>{
+   button.disabled=true;button.textContent='Actualizando…';
+   if(registration&&registration.waiting)registration.waiting.postMessage({type:'SKIP_WAITING'});
+   else{button.disabled=false;button.textContent='Reintentar';checkForUpdate()}
   });
-}
+  updateNotice.append(message,button);document.body.appendChild(updateNotice);
+ }
+ function inspectRegistration(reg){
+  registration=reg;
+  if(reg.waiting&&navigator.serviceWorker.controller)showUpdateNotice();
+  reg.addEventListener('updatefound',()=>{
+   const installing=reg.installing;if(!installing)return;
+   installing.addEventListener('statechange',()=>{
+    if(installing.state==='installed'&&navigator.serviceWorker.controller)showUpdateNotice();
+   });
+  });
+ }
+ async function checkForUpdate(){
+  if(!registration||!navigator.onLine)return;
+  try{await registration.update()}catch(e){}
+ }
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(!reloadOnControllerChange||reloading)return;
+  reloading=true;
+  window.location.reload();
+ });
+ async function start(){
+  try{
+   registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+   inspectRegistration(registration);
+   checkForUpdate();
+  }catch(e){/* La app continúa operativa aunque el registro no esté disponible. */}
+ }
+ if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});
+ window.addEventListener('focus',checkForUpdate);
+ window.addEventListener('online',checkForUpdate);
+ window.addEventListener('pageshow',checkForUpdate);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkForUpdate()});
+ window.setInterval(checkForUpdate,5*60*1000);
+})();
