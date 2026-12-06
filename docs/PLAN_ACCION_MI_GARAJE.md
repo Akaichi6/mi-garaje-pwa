@@ -295,3 +295,16 @@ Al entregar:
 - Versión visible: 4.7.7, compilación 31; caché Service Worker v31.
 - Validación: sintaxis JS comprobada; pendiente prueba visual y de rendimiento en Android.
 - Commit de `app.js`: `98eda59d`.
+
+
+## Filtro global por vehículo — Mi Garaje 4.7.9 (2026-12-06)
+
+- Se unifica la selección de vehículo mediante un selector común visible en Inicio, Historial, Agenda y Gastos.
+- La selección se conserva al cambiar de sección y al cerrar/reabrir la PWA mediante la preferencia local independiente `mi-garaje-vehicle-filter`; no se añade a los registros ni a las copias JSON.
+- Inicio filtra los importes, kilómetros, avisos y últimos movimientos del vehículo seleccionado. El escaparate visual de vehículos permanece completo para no perder el acceso a la flota.
+- Historial y Gastos comparten el mismo vehículo activo. Agenda filtra registros y recordatorios asociados.
+- Abrir la ficha de un vehículo activa ese vehículo como filtro global. Los formularios de nuevos registros priorizan el vehículo seleccionado.
+- La opción «Todos los vehículos» restaura la vista agregada.
+- No se modifican IDs, registros, archivos adjuntos ni el esquema de almacenamiento de negocio.
+- Versión visible: 4.7.9, compilación 33; caché Service Worker v33.
+- Validación de sintaxis y prueba funcional en Android: pendientes. No se declara verificado en dispositivo real.
