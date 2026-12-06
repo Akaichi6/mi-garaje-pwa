@@ -596,14 +596,60 @@ function rA(){
 let backupConfirmReady=false;
 function openB(){
  backupConfirmReady=false;
- modal('<h2>Copia de seguridad</h2><p class="mu">Descarga una copia JSON para guardarla fuera del navegador. La copia incluye vehículos, historial, avisos por km, recordatorios y archivos adjuntos.</p><p class="mu">Para recuperar una copia: selecciona el archivo JSON, espera a que se cargue y pulsa <b>Importar copia</b>. Después tendrás que confirmar la sustitución de los datos actuales.</p><div class="row" style="margin:12px 0;flex-wrap:wrap"><button data-a="exportB">Descargar JSON</button><label style="margin:0"><span class="mu">Seleccionar copia JSON</span><input id="bfile" type="file" accept=".json,application/json" style="margin-top:4px"></label></div><textarea id="bk" rows="8" placeholder="El contenido de la copia aparecerá aquí al seleccionar el archivo o pegar el JSON…"></textarea><div class="row" style="margin-top:14px"><button data-a="impB">Importar copia</button><button class="g" data-a="closeM">Cerrar</button></div>');
+ modal('<h2>Copia de seguridad</h2><p class="mu">Descarga una copia JSON para guardarla fuera del navegador. Incluye vehículos, historial, avisos por km, recordatorios y documentos adjuntos.</p><p class="mu">Al importar, primero se comprobará el contenido. La sustitución solo se realizará después de revisar el resumen y confirmar.</p><div class="row" style="margin:12px 0;flex-wrap:wrap"><button data-a="exportB">Descargar JSON</button><label style="margin:0"><span class="mu">Seleccionar copia JSON</span><input id="bfile" type="file" accept=".json,application/json" style="margin-top:4px"></label></div><textarea id="bk" rows="8" placeholder="El contenido de la copia aparecerá aquí al seleccionar el archivo o pegar el JSON…"></textarea><div id="backupPreview" class="mu" style="margin-top:10px"></div><div class="row" style="margin-top:14px"><button data-a="impB">Importar copia</button><button class="g" data-a="closeM">Cerrar</button></div>');
 }
 async function blobToData(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||''));r.onerror=()=>reject(r.error);r.readAsDataURL(blob)})}
-async function dataToBlob(data){const parts=String(data||'').split(','),mime=(parts[0].match(/data:([^;]+)/)||[])[1]||'application/octet-stream';const bin=atob(parts[1]||'');const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes],{type:mime})}
+async function dataToBlob(data){const match=String(data||'').match(/^data:([^;,]+);base64,([a-z0-9+/=]+)$/i);if(!match)throw new Error('Adjunto con formato no válido');const bin=atob(match[2]),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes],{type:match[1]})}
 async function exportB(){try{const files=await allFiles(),attachments=[];for(const f of files){attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name,kind:f.kind,date:f.date,expiryDate:f.expiryDate||'',note:f.note,data:await blobToData(f.blob)})}const payload={...S,attachments,appVersion:'3.2'},blob=new Blob([JSON.stringify(payload)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mi-garaje-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Copia de seguridad descargada')}catch(e){toast('No se pudo crear la copia. Comprueba el espacio disponible.')}}
-function validBackup(o){return !!o&&Array.isArray(o.v)&&Array.isArray(o.r)&&o.v.every(x=>x&&typeof x==='object'&&x.id)&&o.r.every(x=>x&&typeof x==='object'&&x.id)&&(!o.k||Array.isArray(o.k))&&(!o.m||(Array.isArray(o.m)&&o.m.every(x=>x&&typeof x==='object'&&x.id)))&&(!o.attachments||Array.isArray(o.attachments))}
-async function restoreBackup(txt,confirmed=false){try{const o=JSON.parse(txt);if(!validBackup(o)){toast('La copia no tiene el formato esperado');return}if(!confirmed){toast('Pulsa otra vez «Importar copia» para confirmar que quieres sustituir los datos actuales.');return}S={v:o.v.map(v=>({...v,photo:safeImage(v.photo)})),r:o.r,k:o.k||[],m:Array.isArray(o.m)?o.m.map(normalizeReminder):[]};if(!save())return;notifyReminderChange();await clearFiles();for(const f of (o.attachments||[])){if(!f||!f.id||!f.v||!f.data)continue;await putFile({id:f.id,v:f.v,r:f.r||'',name:f.name||'archivo',kind:f.kind||'Documento',date:f.date||'',expiryDate:f.expiryDate||'',note:f.note||'',blob:await dataToBlob(f.data)})}closeM();render();toast('Datos y archivos importados')}catch(e){toast('No se pudo importar la copia. Puede estar dañada o no tener espacio suficiente.')}}
-function impB(){const txt=$('#bk').value;try{if(!validBackup(JSON.parse(txt))){toast('La copia no tiene el formato esperado');return}}catch(e){toast('No hay una copia JSON válida cargada');return}if(!backupConfirmReady){backupConfirmReady=true;const b=document.querySelector('[data-a="impB"]');if(b)b.textContent='Confirmar sustitución de datos';toast('Revisa la copia y vuelve a pulsar para confirmar');return}restoreBackup(txt,true)}
+function validBackup(o){
+ const records=a=>Array.isArray(a)&&a.every(x=>x&&typeof x==='object'&&x.id!=null&&String(x.id).length>0);
+ if(!o||!records(o.v)||!records(o.r)||!(o.k==null||records(o.k))||!(o.m==null||records(o.m))||!(o.attachments==null||Array.isArray(o.attachments)))return false;
+ const ids=new Set();
+ return (o.attachments||[]).every(f=>{if(!f||f.id==null||!f.v||typeof f.data!=='string'||!/^data:[^;,]+;base64,[a-z0-9+/=]+$/i.test(f.data)||ids.has(String(f.id)))return false;ids.add(String(f.id));return true});
+}
+function backupPreview(o){
+ const count=(o.attachments||[]).length,bytes=(o.attachments||[]).reduce((n,f)=>n+Math.max(0,Math.floor((f.data.length-(f.data.indexOf(',')+1))*.75)),0);
+ return '<b>Contenido de la copia</b><div>Vehículos: '+o.v.length+' · Movimientos: '+o.r.length+' · Avisos por km: '+(o.k||[]).length+' · Recordatorios: '+(o.m||[]).length+' · Documentos: '+count+(count?' · '+fileSize(bytes):'')+'</div><div>Al confirmar, estos datos sustituirán los actuales. Los adjuntos se prepararán antes de modificar la copia existente.</div>';
+}
+async function replaceFilesAtomically(records){
+ const db=await dbFiles();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('files','readwrite'),store=tx.objectStore('files');
+  store.clear();records.forEach(f=>store.put(f));
+  tx.oncomplete=()=>resolve();
+  tx.onerror=()=>reject(tx.error||new Error('No se pudieron guardar los documentos'));
+  tx.onabort=()=>reject(tx.error||new Error('Se canceló la restauración de documentos'));
+ });
+}
+async function restoreBackup(txt,confirmed=false){
+ let oldRaw=null,storageChanged=false;
+ try{
+  const o=JSON.parse(txt);if(!validBackup(o)){toast('La copia no tiene el formato esperado');return}
+  if(!confirmed){toast('Revisa el resumen y confirma la importación');return}
+  const nextS={v:o.v.map(v=>({...v,photo:safeImage(v.photo)})),r:o.r,k:o.k||[],m:Array.isArray(o.m)?o.m.map(normalizeReminder):[]};
+  const attachments=[];
+  for(const f of (o.attachments||[]))attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name||'archivo',kind:f.kind||'Documento',date:f.date||'',expiryDate:f.expiryDate||'',note:f.note||'',blob:await dataToBlob(f.data)});
+  oldRaw=localStorage.getItem('garage');
+  localStorage.setItem('garage',JSON.stringify(nextS));storageChanged=true;
+  try{await replaceFilesAtomically(attachments)}catch(err){if(oldRaw===null)localStorage.removeItem('garage');else localStorage.setItem('garage',oldRaw);storageChanged=false;throw err}
+  S=nextS;notifyReminderChange();closeM();render();toast('Copia restaurada correctamente');
+ }catch(e){
+  if(storageChanged){try{if(oldRaw===null)localStorage.removeItem('garage');else localStorage.setItem('garage',oldRaw)}catch(rollbackError){}}
+  toast('No se pudo importar la copia. Los datos anteriores se han conservado.');
+ }
+}
+function impB(){
+ const txt=$('#bk').value;let o;
+ try{o=JSON.parse(txt);if(!validBackup(o)){toast('La copia no tiene el formato esperado');return}}
+ catch(e){toast('No hay una copia JSON válida cargada');return}
+ if(!backupConfirmReady){
+  backupConfirmReady=true;
+  const preview=$('#backupPreview');if(preview)preview.innerHTML=backupPreview(o);
+  const b=document.querySelector('[data-a="impB"]');if(b)b.textContent='Confirmar importación';
+  toast('Comprueba el resumen antes de sustituir los datos');return;
+ }
+ restoreBackup(txt,true);
+}
 let yr=today().slice(0,4),gv='';
 try{gv=localStorage.getItem('mi-garaje-vehicle-filter')||''}catch(e){}
 if(gv&&!S.v.some(v=>v.id===gv))gv='';
@@ -849,7 +895,8 @@ const ACT={backInApp,setTheme,openSettings,enableNotifications,toggleNotificatio
  prev:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()-1,1);render()},
  next:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()+1,1);render()},
  pick:s=>{sel=s;render()}};
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='ifile'&&e.target.files&&e.target.files[0])readImportFile(e.target.files[0]);if(e.target&&e.target.id==='vphotoFile'&&e.target.files&&e.target.files[0])loadVehiclePhoto(e.target.files[0]);if(e.target&&e.target.id==='bfile'&&e.target.files&&e.target.files[0]){const f=e.target.files[0],r=new FileReader();r.onload=()=>{const t=document.getElementById('bk');if(t){t.value=String(r.result||'');backupConfirmReady=false;const b=document.querySelector('[data-a="impB"]');if(b)b.textContent='Importar copia';toast('Copia cargada. Ahora pulsa «Importar copia».')}};r.onerror=()=>toast('No se pudo leer el archivo');r.readAsText(f)}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='ifile'&&e.target.files&&e.target.files[0])readImportFile(e.target.files[0]);if(e.target&&e.target.id==='vphotoFile'&&e.target.files&&e.target.files[0])loadVehiclePhoto(e.target.files[0]);if(e.target&&e.target.id==='bfile'&&e.target.files&&e.target.files[0]){const f=e.target.files[0],r=new FileReader();r.onload=()=>{const t=document.getElementById('bk');if(t){t.value=String(r.result||'');backupConfirmReady=false;const p=document.getElementById('backupPreview');if(p)p.textContent='';const b=document.querySelector('[data-a="impB"]');if(b)b.textContent='Importar copia';toast('Copia cargada. Ahora pulsa «Importar copia».')}};r.onerror=()=>toast('No se pudo leer el archivo');r.readAsText(f)}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='bk'){backupConfirmReady=false;const b=document.querySelector('[data-a="impB"]');if(b)b.textContent='Importar copia';const p=document.getElementById('backupPreview');if(p)p.textContent=''}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#md').firstElementChild){closeM();return}if(e.key==='Tab'&&$('#md [role=dialog]')){const d=$('#md [role=dialog]'),items=[...d.querySelectorAll('button,a,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled);if(items.length){const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}});
 document.addEventListener('click',e=>{
  const start=e.target.closest('[data-order-start]');if(start){const target=start.dataset.orderStart,targetView=target==='home'?'i':target==='vehicles'?'v':'s';activeOrderGroup=target;blockOrderMode=true;go(targetView);if(view===targetView)render();return}
