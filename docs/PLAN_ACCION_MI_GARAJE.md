@@ -187,3 +187,14 @@ Al entregar:
 - No se modifican registros ni claves de datos; solo se guarda el orden al terminar el gesto.
 - Validación: sintaxis de JavaScript comprobada; pendiente prueba táctil real en Android.
 - Commits: `0c8339c7` (`app.js`), `1cc251c1` (`styles.css`), `3bbd2aff` (`sw.js`).
+
+
+## Ajuste de arrastre y bloque inicial — 2026-12-06
+
+- Se fuerza el primer bloque del Inicio (escaparate de vehículos) como bloque fijo por posición, independientemente de las clases que tenga; se eliminan de forma explícita todos sus controles de organización y no entra en el flujo de arrastre.
+- El arrastre actualiza la tarjeta mediante `requestAnimationFrame` y transformación acelerada, agrupando los eventos del puntero por frame para reducir trabajo de layout.
+- Se preservan temporalmente las variables CSS heredadas del contenedor mientras la tarjeta flota fuera de su padre, evitando cambios de estilo durante el gesto.
+- Se conserva el marcador de destino y el orden guardado; no se modifican datos de vehículos ni gastos.
+- Caché del Service Worker: `mi-garaje-shell-v20`.
+- Validación: sintaxis JS comprobada; pendiente prueba táctil real en Android. La sensación final de seguimiento debe confirmarse en el dispositivo.
+- Commits: `a5868876` (`app.js`), `33781bdd` (`styles.css`), `9d5993e8` (`sw.js`).
