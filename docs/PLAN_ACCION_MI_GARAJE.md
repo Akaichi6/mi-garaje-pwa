@@ -486,3 +486,14 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Verificación estática: sintaxis de JavaScript, comprobación de que el lote se escribe en una sola transacción y revisión de los caminos de error. No se ha forzado una cuota agotada ni una interrupción real de IndexedDB en el dispositivo.
 - La coordinación global entre IndexedDB y `localStorage` no puede ser una transacción ACID común; el flujo usa compensación para los recordatorios. El diseño de operaciones coordinadas de eliminación de vehículos sigue pendiente en AUD-14.
 - Se actualiza a 4.7.22, compilación 46, con caché del shell v46.
+
+
+## AUD-14 — Eliminación coordinada de vehículos y datos asociados — 2026-12-06
+
+- Antes de eliminar un vehículo, se leen sus adjuntos y se conservan temporalmente en memoria para permitir compensación.
+- Los adjuntos se eliminan mediante una única transacción de IndexedDB. Si esa transacción falla, no se modifica el vehículo ni sus registros.
+- Después se eliminan del estado principal el vehículo, sus movimientos, avisos por kilometraje y recordatorios asociados; solo se confirma la operación si `save()` termina correctamente.
+- Si falla el guardado principal, se intenta reinsertar el lote original de adjuntos en una transacción y se restaura el estado anterior en memoria.
+- La eliminación de recordatorios asociados evita que queden avisos huérfanos de un vehículo eliminado.
+- Limitación: localStorage e IndexedDB son almacenes distintos; no existe una transacción atómica común entre ambos. La compensación cubre errores detectados, pero no un cierre forzado del navegador o pérdida de energía entre ambas operaciones. Ante un fallo de compensación, la app muestra un aviso explícito.
+- Pruebas estáticas y prueba real de fallos IndexedDB/localStorage pendientes. No se debe probar eliminando vehículos reales del usuario.
