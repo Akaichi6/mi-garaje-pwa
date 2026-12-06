@@ -198,3 +198,15 @@ Al entregar:
 - Caché del Service Worker: `mi-garaje-shell-v20`.
 - Validación: sintaxis JS comprobada; pendiente prueba táctil real en Android. La sensación final de seguimiento debe confirmarse en el dispositivo.
 - Commits: `a5868876` (`app.js`), `33781bdd` (`styles.css`), `9d5993e8` (`sw.js`).
+
+
+## Organizador trasladado a Ajustes — 2026-12-06
+
+- Se elimina el botón permanente «Organizar bloques» de Inicio, Vehículos y Gastos.
+- Se añade Ajustes → Personalización con accesos para organizar Inicio, Vehículos y Gastos.
+- Al elegir un apartado se abre esa vista directamente en modo organización; los controles de mover/arrastrar solo aparecen durante ese modo.
+- Se añade «Terminar» y «Restaurar orden» en la vista activa.
+- Se mantiene el escaparate de vehículos de Inicio fijo y sin controles; se conserva el orden guardado.
+- No se modifican datos de vehículos, repostajes, gastos ni documentos.
+- Caché: `mi-garaje-shell-v21`. Sintaxis JS comprobada; pendiente prueba visual en Android.
+- Commits: `f97ab2b9` (`app.js`), `c2a6aa03` (`styles.css`), `2b05197e` (`sw.js`).
