@@ -775,27 +775,34 @@ function animateOrderMove(container,move){
 document.addEventListener('pointerdown',e=>{
  const grip=e.target.closest('.order-grip');if(!grip||!blockOrderMode||e.button!==0&&e.pointerType==='mouse')return;
  const item=grip.closest('.order-item');if(!item||item.classList.contains('order-fixed'))return;
- orderPointer={item,group:view==='i'?'home':view==='v'?'vehicles':'expenses',pointerId:e.pointerId};
+ const rect=item.getBoundingClientRect(),container=item.parentElement,placeholder=document.createElement('div');
+ placeholder.className='order-placeholder';placeholder.style.height=rect.height+'px';placeholder.style.margin=getComputedStyle(item).margin;
+ const group=view==='i'?'home':view==='v'?'vehicles':'expenses';
+ orderPointer={item,container,placeholder,group,pointerId:e.pointerId,offsetX:e.clientX-rect.left,offsetY:e.clientY-rect.top,width:rect.width,height:rect.height};
+ container.insertBefore(placeholder,item);document.body.appendChild(item);
+ Object.assign(item.style,{position:'fixed',left:'0px',top:'0px',width:rect.width+'px',height:'auto',margin:'0',zIndex:'100000',pointerEvents:'none',transform:'translate3d('+Math.round(e.clientX-orderPointer.offsetX)+'px,'+Math.round(e.clientY-orderPointer.offsetY)+'px,0)',transition:'none',boxSizing:'border-box'});
  item.classList.add('order-dragging');
  try{grip.setPointerCapture(e.pointerId)}catch(err){}
  e.preventDefault();
 });
 document.addEventListener('pointermove',e=>{
- if(!orderPointer||e.pointerId!==orderPointer.pointerId)return;
- const container=orderPointer.item.parentElement;
+ const drag=orderPointer;if(!drag||e.pointerId!==drag.pointerId)return;
+ const x=e.clientX-drag.offsetX,y=e.clientY-drag.offsetY;
+ drag.item.style.transform='translate3d('+x+'px,'+y+'px,0)';
  const stack=document.elementsFromPoint?document.elementsFromPoint(e.clientX,e.clientY):[document.elementFromPoint(e.clientX,e.clientY)];
- const target=stack.map(el=>el&&el.closest?el.closest('.order-item'):null).find(node=>node&&node!==orderPointer.item&&node.parentElement===container&&!node.classList.contains('order-fixed'));
+ const target=stack.map(el=>el&&el.closest?el.closest('.order-item'):null).find(node=>node&&node!==drag.item&&node.parentElement===drag.container&&!node.classList.contains('order-fixed'));
  if(!target)return;
  const r=target.getBoundingClientRect(),before=e.clientY<r.top+r.height/2?target:target.nextElementSibling;
- if(before===orderPointer.item||before===orderPointer.item.nextElementSibling)return;
- animateOrderMove(container,()=>container.insertBefore(orderPointer.item,before));
+ if(before===drag.placeholder||before===drag.placeholder.nextElementSibling)return;
+ drag.container.insertBefore(drag.placeholder,before);
 });
 function finishOrderDrag(e){
- if(!orderPointer||e&&e.pointerId!==orderPointer.pointerId)return;
- const item=orderPointer.item,group=orderPointer.group;
- item.classList.remove('order-dragging');item.style.transform='';item.style.transition='';
- saveBlockOrder(group,item.parentElement);orderPointer=null;
- initBlockOrdering();
+ const drag=orderPointer;if(!drag||e&&e.pointerId!==drag.pointerId)return;
+ const {item,container,placeholder,group}=drag;
+ container.insertBefore(item,placeholder);placeholder.remove();
+ item.classList.remove('order-dragging');
+ ['position','left','top','width','height','margin','zIndex','pointerEvents','transform','transition','boxSizing'].forEach(k=>item.style[k]='');
+ saveBlockOrder(group,container);orderPointer=null;initBlockOrdering();
 }
 document.addEventListener('pointerup',finishOrderDrag);
 document.addEventListener('pointercancel',finishOrderDrag);
