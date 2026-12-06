@@ -1,6 +1,6 @@
-/* Mi Garaje 4.7.4 — cache de interfaz únicamente.
+/* Mi Garaje 4.7.5 — cache de interfaz únicamente.
    No intercepta URLs externas, blob:, data:, ni operaciones de subida/descarga. */
-const CACHE_NAME = 'mi-garaje-shell-v28';
+const CACHE_NAME = 'mi-garaje-shell-v29';
 const APP_SHELL = [
   './',
   './index.html',
@@ -59,7 +59,7 @@ self.addEventListener('fetch', event => {
 
   // Los archivos de código y estilos se comprueban primero en red para
   // evitar que una PWA instalada mantenga versiones antiguas de la aplicación.
-  const isCode = /\\.(?:js|css)$/.test(url.pathname);
+  const isCode = /\.(?:js|css)$/.test(url.pathname);
   if (isCode) {
     event.respondWith(
       fetch(request).then(response => {
