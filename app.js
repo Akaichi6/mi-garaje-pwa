@@ -84,6 +84,14 @@ function initBlockOrdering(){
     if(item&&item.dataset.orderKey==='showroom')item.classList.add('order-fixed');
    });
   }
+   // El escaparate es siempre el primer bloque y nunca ofrece controles de orden.
+   const firstHomeBlock=container.querySelector(':scope > .order-item');
+   if(firstHomeBlock){
+    firstHomeBlock.dataset.orderKey='showroom';
+    firstHomeBlock.classList.add('order-fixed');
+    firstHomeBlock.classList.remove('order-editing');
+    firstHomeBlock.querySelectorAll('.order-tools').forEach(el=>el.remove());
+   }
  }else if(view==='v'){
   group='vehicles';
   const cards=[...main.querySelectorAll(':scope > .card.veh')];
@@ -126,9 +134,10 @@ function initBlockOrdering(){
  bar.querySelector('[data-order-toggle]').disabled=false;
  applyBlockOrder(group,container);
  container.querySelectorAll(':scope > .order-item').forEach(item=>{
-  const fixed=item.dataset.orderKey==='showroom'||item.classList.contains('order-fixed');
-  item.classList.toggle('order-fixed',fixed);
-  item.classList.toggle('order-editing',blockOrderMode&&!fixed);
+  const fixed=(view==='i'&&item===container.querySelector(':scope > .order-item'))||item.dataset.orderKey==='showroom'||item.classList.contains('order-fixed');
+  if(fixed){item.dataset.orderKey='showroom';item.classList.remove('order-editing');item.classList.add('order-fixed');item.querySelectorAll('.order-tools').forEach(el=>el.remove())}
+  else {item.classList.remove('order-fixed');item.classList.toggle('order-editing',blockOrderMode)}
+
   let tools=item.querySelector(':scope > .order-tools');
   if(blockOrderMode&&!fixed&&!tools){
    tools=document.createElement('div');tools.className='order-tools';
@@ -772,13 +781,24 @@ function animateOrderMove(container,move){
   item.addEventListener('transitionend',function done(ev){if(ev.propertyName==='transform'){item.style.transition='';item.removeEventListener('transitionend',done)}});
  });
 }
+function updateOrderDrag(drag){
+ const x=drag.latestX-drag.offsetX,y=drag.latestY-drag.offsetY;
+ drag.item.style.transform='translate3d('+x+'px,'+y+'px,0)';
+ const stack=document.elementsFromPoint?document.elementsFromPoint(drag.latestX,drag.latestY):[document.elementFromPoint(drag.latestX,drag.latestY)];
+ const target=stack.map(el=>el&&el.closest?el.closest('.order-item'):null).find(node=>node&&node!==drag.item&&node!==drag.placeholder&&node.parentElement===drag.container&&!node.classList.contains('order-fixed'));
+ if(!target)return;
+ const r=target.getBoundingClientRect(),before=drag.latestY<r.top+r.height/2?target:target.nextElementSibling;
+ if(before===drag.placeholder||before===drag.placeholder.nextElementSibling)return;
+ drag.container.insertBefore(drag.placeholder,before);
+}
 document.addEventListener('pointerdown',e=>{
  const grip=e.target.closest('.order-grip');if(!grip||!blockOrderMode||e.button!==0&&e.pointerType==='mouse')return;
  const item=grip.closest('.order-item');if(!item||item.classList.contains('order-fixed'))return;
- const rect=item.getBoundingClientRect(),container=item.parentElement,placeholder=document.createElement('div');
- placeholder.className='order-placeholder';placeholder.style.height=rect.height+'px';placeholder.style.margin=getComputedStyle(item).margin;
+ const rect=item.getBoundingClientRect(),container=item.parentElement,placeholder=document.createElement('div'),computed=getComputedStyle(item),customProps=[];
+ placeholder.className='order-placeholder';placeholder.style.height=rect.height+'px';placeholder.style.margin=computed.margin;
+ for(let i=0;i<computed.length;i++){const name=computed[i];if(name.startsWith('--')){item.style.setProperty(name,computed.getPropertyValue(name));customProps.push(name)}}
  const group=view==='i'?'home':view==='v'?'vehicles':'expenses';
- orderPointer={item,container,placeholder,group,pointerId:e.pointerId,offsetX:e.clientX-rect.left,offsetY:e.clientY-rect.top,width:rect.width,height:rect.height};
+ orderPointer={item,container,placeholder,group,pointerId:e.pointerId,offsetX:e.clientX-rect.left,offsetY:e.clientY-rect.top,latestX:e.clientX,latestY:e.clientY,raf:0,customProps};
  container.insertBefore(placeholder,item);document.body.appendChild(item);
  Object.assign(item.style,{position:'fixed',left:'0px',top:'0px',width:rect.width+'px',height:'auto',margin:'0',zIndex:'100000',pointerEvents:'none',transform:'translate3d('+Math.round(e.clientX-orderPointer.offsetX)+'px,'+Math.round(e.clientY-orderPointer.offsetY)+'px,0)',transition:'none',boxSizing:'border-box'});
  item.classList.add('order-dragging');
@@ -787,22 +807,18 @@ document.addEventListener('pointerdown',e=>{
 });
 document.addEventListener('pointermove',e=>{
  const drag=orderPointer;if(!drag||e.pointerId!==drag.pointerId)return;
- const x=e.clientX-drag.offsetX,y=e.clientY-drag.offsetY;
- drag.item.style.transform='translate3d('+x+'px,'+y+'px,0)';
- const stack=document.elementsFromPoint?document.elementsFromPoint(e.clientX,e.clientY):[document.elementFromPoint(e.clientX,e.clientY)];
- const target=stack.map(el=>el&&el.closest?el.closest('.order-item'):null).find(node=>node&&node!==drag.item&&node.parentElement===drag.container&&!node.classList.contains('order-fixed'));
- if(!target)return;
- const r=target.getBoundingClientRect(),before=e.clientY<r.top+r.height/2?target:target.nextElementSibling;
- if(before===drag.placeholder||before===drag.placeholder.nextElementSibling)return;
- drag.container.insertBefore(drag.placeholder,before);
+ drag.latestX=e.clientX;drag.latestY=e.clientY;
+ if(!drag.raf)drag.raf=requestAnimationFrame(()=>{drag.raf=0;if(orderPointer===drag)updateOrderDrag(drag)});
 });
 function finishOrderDrag(e){
  const drag=orderPointer;if(!drag||e&&e.pointerId!==drag.pointerId)return;
- const {item,container,placeholder,group}=drag;
+ if(drag.raf){cancelAnimationFrame(drag.raf);drag.raf=0;updateOrderDrag(drag)}
+ const {item,container,placeholder,group,customProps}=drag;
  container.insertBefore(item,placeholder);placeholder.remove();
  item.classList.remove('order-dragging');
  ['position','left','top','width','height','margin','zIndex','pointerEvents','transform','transition','boxSizing'].forEach(k=>item.style[k]='');
- saveBlockOrder(group,container);orderPointer=null;initBlockOrdering();
+ customProps.forEach(name=>item.style.removeProperty(name));
+ orderPointer=null;saveBlockOrder(group,container);initBlockOrdering();
 }
 document.addEventListener('pointerup',finishOrderDrag);
 document.addEventListener('pointercancel',finishOrderDrag);
