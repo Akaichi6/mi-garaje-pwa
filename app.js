@@ -229,25 +229,29 @@ function initScrollReveal(){
  const main=$('#m');if(!main)return;
  if(scrollRevealObserver){scrollRevealObserver.disconnect();scrollRevealObserver=null}
  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const homeSections=main.querySelectorAll('.blk-3,.blk-4,.blk-5');
- const detailed=[...homeSections].flatMap(section=>[...section.querySelectorAll('h2, h3, p, button, a, .home-actions, .home-actions > *, .list, .list > *, .due, .home-mini, .empty, .row, .row > *, .card, .card > *, .mu, .st8, b, span')]);
- const general=[...main.querySelectorAll('.blk, .card, .home-kpis, .home-actions, .home-section, .due, .list, .panel, .filecard, .home-mini, button, input, select, textarea, a, .cal .dy, .v4-chip, .pill')];
- const targets=[...new Set([...general,...detailed])].filter(el=>{
-  if(el.closest('.order-tools,.order-toolbar'))return false;
-  if(el.matches('.card')&&el.closest('.blk')&&!el.closest('.blk-3,.blk-4,.blk-5'))return false;
-  if(el.matches('button,input,select,textarea,a,.cal .dy,.v4-chip,.pill')&&el.closest('.card,.panel,.list,.home-actions,.home-kpis,.home-section,.filecard,.due')&&!el.closest('.blk-3,.blk-4,.blk-5'))return false;
-  return true;
- });
+ const homeTargets=[];
+ const addHomeTargets=(section,selector)=>{
+  if(!section)return;
+  [...section.querySelectorAll(selector)].forEach((el,index)=>{
+   el.classList.add('home-reveal-item');
+   el.style.setProperty('--reveal-delay',Math.min(index,7)*125+'ms');
+   homeTargets.push(el);
+  });
+ };
+ addHomeTargets(main.querySelector('.blk-3'),':scope > h2, .home-actions > button');
+ addHomeTargets(main.querySelector('.blk-4'),':scope > h2, .list > .due, .empty, :scope > .row');
+ addHomeTargets(main.querySelector('.blk-5'),':scope > h2, .list > .home-mini, .empty, :scope > .row');
+ const general=[...main.querySelectorAll('.blk, .card, .home-kpis, .panel, .filecard, button, input, select, textarea, a, .cal .dy, .v4-chip, .pill')]
+  .filter(el=>!el.closest('.blk-3,.blk-4,.blk-5'));
+ const targets=[...new Set([...general,...homeTargets])].filter(el=>!el.closest('.order-tools,.order-toolbar'));
  if(reduce){targets.forEach(el=>el.classList.add('scroll-revealed'));return}
  if(!('IntersectionObserver' in window)){targets.forEach(el=>el.classList.add('scroll-revealed'));return}
- targets.forEach(el=>{
-  const siblings=[...el.parentElement.children].filter(x=>x.nodeType===1);
-  el.style.setProperty('--reveal-delay',Math.min(siblings.indexOf(el),7)*65+'ms');
- });
  scrollRevealObserver=new IntersectionObserver(entries=>{
   entries.forEach(entry=>{
-   if(entry.isIntersecting)entry.target.classList.add('scroll-revealed');
-   else entry.target.classList.remove('scroll-revealed');
+   if(entry.isIntersecting){
+    entry.target.classList.add('scroll-revealed');
+    scrollRevealObserver.unobserve(entry.target);
+   }
   });
  },{root:null,rootMargin:'0px 0px -5% 0px',threshold:0.025});
  targets.forEach(el=>{el.classList.remove('scroll-revealed');scrollRevealObserver.observe(el)});
