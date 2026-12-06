@@ -153,6 +153,22 @@ function initBlockOrdering(){
   }
  });
 }
+function restoreOriginalBlockOrder(){
+ if(orderPointer)finishOrderDrag();
+ const group=activeOrderGroup;
+ const targetView=group==='home'?'i':group==='vehicles'?'v':'s';
+ const orders=readBlockOrders();
+ delete orders[group];
+ try{
+  if(Object.keys(orders).length)localStorage.setItem(BLOCK_ORDER_KEY,JSON.stringify(orders));
+  else localStorage.removeItem(BLOCK_ORDER_KEY);
+ }catch(e){toast('No se pudo restaurar el diseño original');return}
+ blockOrderMode=false;orderPointer=null;activeOrderGroup='home';
+ // Reconstruir la vista desde su orden estructural original, sin alterar datos.
+ view=targetView;appViewStack=[];render();
+ view='a';appViewStack=[];render();
+ toast('Diseño original restaurado');
+}
 function finishBlockOrganization(){
  if(orderPointer)finishOrderDrag();
  const targetView=activeOrderGroup==='home'?'i':activeOrderGroup==='vehicles'?'v':'s';
@@ -508,13 +524,13 @@ function rA(){
  const supported='Notification'in window,permission=supported?Notification.permission:'unsupported';
  return '<h2 class="sec">Ajustes</h2>'
  +'<div class="card"><b>Apariencia</b><label for="themeMode">Tema de la aplicación</label><select id="themeMode" data-ch="setTheme"><option value="system"'+(appSettings.theme==='system'?' selected':'')+'>Según el dispositivo</option><option value="light"'+(appSettings.theme==='light'?' selected':'')+'>Claro</option><option value="dark"'+(appSettings.theme==='dark'?' selected':'')+'>Oscuro</option></select><p class="mu">«Según el dispositivo» adapta la aplicación al tema configurado en Android o en el navegador.</p></div>'
- +(()=>{const homeMarkup=rI(),homeCount=(homeMarkup.match(/class="[^"]*\\bblk(?:\\s|")/g)||[]).length,expenseCount=(rS().match(/<h2 class="sec"/g)||[]).length;const options=[];if(homeMarkup.includes('blk-root')&&homeCount>1)options.push('<button class="g" data-order-start="home">Organizar Inicio</button>');if(S.v.length>1)options.push('<button class="g" data-order-start="vehicles">Organizar Vehículos</button>');if(expenseCount>1)options.push('<button class="g" data-order-start="expenses">Organizar Gastos</button>');return '<div class="card"><b>Personalización</b><p class="mu">Organiza los bloques de los apartados que permiten cambiar su orden. El escaparate de vehículos de Inicio permanece fijo.</p>'+(blockOrderMode?'<p class="mu">Hay una organización en curso: '+esc(activeOrderGroup==='home'?'Inicio':activeOrderGroup==='vehicles'?'Vehículos':'Gastos')+'.</p><div class="row"><button class="g" data-order-finish>Guardar y terminar</button><button class="g" data-order-reset>Restaurar orden</button></div>':'<div class="row" style="flex-wrap:wrap">'+(options.length?options.join(''):'<span class="mu">No hay suficientes bloques para organizar.</span>')+'</div>')+'</div>'})() +'<div class="card"><div class="row"><div><b>Notificaciones</b><div class="mu">'+esc(notificationStatus())+'</div></div><button '+(appSettings.notifications?'':'class="g"')+' data-a="toggleNotifications">'+(appSettings.notifications?'Desactivar':'Activar')+'</button></div>'
+ +(()=>{const homeMarkup=rI(),homeCount=(homeMarkup.match(/class="[^"]*\\bblk(?:\\s|")/g)||[]).length,expenseCount=(rS().match(/<h2 class="sec"/g)||[]).length;const options=[];if(homeMarkup.includes('blk-root')&&homeCount>1)options.push('<button class="g" data-order-start="home">Organizar Inicio</button>');if(S.v.length>1)options.push('<button class="g" data-order-start="vehicles">Organizar Vehículos</button>');if(expenseCount>1)options.push('<button class="g" data-order-start="expenses">Organizar Gastos</button>');return '<div class="card"><b>Personalización</b><p class="mu">Organiza los bloques de los apartados que permiten cambiar su orden. El escaparate de vehículos de Inicio permanece fijo.</p>'+(blockOrderMode?'<p class="mu">Hay una organización en curso: '+esc(activeOrderGroup==='home'?'Inicio':activeOrderGroup==='vehicles'?'Vehículos':'Gastos')+'.</p><div class="row"><button class="g" data-order-finish>Guardar y terminar</button><button class="g" data-order-reset>Restaurar diseño original</button></div>':'<div class="row" style="flex-wrap:wrap">'+(options.length?options.join(''):'<span class="mu">No hay suficientes bloques para organizar.</span>')+'</div>')+'</div>'})() +'<div class="card"><div class="row"><div><b>Notificaciones</b><div class="mu">'+esc(notificationStatus())+'</div></div><button '+(appSettings.notifications?'':'class="g"')+' data-a="toggleNotifications">'+(appSettings.notifications?'Desactivar':'Activar')+'</button></div>'
  +'<p class="mu">Avisos locales sobre ITV, seguro, mantenimientos, recordatorios y kilometraje. No se envían datos a servidores.</p>'
  +(supported&&permission!=='granted'?'<button class="w" data-a="enableNotifications">Conceder permiso de notificaciones</button>':'')
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
  +'<div class="row" style="margin-top:10px"><span><b>Avisos por kilometraje</b><div class="mu">Avisar al acercarse al siguiente mantenimiento</div></span><button class="g" data-a="toggleKmAlerts">'+(appSettings.kmAlerts?'Activados':'Desactivados')+'</button></div></div>'
  +'<div class="card"><b>Datos y privacidad</b><p class="mu">Tus vehículos, repostajes, mantenimientos y ajustes se guardan en este dispositivo. No hay cuenta ni sincronización en la nube.</p><div class="row"><span>Almacenamiento</span><b>Local</b></div><button class="g" data-a="openB">Copia de seguridad e importación</button></div>'
- +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.4 · compilación 28</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
+ +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.5 · compilación 29</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
 }
 let backupConfirmReady=false;
 function openB(){
@@ -772,7 +788,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#md').firstEleme
 document.addEventListener('click',e=>{
  const start=e.target.closest('[data-order-start]');if(start){const target=start.dataset.orderStart,targetView=target==='home'?'i':target==='vehicles'?'v':'s';activeOrderGroup=target;blockOrderMode=true;go(targetView);if(view===targetView)render();return}
  const finish=e.target.closest('[data-order-finish]');if(finish){finishBlockOrganization();return}
- const reset=e.target.closest('[data-order-reset]');if(reset){const group=activeOrderGroup,orders=readBlockOrders();delete orders[group];try{localStorage.setItem(BLOCK_ORDER_KEY,JSON.stringify(orders))}catch(e){}blockOrderMode=false;orderPointer=null;view='a';appViewStack=[];render();toast('Orden original restaurado');return}
+ const reset=e.target.closest('[data-order-reset]');if(reset){restoreOriginalBlockOrder();return}
  const up=e.target.closest('[data-order-up]'),down=e.target.closest('[data-order-down]');if(up||down){moveOrderItem(e.target.closest('.order-item'),up?-1:1);return}
  if(e.target.classList&&e.target.classList.contains('md')){closeM();return}
  const el=e.target.closest('[data-a]');if(!el)return;
