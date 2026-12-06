@@ -323,10 +323,17 @@ function deleteReminder(id){if(!sure('m'+id))return;S.m=S.m.filter(x=>x.id!=id);
 window.GarageAndroidBridge={schemaVersion:2,getReminderSnapshot:()=>JSON.stringify({schemaVersion:2,reminders:S.m.map(x=>({...x}))})};
 function notifyReminderChange(){const payload=JSON.stringify({schemaVersion:2,reminders:S.m.map(x=>({...x}))});try{window.dispatchEvent(new CustomEvent('garage:reminders-changed',{detail:JSON.parse(payload)}))}catch(e){}try{if(window.AndroidGarage&&typeof window.AndroidGarage.onRemindersChanged==='function')window.AndroidGarage.onRemindersChanged(payload)}catch(e){}}
 const APP_SETTINGS_KEY='garage-app-settings-v1';
-const DEFAULT_APP_SETTINGS={notifications:true,leadDays:7,kmAlerts:true};
+const DEFAULT_APP_SETTINGS={notifications:true,leadDays:7,kmAlerts:true,theme:'system'};
 let appSettings={...DEFAULT_APP_SETTINGS};
-try{const saved=JSON.parse(localStorage.getItem(APP_SETTINGS_KEY)||'{}');appSettings={...DEFAULT_APP_SETTINGS,...saved};appSettings.leadDays=Math.max(0,Math.min(90,parseInt(appSettings.leadDays,10)||0))}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem(APP_SETTINGS_KEY)||'{}');appSettings={...DEFAULT_APP_SETTINGS,...saved};appSettings.leadDays=Math.max(0,Math.min(90,parseInt(appSettings.leadDays,10)||0));if(!['light','dark','system'].includes(appSettings.theme))appSettings.theme='system'}catch(e){}
 function saveAppSettings(){try{localStorage.setItem(APP_SETTINGS_KEY,JSON.stringify(appSettings));return true}catch(e){toast('No se pudieron guardar los ajustes');return false}}
+function applyTheme(theme){
+ const mode=['light','dark','system'].includes(theme)?theme:'system',root=document.documentElement;
+ if(mode==='system')root.removeAttribute('data-theme');else root.setAttribute('data-theme',mode);
+ const dark=mode==='dark'||(mode==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=dark?'#10251D':'#F3F8F5';
+}
+function setTheme(value){appSettings.theme=['light','dark','system'].includes(value)?value:'system';if(!saveAppSettings())return;applyTheme(appSettings.theme);render();toast('Tema actualizado')}
 function openSettings(){go('a')}
 function notificationStatus(){return !('Notification'in window)?'Este navegador no admite notificaciones':Notification.permission==='granted'?'Permiso concedido':Notification.permission==='denied'?'Permiso bloqueado en el navegador':'Permiso pendiente'}
 async function enableNotifications(){
@@ -352,6 +359,7 @@ function checkLocalNotifications(){
 function rA(){
  const supported='Notification'in window,permission=supported?Notification.permission:'unsupported';
  return '<h2 class="sec">Ajustes</h2>'
+ +'<div class="card"><b>Apariencia</b><label for="themeMode">Tema de la aplicación</label><select id="themeMode" data-ch="setTheme"><option value="system"'+(appSettings.theme==='system'?' selected':'')+'>Según el dispositivo</option><option value="light"'+(appSettings.theme==='light'?' selected':'')+'>Claro</option><option value="dark"'+(appSettings.theme==='dark'?' selected':'')+'>Oscuro</option></select><p class="mu">«Según el dispositivo» adapta la aplicación al tema configurado en Android o en el navegador.</p></div>'
  +'<div class="card"><div class="row"><div><b>Notificaciones</b><div class="mu">'+esc(notificationStatus())+'</div></div><button '+(appSettings.notifications?'':'class="g"')+' data-a="toggleNotifications">'+(appSettings.notifications?'Desactivar':'Activar')+'</button></div>'
  +'<p class="mu">Avisos locales sobre ITV, seguro, mantenimientos, recordatorios y kilometraje. No se envían datos a servidores.</p>'
  +(supported&&permission!=='granted'?'<button class="w" data-a="enableNotifications">Conceder permiso de notificaciones</button>':'')
@@ -606,7 +614,7 @@ function printVehicle(id){
   const w=window.open();if(w){w.document.open();w.document.write(html);w.document.close()}else toast('El navegador ha bloqueado la descarga. Permite las descargas para Mi Garaje.');
  }
 }
-const ACT={openSettings,enableNotifications,toggleNotifications,toggleKmAlerts,leadDays:setLeadDays,gvf:id=>{gv=id;selM=null;render()},vhist:id=>{closeM();fv=id;go('h')},shNext:()=>{shxLaunch(1);selV=(selV+1)%S.v.length;shDir=1;render()},shPrev:()=>{shxLaunch(-1);selV=(selV-1+S.v.length)%S.v.length;shDir=-1;render()},pickPaint:h=>{const i=$('#vpaint');if(i)i.value=h},exportB,viewVehicle,printVehicle,openImport,commitImport,removeVehiclePhoto,openD,saveD,delD,quickFuel,quickRepair,quickReminder,quickDoc,chooseDoc,openK,saveK,kdone,delK,openReminder,saveReminder,completeReminder,deleteReminder,q:v=>{fq=v;$("#hl").innerHTML=hL()},ftype:v=>{ft=v;render()},yr:v=>{yr=v;selM=null;render()},mon:v=>{selM=+v;render()},rtype:()=>{$("#lw").style.display=$("#rt").value=="Repostaje"?"block":"none"},go,openB,openV,openR,saveV,delV,saveR,delR,impB,closeM,fillBrands,fillModels,
+const ACT={setTheme,openSettings,enableNotifications,toggleNotifications,toggleKmAlerts,leadDays:setLeadDays,gvf:id=>{gv=id;selM=null;render()},vhist:id=>{closeM();fv=id;go('h')},shNext:()=>{shxLaunch(1);selV=(selV+1)%S.v.length;shDir=1;render()},shPrev:()=>{shxLaunch(-1);selV=(selV-1+S.v.length)%S.v.length;shDir=-1;render()},pickPaint:h=>{const i=$('#vpaint');if(i)i.value=h},exportB,viewVehicle,printVehicle,openImport,commitImport,removeVehiclePhoto,openD,saveD,delD,quickFuel,quickRepair,quickReminder,quickDoc,chooseDoc,openK,saveK,kdone,delK,openReminder,saveReminder,completeReminder,deleteReminder,q:v=>{fq=v;$("#hl").innerHTML=hL()},ftype:v=>{ft=v;render()},yr:v=>{yr=v;selM=null;render()},mon:v=>{selM=+v;render()},rtype:()=>{$("#lw").style.display=$("#rt").value=="Repostaje"?"block":"none"},go,openB,openV,openR,saveV,delV,saveR,delR,impB,closeM,fillBrands,fillModels,
  filt:v=>{fv=v;render()},hist:id=>{fv=id;go('h')},
  prev:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()-1,1);render()},
  next:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()+1,1);render()},
@@ -627,7 +635,9 @@ document.addEventListener('touchstart',e=>{tx=e.target.closest&&e.target.closest
 document.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>50&&S.v.length>1)ACT[dx<0?'shNext':'shPrev']()});
 document.addEventListener('load',e=>{const i=e.target;if(!i||i.tagName!='IMG'||!i.closest||!i.closest('.shveh.ph'))return;try{const c=document.createElement('canvas'),n=c.width=c.height=32,x=c.getContext('2d');x.drawImage(i,0,0,n,n);if([[0,0],[n-1,0],[0,n-1],[n-1,n-1],[n>>1,0],[0,n>>1]].every(q=>x.getImageData(q[0],q[1],1,1).data[3]>=250))i.classList.add('solid')}catch(err){}},true);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitNames);
+applyTheme(appSettings.theme);
 render();
+if(window.matchMedia){const themeMedia=window.matchMedia('(prefers-color-scheme: dark)');if(themeMedia.addEventListener)themeMedia.addEventListener('change',()=>{if(appSettings.theme==='system')applyTheme('system')});}
 checkLocalNotifications();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkLocalNotifications()});
 window.addEventListener('focus',checkLocalNotifications);
