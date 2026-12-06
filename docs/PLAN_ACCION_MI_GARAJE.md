@@ -414,3 +414,34 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - No se ha realizado todavía análisis dinámico, pruebas automatizadas de XSS, revisión exhaustiva de todas las rutas de save(), inventario completo de dependencias ni prueba en dispositivos/navegadores adicionales.
 - Los hallazgos AUD-01 y AUD-02 deben tratarse como prioridad antes de nuevas funcionalidades que amplíen las escrituras o la restauración de datos.
 - Próximo trabajo de Fase 1: enumerar todos los puntos de escritura y comprobar cada ruta de guardado; después revisar contextos HTML dinámicos, importación de archivos y dependencias.
+
+
+### Ampliación de la revisión estática — persistencia y entradas
+
+| ID | Severidad | Hallazgo | Evidencia / riesgo | Acción propuesta |
+|---|---|---|---|---|
+| AUD-11 | Alta | Si el JSON de `localStorage.garage` no se puede analizar, la inicialización captura el error y asigna un estado vacío a `S`. | La aplicación puede arrancar aparentemente sin vehículos ni movimientos aunque el valor original siga almacenado. Si después se realiza una escritura normal, `save()` podría sustituir el valor dañado original por el estado vacío o parcialmente reconstruido. | Introducir un estado de recuperación bloqueado cuando falle la lectura/validación del almacén principal; no permitir escrituras hasta que el usuario exporte o recupere los datos. No limpiar ni sobrescribir el valor original automáticamente. |
+| AUD-12 | Alta | Se han identificado múltiples operaciones CRUD que no comprueban el booleano devuelto por `save()`. | Entre otras, guardar vehículo, eliminar vehículo, guardar/eliminar movimientos, guardar/eliminar recordatorios y guardar/eliminar avisos por kilometraje continúan cerrando o redibujando aunque falle la persistencia. El importador de historial sí comprueba `if(!save()) return`, lo que demuestra que puede gestionarse el resultado. | Centralizar las mutaciones con patrón seguro: preparar cambio, persistir, confirmar interfaz/efectos solo si la escritura termina correctamente; en caso contrario restaurar el estado en memoria. |
+| AUD-13 | Alta | El guardado de documentos escribe cada adjunto en IndexedDB de forma secuencial; si hay varios y falla una escritura intermedia, los anteriores pueden quedar guardados parcialmente. | La operación no usa una transacción única para todo el lote ni limpia explícitamente los adjuntos creados antes del error. | Guardar el lote completo en una única transacción IndexedDB y asociar la actualización de recordatorios con una estrategia recuperable. |
+| AUD-14 | Alta | La eliminación de un vehículo intenta borrar sus adjuntos antes de persistir la eliminación del vehículo y sus registros; si falla el borrado de adjuntos, captura el error y continúa con la eliminación principal. | Puede producirse una eliminación parcial: algunos documentos desaparecen y otros quedan huérfanos, incluso si la escritura de `garage` falla. | Convertir la eliminación en operación coordinada con comprobación de cada paso y compensación; no continuar si falla una fase. Exigir copia preventiva/confirmación reforzada cuando corresponda. |
+| AUD-15 | Media | La validación de copias no aplica límites de tamaño total, número de registros/adjuntos, longitud de campos ni validación semántica de relaciones entre vehículo, movimientos y documentos. | Una copia muy grande o con estructuras formalmente válidas pero incoherentes puede consumir memoria, superar cuota o generar referencias huérfanas. | Definir límites compatibles con el uso real y validar tipos, fechas, IDs únicos y referencias antes de habilitar la restauración. |
+| AUD-16 | Positivo con seguimiento | La búsqueda estática localizó 15 usos de `innerHTML`; en las rutas revisadas de importación de historial, vista previa de copias y ficha imprimible se escapan los valores dinámicos o se limitan a datos controlados. | No se ha confirmado una vulnerabilidad XSS explotable en esos puntos revisados. Aún falta revisar exhaustivamente todas las funciones de renderizado y el contenido de `hL()`. | Mantener pruebas XSS inocuas para entradas de usuario y priorizar `textContent`/DOM seguro cuando no sea necesario generar HTML. |
+
+### Resultado adicional sobre superficie de ataque
+
+- Búsqueda estática en `app.js`: no se encontraron llamadas a `fetch(`, `XMLHttpRequest`, `eval(` ni `new Function`.
+- `index.html` no carga bibliotecas JavaScript de terceros; sí solicita Google Fonts desde `fonts.googleapis.com` y `fonts.gstatic.com`.
+- No se declara una CSP en el HTML.
+- La ficha imprimible utiliza `document.write()`, pero el HTML se construye escapando los campos textuales y restringiendo la imagen con `safeImage()`; debe mantenerse bajo revisión.
+- El Service Worker contiene una lista explícita de recursos estáticos y no responde a peticiones POST ni de otros orígenes.
+- No se han ejecutado pruebas dinámicas ni de penetración; estos resultados son estáticos y limitados al código inspeccionado.
+
+### Prioridades revisadas de Fase 1
+
+1. AUD-11: impedir que un estado corrupto se interprete como una base vacía editable.
+2. AUD-12: hacer que todas las escrituras comprueben el resultado y reviertan el estado en memoria cuando fallen.
+3. AUD-13 y AUD-14: coordinar las operaciones de documentos y eliminación de vehículos para evitar estados parciales.
+4. AUD-02 y AUD-15: endurecer la restauración y la validación de copias.
+5. Completar la revisión contextual de XSS, dependencias, CSP y pruebas dinámicas.
+
+**Estado:** la auditoría estática inicial ha identificado riesgos concretos de persistencia que deben corregirse antes de añadir más funciones que amplíen las operaciones de escritura. No se ha modificado el código de la aplicación ni se han tocado los datos del usuario durante esta revisión.
