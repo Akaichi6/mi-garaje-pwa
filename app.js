@@ -673,6 +673,7 @@ async function replaceFilesAtomically(records){
  });
 }
 async function restoreBackup(txt,confirmed=false){
+ if(dataRecoveryBlocked){toast('Protección de datos activa. No se puede restaurar desde este estado.');return}
  let oldRaw=null,storageChanged=false;
  if(confirmed&&navigator.storage&&navigator.storage.getDirectory){const protectedCopy=await createLocalBackup(true);if(!protectedCopy){toast('No se pudo crear una copia preventiva. No se ha restaurado nada.');return}}
  try{
