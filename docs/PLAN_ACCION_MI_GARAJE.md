@@ -547,3 +547,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se completan las salidas diagnósticas que faltaban en la validación de fotografías y adjuntos. Los rechazos por MIME/Base64, firma de imagen, tamaño y contenido de adjuntos identifican ahora su causa en vez de devolver un `false` sin código.
 - La importación externa conserva el primer archivo seleccionado y muestra qué segundo archivo falta; la validación de la pareja se ejecuta cuando ambos están disponibles, independientemente del orden de selección.
 - Esta compilación corrige instrumentación y flujo de selección, pero todavía no demuestra que las copias reales superen la validación. No restaurar ni eliminar copias. Pendiente: ejecutar pruebas sintéticas con el esquema completo y, después, una lectura no destructiva de las copias reales hasta el resumen.
+
+
+## Build 54 — importación externa más tolerante (4.7.30)
+
+- Se modifica la selección de los archivos externos para identificar el tipo real por el campo `format` del JSON, no por el input donde se seleccionó.
+- Acepta que el usuario seleccione la copia cifrada o la clave en cualquiera de los dos selectores; mantiene el archivo reconocido mientras se selecciona el otro.
+- Limpia el valor del input tras capturar el archivo para permitir volver a seleccionar el mismo archivo si fuera necesario.
+- Mantiene deshabilitada la acción de revisión hasta descifrar y validar ambos archivos; no restaura automáticamente ni modifica los datos existentes durante la revisión.
+- Se sincronizan versión visible, HTML, manifiesto y caché del Service Worker.
+- **Estado de pruebas:** revisión estática del flujo y comprobación de unicidad del listener; no se ha ejecutado una prueba dinámica en navegador ni se han utilizado copias reales. No se debe considerar aún verificada la recuperación real.
