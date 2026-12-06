@@ -58,10 +58,28 @@ function enhanceLongSelects(root){
   select.addEventListener('change',reset);
  });
 }
+const BLOCK_ORDER_KEY='mi-garaje-block-order-v1';
+let blockOrderMode=false,orderPointer=null;
+function readBlockOrders(){try{return JSON.parse(localStorage.getItem(BLOCK_ORDER_KEY)||'{}')}catch(e){return {}}}
+function saveBlockOrder(group,container){const orders=readBlockOrders();orders[group]=[...container.querySelectorAll(':scope > .order-item')].map(x=>x.dataset.orderKey);try{localStorage.setItem(BLOCK_ORDER_KEY,JSON.stringify(orders))}catch(e){toast('No se pudo guardar el orden')}}
+function applyBlockOrder(group,container){const orders=readBlockOrders()[group];if(!Array.isArray(orders))return;const nodes=[...container.querySelectorAll(':scope > .order-item')];orders.forEach(key=>{const node=nodes.find(x=>x.dataset.orderKey===key);if(node)container.appendChild(node)})}
+function wrapOrderNode(node,key){const wrap=document.createElement('div');wrap.className='order-item';wrap.dataset.orderKey=key;node.parentNode.insertBefore(wrap,node);wrap.appendChild(node)}
+function initBlockOrdering(){
+ const main=$('#m');if(!main)return;let group='',container=null;
+ if(view==='i'){group='home';container=main.querySelector('.blk-root');if(container)[...container.children].forEach((node,i)=>{if(!node.classList.contains('order-item'))wrapOrderNode(node,node.classList.contains('shw')?'showroom':(node.className.match(/blk-\\d+/)||['block-'+i])[0])})}
+ else if(view==='v'){group='vehicles';const cards=[...main.querySelectorAll(':scope > .card.veh')];if(cards.length){container=document.createElement('div');container.className='order-list';main.insertBefore(container,cards[0]);cards.forEach((node,i)=>{const w=document.createElement('div');w.className='order-item';w.dataset.orderKey='vehicle-'+i;container.appendChild(w);w.appendChild(node)})}}
+ else if(view==='s'){group='expenses';const headings=[...main.querySelectorAll(':scope > h2.sec')];if(headings.length){container=document.createElement('div');container.className='order-list';main.insertBefore(container,headings[0]);let current=null;[...main.children].forEach(node=>{if(node===container)return;if(node.matches&&node.matches('h2.sec')){current=document.createElement('div');current.className='order-item';current.dataset.orderKey='expense-'+headings.indexOf(node);container.appendChild(current)}if(current)current.appendChild(node)})}}
+ if(!container)return;applyBlockOrder(group,container);
+ let bar=main.querySelector('.order-toolbar');if(!bar){bar=document.createElement('div');bar.className='order-toolbar';bar.innerHTML='<button type="button" class="g" data-order-toggle>Organizar bloques</button><span class="mu">Arrastra los bloques o usa las flechas</span>';main.insertBefore(bar,main.firstChild)}
+ container.querySelectorAll(':scope > .order-item').forEach(item=>{item.classList.toggle('order-editing',blockOrderMode);let tools=item.querySelector(':scope > .order-tools');if(blockOrderMode&&!tools){tools=document.createElement('div');tools.className='order-tools';tools.innerHTML='<button type="button" class="order-grip" aria-label="Arrastrar bloque">⠿</button><button type="button" data-order-up aria-label="Mover arriba">↑</button><button type="button" data-order-down aria-label="Mover abajo">↓</button>';item.insertBefore(tools,item.firstChild)}else if(!blockOrderMode&&tools)tools.remove()});
+ const toggle=bar.querySelector('[data-order-toggle]');if(toggle)toggle.textContent=blockOrderMode?'Terminar organización':'Organizar bloques';
+}
+function moveOrderItem(item,dir){const group=view==='i'?'home':view==='v'?'vehicles':'expenses',container=item&&item.parentElement;if(!container)return;const sibling=dir<0?item.previousElementSibling:item.nextElementSibling;if(!sibling||!sibling.classList.contains('order-item'))return;if(dir<0)container.insertBefore(item,sibling);else container.insertBefore(sibling,item);saveBlockOrder(group,container)}
 function render(){
  $('#m').innerHTML=({i:rI,v:rV,h:rH,c:rC,s:rS,a:rA}[view]||rI)();enhanceLongSelects($('#m'));labelControls($('#m'));shAnimate();fitNames();
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==view));
  const back=$('#backApp');if(back)back.hidden=view==='i';
+ initBlockOrdering();
 }
 function dateDues(v){
  const by={},now=today();
@@ -643,6 +661,8 @@ const ACT={backInApp,setTheme,openSettings,enableNotifications,toggleNotificatio
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='ifile'&&e.target.files&&e.target.files[0])readImportFile(e.target.files[0]);if(e.target&&e.target.id==='vphotoFile'&&e.target.files&&e.target.files[0])loadVehiclePhoto(e.target.files[0]);if(e.target&&e.target.id==='bfile'&&e.target.files&&e.target.files[0]){const f=e.target.files[0],r=new FileReader();r.onload=()=>{const t=document.getElementById('bk');if(t){t.value=String(r.result||'');backupConfirmReady=false;const b=document.querySelector('[data-a="impB"]');if(b)b.textContent='Importar copia';toast('Copia cargada. Ahora pulsa «Importar copia».')}};r.onerror=()=>toast('No se pudo leer el archivo');r.readAsText(f)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#md').firstElementChild){closeM();return}if(e.key==='Tab'&&$('#md [role=dialog]')){const d=$('#md [role=dialog]'),items=[...d.querySelectorAll('button,a,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled);if(items.length){const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}});
 document.addEventListener('click',e=>{
+ const toggle=e.target.closest('[data-order-toggle]');if(toggle){blockOrderMode=!blockOrderMode;initBlockOrdering();return}
+ const up=e.target.closest('[data-order-up]'),down=e.target.closest('[data-order-down]');if(up||down){moveOrderItem(e.target.closest('.order-item'),up?-1:1);return}
  if(e.target.classList&&e.target.classList.contains('md')){closeM();return}
  const el=e.target.closest('[data-a]');if(!el)return;
  let p=[];try{p=JSON.parse(el.dataset.p||'[]')}catch(x){}
@@ -655,6 +675,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('touchstart',e=>{tx=e.target.closest&&e.target.closest('.shw')?e.touches[0].clientX:null},{passive:true});
 document.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>50&&S.v.length>1)ACT[dx<0?'shNext':'shPrev']()});
 document.addEventListener('load',e=>{const i=e.target;if(!i||i.tagName!='IMG'||!i.closest||!i.closest('.shveh.ph'))return;try{const c=document.createElement('canvas'),n=c.width=c.height=32,x=c.getContext('2d');x.drawImage(i,0,0,n,n);if([[0,0],[n-1,0],[0,n-1],[n-1,n-1],[n>>1,0],[0,n>>1]].every(q=>x.getImageData(q[0],q[1],1,1).data[3]>=250))i.classList.add('solid')}catch(err){}},true);
+document.addEventListener('pointerdown',e=>{const grip=e.target.closest('.order-grip');if(!grip||!blockOrderMode)return;const item=grip.closest('.order-item');if(!item)return;orderPointer={item,group:view==='i'?'home':view==='v'?'vehicles':'expenses'};item.classList.add('order-dragging');e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!orderPointer)return;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.order-item');if(!target||target===orderPointer.item||target.parentElement!==orderPointer.item.parentElement)return;const r=target.getBoundingClientRect();target.parentElement.insertBefore(orderPointer.item,e.clientY<r.top+r.height/2?target:target.nextSibling)});
+document.addEventListener('pointerup',()=>{if(!orderPointer)return;orderPointer.item.classList.remove('order-dragging');saveBlockOrder(orderPointer.group,orderPointer.item.parentElement);orderPointer=null});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitNames);
 if(history.replaceState){const initialState=history.state&&typeof history.state==='object'?history.state:{};history.replaceState({...initialState,garageView:view,garageApp:true},'',location.href)}
 window.addEventListener('popstate',e=>{handlingPop=true;const modalWasOpen=!!$('#md').firstElementChild;if(modalWasOpen)clearModal();const next=e.state&&e.state.garageView;if(validViews.includes(next)){if(next!==view&&appViewStack.length)appViewStack.pop();view=next}else{view=appViewStack.pop()||'i'}render();handlingPop=false});
