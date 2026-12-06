@@ -210,3 +210,17 @@ select{appearance:none;-webkit-appearance:none;padding-right:38px;background-ima
 .select-search-status{display:block;color:var(--mu);font-size:12px;margin:3px 2px 0}
 select option{background:var(--cd);color:var(--tx)}
 .back-app{margin-right:8px;flex:0 0 40px}.back-app[hidden]{display:none}
+
+/* Organización personalizable de bloques */
+.order-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.order-toolbar .mu{font-size:12px}
+.order-list{display:flex;flex-direction:column;gap:10px}
+.order-item{position:relative;min-width:0}
+.order-item.order-editing{border:1px dashed var(--act);border-radius:13px;padding:7px;background:color-mix(in srgb,var(--act) 5%,transparent)}
+.order-tools{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:0 0 7px}
+.order-tools button{min-width:36px;min-height:36px;padding:5px 10px;background:var(--ac);color:#fff;border:0;border-radius:9px;font-weight:700}
+.order-tools .order-grip{touch-action:none;cursor:grab;font-size:20px;line-height:1}
+.order-dragging{opacity:.55}
+.order-editing .card,.order-editing .blk{margin-bottom:0}
+.order-toolbar button{color:#fff}
+@media(prefers-reduced-motion:reduce){.order-item{transition:none}}
