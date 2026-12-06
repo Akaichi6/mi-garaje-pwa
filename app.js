@@ -667,7 +667,7 @@ function rA(){
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
  +'<div class="row" style="margin-top:10px"><span><b>Avisos por kilometraje</b><div class="mu">Avisar al acercarse al siguiente mantenimiento</div></span><button class="g" data-a="toggleKmAlerts">'+(appSettings.kmAlerts?'Activados':'Desactivados')+'</button></div></div>'
  +'<div class="card"><b>Datos y privacidad</b><p class="mu">Tus vehículos, repostajes, mantenimientos y ajustes se guardan en este dispositivo. No hay cuenta ni sincronización en la nube.</p><div class="row"><span>Almacenamiento</span><b>Local</b></div><button class="g" data-a="openB">Copia de seguridad e importación</button></div>'
- +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.30 · compilación 54</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
+ +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.31 · compilación 55</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
 }
 let backupConfirmReady=false,backupImportText='';
 function openB(){
@@ -744,7 +744,15 @@ function validBackup(o,rawLength=0){backupValidationFailure='';
  const vehicles=new Set(o.v.map(x=>String(x.id))),recordIds=new Set(o.r.map(x=>String(x.id)));
  if(!unique(o.v)||!unique(o.r)||!unique(o.k||[])||!unique(o.m||[]))return backupFail('B03 · identificadores duplicados');
  for(const v of o.v){if(typeof v.brand!=='string'||!v.brand.trim()||typeof v.model!=='string'||!v.model.trim()||!text(v.brand,160)||!text(v.model,160)||!text(v.type,20)||!text(v.plate,40)||!text(v.vin,80)||!text(v.notes))return backupFail('B04 · campos del vehículo');if(v.purchaseDate!=null&&!date(v.purchaseDate))return backupFail('B05 · fecha de compra');if(v.photo!=null&&!validPhoto(v.photo))return backupFail('B06 · fotografía del vehículo');}
- for(const r of o.r)if(!vehicles.has(String(r.v))||!text(r.t,100)||!r.t||!text(r.x)||!text(r.f,255)||!r.d||!date(r.d)||!date(r.n))return backupFail('B07 · movimiento o historial');
+ for(let i=0;i<o.r.length;i++){
+  const r=o.r[i],prefix='B07 · movimiento '+(i+1)+': ';
+  if(!vehicles.has(String(r.v)))return backupFail(prefix+'vehículo asociado');
+  if(!text(r.t,100)||!r.t)return backupFail(prefix+'tipo');
+  if(!text(r.x))return backupFail(prefix+'descripción');
+  if(!text(r.f,255))return backupFail(prefix+'número de factura');
+  if(!r.d||!date(r.d))return backupFail(prefix+'fecha del movimiento');
+  if(!date(r.n))return backupFail(prefix+'próxima fecha');
+ }
  for(const k of o.k||[]){const interval=Number(k.e),last=k.l==null||k.l===''?0:Number(k.l);if(!vehicles.has(String(k.v))||!text(k.t,200)||!k.t||!Number.isFinite(interval)||interval<=0||!Number.isFinite(last)||last<0)return backupFail('B08 · aviso por kilometraje');}
  for(const m of o.m||[]){
   const title=m.title||m.t,dueDate=m.dueDate||m.date||'',dueKm=m.dueKm==null?'':String(m.dueKm),repeatEvery=m.repeatEvery==null?1:Number(m.repeatEvery),leadDays=m.leadDays==null?30:Number(m.leadDays),leadKm=m.leadKm==null?1000:Number(m.leadKm);
