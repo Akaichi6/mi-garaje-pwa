@@ -36,7 +36,8 @@ function toast(t){const e=$('#t');e.textContent=t;e.style.display='block';setTim
 let pend='';function sure(k){if(pend==k)return true;pend=k;toast('Pulsa otra vez para confirmar');setTimeout(()=>pend='',3000);return false}
 let handlingPop=false,modalHistory=false;
 const validViews=['i','v','h','c','s','a'];
-function go(v){if(!validViews.includes(v))return;if(v!==view&&history.pushState)history.pushState({garageView:v},'',location.href);view=v;render()}
+function go(v){if(!validViews.includes(v))return;if(v!==view&&history.pushState)history.pushState({garageView:v,garageApp:true},'',location.href);view=v;render()}
+function backInApp(){if($('#md').firstElementChild){closeM();return}if(view==='i')return;if(history.state&&history.state.garageApp&&history.state.garageView===view&&history.length>1){history.back();return}view='i';render()}
 function clearModal(){const md=$('#md');if(md)md.innerHTML='';modalHistory=false}
 function closeM(){const opened=!!$('#md').firstElementChild,wasModal=modalHistory;clearModal();if(opened&&wasModal&&!handlingPop&&history.state&&history.state.garageModal)history.back()}
 function modal(h){const alreadyOpen=!!$('#md').firstElementChild;if(!alreadyOpen&&!handlingPop&&history.pushState){history.pushState({garageView:view,garageModal:true},'',location.href);modalHistory=true}$('#md').innerHTML='<div class="md"><section class="sh" role="dialog" aria-modal="true" aria-labelledby="dialog-title">'+h+'</section></div>';const title=$('#md .sh h2');if(title){title.id='dialog-title';title.tabIndex=-1;title.focus()}enhanceLongSelects($('#md .sh'));labelControls($('#md .sh'));} 
@@ -60,6 +61,7 @@ function enhanceLongSelects(root){
 function render(){
  $('#m').innerHTML=({i:rI,v:rV,h:rH,c:rC,s:rS,a:rA}[view]||rI)();enhanceLongSelects($('#m'));labelControls($('#m'));shAnimate();fitNames();
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==view));
+ const back=$('#backApp');if(back)back.hidden=view==='i';
 }
 function dateDues(v){
  const by={},now=today();
@@ -633,7 +635,7 @@ function printVehicle(id){
   const w=window.open();if(w){w.document.open();w.document.write(html);w.document.close()}else toast('El navegador ha bloqueado la descarga. Permite las descargas para Mi Garaje.');
  }
 }
-const ACT={setTheme,openSettings,enableNotifications,toggleNotifications,toggleKmAlerts,leadDays:setLeadDays,gvf:id=>{gv=id;selM=null;render()},vhist:id=>{closeM();fv=id;go('h')},shNext:()=>{shxLaunch(1);selV=(selV+1)%S.v.length;shDir=1;render()},shPrev:()=>{shxLaunch(-1);selV=(selV-1+S.v.length)%S.v.length;shDir=-1;render()},pickPaint:h=>{const i=$('#vpaint');if(i)i.value=h},exportB,viewVehicle,printVehicle,openImport,commitImport,removeVehiclePhoto,openD,saveD,delD,quickFuel,quickRepair,quickReminder,quickDoc,chooseDoc,openK,saveK,kdone,delK,openReminder,saveReminder,completeReminder,deleteReminder,q:v=>{fq=v;$("#hl").innerHTML=hL()},ftype:v=>{ft=v;render()},yr:v=>{yr=v;selM=null;render()},mon:v=>{selM=+v;render()},rtype:()=>{$("#lw").style.display=$("#rt").value=="Repostaje"?"block":"none"},go,openB,openV,openR,saveV,delV,saveR,delR,impB,closeM,fillBrands,fillModels,
+const ACT={backInApp,setTheme,openSettings,enableNotifications,toggleNotifications,toggleKmAlerts,leadDays:setLeadDays,gvf:id=>{gv=id;selM=null;render()},vhist:id=>{closeM();fv=id;go('h')},shNext:()=>{shxLaunch(1);selV=(selV+1)%S.v.length;shDir=1;render()},shPrev:()=>{shxLaunch(-1);selV=(selV-1+S.v.length)%S.v.length;shDir=-1;render()},pickPaint:h=>{const i=$('#vpaint');if(i)i.value=h},exportB,viewVehicle,printVehicle,openImport,commitImport,removeVehiclePhoto,openD,saveD,delD,quickFuel,quickRepair,quickReminder,quickDoc,chooseDoc,openK,saveK,kdone,delK,openReminder,saveReminder,completeReminder,deleteReminder,q:v=>{fq=v;$("#hl").innerHTML=hL()},ftype:v=>{ft=v;render()},yr:v=>{yr=v;selM=null;render()},mon:v=>{selM=+v;render()},rtype:()=>{$("#lw").style.display=$("#rt").value=="Repostaje"?"block":"none"},go,openB,openV,openR,saveV,delV,saveR,delR,impB,closeM,fillBrands,fillModels,
  filt:v=>{fv=v;render()},hist:id=>{fv=id;go('h')},
  prev:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()-1,1);render()},
  next:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()+1,1);render()},
