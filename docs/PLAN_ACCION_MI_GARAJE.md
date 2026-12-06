@@ -308,3 +308,15 @@ Al entregar:
 - No se modifican IDs, registros, archivos adjuntos ni el esquema de almacenamiento de negocio.
 - Versión visible: 4.7.9, compilación 33; caché Service Worker v33.
 - Validación de sintaxis y prueba funcional en Android: pendientes. No se declara verificado en dispositivo real.
+
+
+## Copias de seguridad reforzadas — Mi Garaje 4.7.16 (2026-12-06)
+
+- La importación muestra un resumen de vehículos, movimientos, avisos por kilometraje, recordatorios y documentos antes de pedir confirmación.
+- La validación comprueba los registros y el formato Base64 de cada adjunto antes de aceptar la copia.
+- Los adjuntos se preparan en memoria antes de sustituir los datos. Su restauración se realiza en una única transacción de IndexedDB; si falla, la transacción conserva los documentos anteriores y se revierte el cambio de datos principales.
+- Al editar manualmente el JSON después de cargarlo, se invalida la confirmación previa y se exige revisar de nuevo.
+- Se mantienen las claves y estructuras de almacenamiento existentes; no se modifican datos durante la actualización.
+- Versión visible: 4.7.16, compilación 40; caché Service Worker v40.
+- Validación realizada: sintaxis JavaScript correcta y presencia de los controles de vista previa/restauración atómica. Pendiente prueba funcional con una copia real en navegador y Android, incluyendo adjuntos y copia antigua.
+- Commits: `866ea072` (`app.js`), `729f2234` (`index.html`), `47a18ac8` (`manifest.json`), `315e91df` (`sw.js`).
