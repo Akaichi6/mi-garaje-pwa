@@ -231,3 +231,13 @@ Al entregar:
 - Se preservan los datos de negocio y las preferencias de orden existentes; las claves antiguas no coincidentes simplemente quedan como preferencias huérfanas y los nuevos bloques se añaden al final.
 - Caché: `mi-garaje-shell-v23`. Sintaxis JS comprobada; falta validar el flujo en Android.
 - Commits: `1f6622d5` (`app.js`), `7189ecc5` (`sw.js`).
+
+
+## Finalización del organizador — 2026-12-06
+
+- El botón de Ajustes cambia a «Guardar y terminar» para dejar clara la acción.
+- Se centraliza la finalización en `finishBlockOrganization()`: si hay un arrastre en curso, lo finaliza; guarda explícitamente el orden de la sección activa; desactiva el modo; limpia el estado temporal y vuelve a Ajustes.
+- Si el usuario ya está en Ajustes, vuelve a renderizar igualmente, evitando que una navegación a la misma vista deje la interfaz sin actualizar.
+- Versión de aplicación: `4.7.1`, compilación `25`; nombre PWA actualizado y caché del Service Worker `mi-garaje-shell-v24`.
+- Validación: sintaxis de JavaScript comprobada. Pendiente comprobar el flujo táctil y la finalización real en Android.
+- Commits: `4ad990e6` (`app.js`), `14e03f23` (`index.html`), `04478758` (`manifest.json`), `1a31f4e5` (`sw.js`).
