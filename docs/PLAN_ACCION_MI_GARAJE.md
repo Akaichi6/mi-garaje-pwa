@@ -126,3 +126,13 @@ Al entregar:
 - Caché del Service Worker actualizada a v13.
 - Validación: sintaxis de JavaScript correcta y presencia de los controladores de organización/arrastre/restauración comprobada. Pendiente de confirmación visual y prueba de interacción en el dispositivo del usuario.
 - Commits: `6d1525a3` (corrección app.js), `dcd6253e` (caché v13).
+
+
+## Ajustes visuales del organizador — 2026-12-06
+
+- Incidencias comunicadas: texto blanco poco legible en los botones de la barra y controles de movimiento parcialmente tapados en bloques con imágenes.
+- Corregido el contraste de los botones secundarios de la barra para usar el color de texto del tema (`var(--tx)`).
+- Controles de movimiento elevados en la pila visual, con fondo, borde, área táctil mayor y separación del contenido; se evita que queden por debajo de imágenes o tarjetas.
+- Caché actualizada a v14.
+- Pendiente de confirmación visual en Android.
+- Commits: `91c542d1`, `1c4e69e8`.
