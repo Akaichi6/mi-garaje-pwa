@@ -261,7 +261,7 @@ function hL(){
  return '<p class="mu">'+l.length+' registros · Total: <b>'+eur(l.reduce((s,r)=>s+(+r.c||0),0))+'</b></p>'+l.map(r=>rec(r)).join('');
 }
 function rH(){
- return vehicleFilterBar()+'<div class="row" style="margin-bottom:8px;flex-wrap:wrap"><button data-a="openR">Añadir<button class="g" data-a="openImport">Importar historial</button></div>'
+ return vehicleFilterBar()+'<div class="row" style="margin-bottom:8px;flex-wrap:wrap"><button data-a="openR">Añadir</button><button class="g" data-a="openImport">Importar historial</button></div>'
  +'<div class="row" style="margin-bottom:10px"><input placeholder="Buscar…" aria-label="Buscar en el historial" value="'+esc(fq)+'" data-in="q"><select data-ch="ftype" style="width:48%;flex:none"><option value="">Todos los tipos</option>'+T.map(t=>'<option'+(ft==t?' selected':'')+'>'+t+'</option>').join('')+'</select></div><div id="hl">'+hL()+'</div>';
 }
 function rec(r){
@@ -284,7 +284,7 @@ function rC(){
  }
  h+='</div><p class="mu"><span class="dot" style="background:var(--ok)"></span> Hecho &nbsp; <span class="dot" style="background:var(--due)"></span> Próxima fecha (ITV, revisión…)</p>';
  h+='<div class="row" style="margin:8px 0"><h2>'+fmt(sel)+'</h2><button '+a('openR','','',sel)+'>Nuevo registro</button></div>';
- h+='<div class="row" style="margin:8px 0"><b>Recordatorios</b><button class="g" '+a('openReminder','',S.v[0]?.id||'',sel)+'>+ Nuevo recordatorio</button></div>';
+ h+='<div class="row" style="margin:8px 0"><b>Recordatorios</b><button class="g" '+a('openReminder','',gv||S.v[0]?.id||'',sel)+'>+ Nuevo recordatorio</button></div>';
  const e=ev[sel]||[];
  if(!e.length)h+='<p class="mu">Nada este día.</p>';
  e.forEach(x=>{if(x.k=='m'){h+='<div class="card" '+a('openReminder',x.r.id)+'><b>'+esc(x.r.title)+'</b><div class="mu">'+esc(vn(x.r.v))+' · Recordatorio'+(x.r.dueKm?' · '+nf(x.r.dueKm)+' km':'')+'</div></div>'}else h+=(x.k=='n'?'<p class="red" style="margin:4px 0">Toca: ':'')+(x.k=='n'?esc(x.r.t)+' de '+esc(vn(x.r.v))+'</p>':rec(x.r))});
@@ -812,7 +812,7 @@ function printVehicle(id){
   const w=window.open();if(w){w.document.open();w.document.write(html);w.document.close()}else toast('El navegador ha bloqueado la descarga. Permite las descargas para Mi Garaje.');
  }
 }
-const ACT={backInApp,setTheme,openSettings,enableNotifications,toggleNotifications,toggleKmAlerts,leadDays:setLeadDays,gvf:id=>{gv=id;fv=id;selM=null;try{localStorage.setItem('mi-garaje-vehicle-filter',id)}catch(e){}render()},vhist:id=>{closeM();fv=id;go('h')},shNext:()=>{shxLaunch(1);selV=(selV+1)%S.v.length;shDir=1;render()},shPrev:()=>{shxLaunch(-1);selV=(selV-1+S.v.length)%S.v.length;shDir=-1;render()},pickPaint:h=>{const i=$('#vpaint');if(i)i.value=h},exportB,viewVehicle,printVehicle,openImport,commitImport,removeVehiclePhoto,openD,saveD,delD,quickFuel,quickRepair,quickReminder,quickDoc,chooseDoc,openK,saveK,kdone,delK,openReminder,saveReminder,completeReminder,deleteReminder,q:v=>{fq=v;$("#hl").innerHTML=hL()},ftype:v=>{ft=v;render()},yr:v=>{yr=v;selM=null;render()},mon:v=>{selM=+v;render()},rtype:()=>{$("#lw").style.display=$("#rt").value=="Repostaje"?"block":"none"},go,openB,openV,openR,saveV,delV,saveR,delR,impB,closeM,fillBrands,fillModels,
+const ACT={backInApp,setTheme,openSettings,enableNotifications,toggleNotifications,toggleKmAlerts,leadDays:setLeadDays,gvf:id=>{gv=id;fv=id;selM=null;try{localStorage.setItem('mi-garaje-vehicle-filter',id)}catch(e){}render()},vhist:id=>{closeM();gv=id;fv=id;try{localStorage.setItem('mi-garaje-vehicle-filter',id)}catch(e){}go('h')},shNext:()=>{shxLaunch(1);selV=(selV+1)%S.v.length;shDir=1;render()},shPrev:()=>{shxLaunch(-1);selV=(selV-1+S.v.length)%S.v.length;shDir=-1;render()},pickPaint:h=>{const i=$('#vpaint');if(i)i.value=h},exportB,viewVehicle,printVehicle,openImport,commitImport,removeVehiclePhoto,openD,saveD,delD,quickFuel,quickRepair,quickReminder,quickDoc,chooseDoc,openK,saveK,kdone,delK,openReminder,saveReminder,completeReminder,deleteReminder,q:v=>{fq=v;$("#hl").innerHTML=hL()},ftype:v=>{ft=v;render()},yr:v=>{yr=v;selM=null;render()},mon:v=>{selM=+v;render()},rtype:()=>{$("#lw").style.display=$("#rt").value=="Repostaje"?"block":"none"},go,openB,openV,openR,saveV,delV,saveR,delR,impB,closeM,fillBrands,fillModels,
  filt:v=>{gv=v;fv=v;try{localStorage.setItem('mi-garaje-vehicle-filter',v)}catch(e){}render()},hist:id=>{gv=id;fv=id;try{localStorage.setItem('mi-garaje-vehicle-filter',id)}catch(e){}go('h')},
  prev:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()-1,1);render()},
  next:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()+1,1);render()},
