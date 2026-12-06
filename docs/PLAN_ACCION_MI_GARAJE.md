@@ -166,3 +166,13 @@ Al entregar:
 - `sw.js`: caché incrementada a `mi-garaje-shell-v17` para que la PWA solicite los recursos actualizados.
 - No se modifica la clave `mi-garaje-block-order-v1` ni se borran preferencias guardadas.
 - Pendiente de validación real en el dispositivo: probar arrastre con dedo, botones subir/bajar y ancho visual de la barra.
+
+## Ajuste de organización: bloque de vehículos fijo y arrastre fluido — 2026-12-06
+
+- El bloque superior del escaparate de vehículos en Inicio (`showroom`) queda fijo en primera posición: no muestra controles, no se puede arrastrar ni desplazar con flechas.
+- El orden guardado se aplica únicamente a los bloques móviles; el escaparate siempre se coloca al principio incluso si existía una preferencia anterior que lo situaba en otra posición.
+- El arrastre utiliza una animación FLIP breve para que los bloques acompañen visualmente el cambio de posición y mejora el aspecto del elemento seleccionado.
+- Los botones subir/bajar se deshabilitan en los límites y no permiten atravesar el bloque fijo.
+- Caché del Service Worker incrementada a `mi-garaje-shell-v18`.
+- No se modifica ni elimina ningún dato de negocio ni la preferencia persistida; las preferencias antiguas se respetan para los bloques que siguen siendo movibles.
+- Pendiente de validación táctil en Android.
