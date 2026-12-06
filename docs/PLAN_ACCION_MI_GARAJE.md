@@ -136,3 +136,13 @@ Al entregar:
 - Caché actualizada a v14.
 - Pendiente de confirmación visual en Android.
 - Commits: `91c542d1`, `1c4e69e8`.
+
+
+## Segunda corrección visual del organizador — 2026-12-06
+
+- El usuario confirma que los primeros ajustes no cambiaron el resultado visible.
+- Se fuerzan estilos de alto contraste para la barra y los controles (fondo verde sólido y texto blanco), evitando reglas generales que pudieran sobrescribirlos.
+- Los controles de cada bloque reciben posición, nivel de apilamiento, borde y fondo opaco explícitos; se fuerza `overflow: visible` en los contenedores del organizador para que no queden recortados.
+- Caché del Service Worker actualizada a v15.
+- Pendiente de confirmación visual en el dispositivo.
+- Commits: `e33e576f`, `9dbf4bdb`.
