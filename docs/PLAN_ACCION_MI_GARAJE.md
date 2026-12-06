@@ -116,3 +116,13 @@ Al entregar:
 - Archivos modificados: `app.js`, `styles.css`, `sw.js`.
 - Validación realizada: comprobación sintáctica de `app.js` correcta; pendiente de prueba funcional en navegador y Android (arrastre, flechas, persistencia al cambiar de pestaña y restauración).
 - Commits: `bf79d59f` (primera implementación), `4634a241` (claves estables y restauración), `17b602ba` (estilos), `0cdc3fc9` (caché v12).
+
+
+## Corrección del organizador de bloques — 2026-12-06
+
+- Incidencia comunicada: el usuario no veía el botón «Organizar bloques».
+- Causa identificada: la primera versión solo creaba la barra si encontraba un contenedor de bloques; además, los selectores de tarjetas y bloques eran demasiado restrictivos.
+- Corrección en `app.js`: la barra de organización se inserta siempre en Inicio, Vehículos y Gastos; se amplía la detección de bloques del Inicio y se hace más robusta la identificación de tarjetas de vehículos. Si una sección no tiene bloques, el botón indica el motivo en vez de desaparecer.
+- Caché del Service Worker actualizada a v13.
+- Validación: sintaxis de JavaScript correcta y presencia de los controladores de organización/arrastre/restauración comprobada. Pendiente de confirmación visual y prueba de interacción en el dispositivo del usuario.
+- Commits: `6d1525a3` (corrección app.js), `dcd6253e` (caché v13).
