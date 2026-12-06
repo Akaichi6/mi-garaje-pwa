@@ -340,3 +340,17 @@ Al entregar:
 - Se mantienen la eliminación del editor JSON, la importación mediante archivo, la validación previa y la restauración atómica.
 - No se modifican claves, esquemas ni registros locales.
 - Prueba pendiente: actualizar la PWA y comprobar que el cuadro de edición JSON ya no aparece.
+
+
+## Copias cifradas locales y exportación con clave de recuperación — 2026-12-06
+
+- Versión 4.7.19 · compilación 43.
+- Las copias internas se guardan en OPFS (almacenamiento privado del origen) y se cifran con AES-256-GCM.
+- Cada copia interna utiliza una clave aleatoria no exportable almacenada en IndexedDB; cada nueva copia genera una clave distinta. La retención es de cinco copias.
+- Antes de restaurar, se crea una copia preventiva cifrada. La restauración conserva la validación existente y el reemplazo transaccional de adjuntos.
+- Exportación externa en dos archivos: `.mgbak` cifrado y `.mgkey` con clave de recuperación aleatoria. Ambos son necesarios para restaurar en otro dispositivo.
+- Se mantiene la importación de copias JSON antiguas para compatibilidad.
+- Limitación: OPFS e IndexedDB pertenecen al almacenamiento del navegador/origen; borrar los datos del navegador o desinstalar puede eliminar las copias internas y sus claves. La exportación externa es imprescindible para conservar una copia fuera del dispositivo.
+- La clave de recuperación se descarga sin contraseña; debe guardarse de forma privada y separada de la copia cifrada. Quien tenga ambos archivos podrá recuperar los datos.
+- La clave local no está respaldada por hardware ni protege frente a código malicioso ejecutado en el mismo origen. El cifrado protege los archivos almacenados y detecta modificaciones del contenido, pero no es un antivirus.
+- Pruebas automáticas realizadas: sintaxis JavaScript correcta. Pendiente de prueba real en Android/Chrome: crear, listar, restaurar, eliminar, exportar/importar el par de recuperación, retención de cinco copias y restauración de un JSON antiguo.
