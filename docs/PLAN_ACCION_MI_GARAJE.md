@@ -540,3 +540,10 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Pruebas sintéticas: recordatorio con tipo/repetición antigua, vínculo a documento eliminado y documento asociado a registro eliminado se aceptan; vehículo inexistente, fecha imposible, kilometraje negativo e ID duplicado se rechazan.
 - Sintaxis de `app.js` comprobada. Las pruebas son aisladas con datos ficticios; no demuestran todavía que los archivos reales del usuario sean legibles.
 - Pendiente de nueva comprobación del usuario: seleccionar copia externa y clave en compilación 51 y detenerse en la vista previa, sin restaurar.
+
+
+## Diagnóstico de copias AUD-15 — compilación 53 (4.7.29)
+
+- Se completan las salidas diagnósticas que faltaban en la validación de fotografías y adjuntos. Los rechazos por MIME/Base64, firma de imagen, tamaño y contenido de adjuntos identifican ahora su causa en vez de devolver un `false` sin código.
+- La importación externa conserva el primer archivo seleccionado y muestra qué segundo archivo falta; la validación de la pareja se ejecuta cuando ambos están disponibles, independientemente del orden de selección.
+- Esta compilación corrige instrumentación y flujo de selección, pero todavía no demuestra que las copias reales superen la validación. No restaurar ni eliminar copias. Pendiente: ejecutar pruebas sintéticas con el esquema completo y, después, una lectura no destructiva de las copias reales hasta el resumen.
