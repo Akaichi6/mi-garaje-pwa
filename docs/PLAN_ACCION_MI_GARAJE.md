@@ -331,3 +331,12 @@ Al entregar:
 - No se cambia el formato de copia ni las claves/esquemas de almacenamiento; no se modifican los datos existentes al actualizar.
 - Versión visible: 4.7.17, compilación 41; caché Service Worker v41.
 - Pruebas pendientes: exportar una copia nueva, seleccionarla, comprobar vista previa y confirmar restauración; verificar vehículos, movimientos, recordatorios y adjuntos.
+
+
+## Refuerzo de actualización del JavaScript — Mi Garaje 4.7.18 (2026-12-06)
+
+- Se añade versionado explícito a la URL de `app.js` (`app.js?v=42`) para evitar que el navegador reutilice una copia HTTP antigua del código.
+- El Service Worker v42 incluye y precarga exactamente esa URL versionada.
+- Se mantienen la eliminación del editor JSON, la importación mediante archivo, la validación previa y la restauración atómica.
+- No se modifican claves, esquemas ni registros locales.
+- Prueba pendiente: actualizar la PWA y comprobar que el cuadro de edición JSON ya no aparece.
