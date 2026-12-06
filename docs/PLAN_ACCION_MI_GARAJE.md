@@ -566,3 +566,12 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Mantiene deshabilitada la acción de revisión hasta descifrar y validar ambos archivos; no restaura automáticamente ni modifica los datos existentes durante la revisión.
 - Se sincronizan versión visible, HTML, manifiesto y caché del Service Worker.
 - **Estado de pruebas:** revisión estática del flujo y comprobación de unicidad del listener; no se ha ejecutado una prueba dinámica en navegador ni se han utilizado copias reales. No se debe considerar aún verificada la recuperación real.
+
+
+## Build 55 — diagnóstico preciso de B07 (4.7.31)
+
+- La captura del usuario mostró que una copia interna se descifra, pero la validación falla en B07 (movimiento o historial).
+- Se dividió B07 en comprobaciones independientes y el mensaje ahora identifica el índice del movimiento y el campo concreto que falla: vehículo asociado, tipo, descripción, número de factura, fecha o próxima fecha.
+- Esta compilación es diagnóstica: no relaja todavía la validación ni modifica datos, movimientos o copias. Permite identificar el campo heredado que no encaja antes de decidir una migración compatible.
+- No se ha restaurado ninguna copia real ni se ha probado el resultado en el dispositivo del usuario.
+- Sincronización de versión visible, referencia de app.js, caché del Service Worker y manifiesto: 4.7.31 / compilación 55.
