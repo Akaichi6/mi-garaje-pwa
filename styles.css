@@ -209,3 +209,4 @@ select{appearance:none;-webkit-appearance:none;padding-right:38px;background-ima
 .select-search-input{min-height:38px;padding:8px 10px;background:var(--sf);font-size:14px}
 .select-search-status{display:block;color:var(--mu);font-size:12px;margin:3px 2px 0}
 select option{background:var(--cd);color:var(--tx)}
+.back-app{margin-right:8px;flex:0 0 40px}.back-app[hidden]{display:none}
