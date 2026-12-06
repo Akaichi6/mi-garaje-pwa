@@ -473,3 +473,16 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se actualizan la versión visible en Ajustes y los metadatos de las copias de seguridad a 4.7.21.
 - Verificación estática: sintaxis JavaScript, coherencia de versión/caché y revisión de todas las llamadas a `save()`. No se ha simulado un fallo real de cuota en el dispositivo ni se ha ejecutado una prueba funcional que fuerce el error de almacenamiento.
 - No se ha cambiado el esquema de datos ni se ha ejecutado ninguna migración o restauración.
+
+
+## Corrección AUD-13 — Mi Garaje 4.7.22 (compilación 46)
+
+- Se sustituye el guardado secuencial de adjuntos por `writeFilesAtomically()`, que guarda todos los archivos seleccionados en una única transacción IndexedDB `readwrite`.
+- La promesa solo se resuelve cuando termina la transacción completa. Un error de petición o un aborto rechaza la operación; IndexedDB revierte los cambios del lote y no se presenta un guardado parcial como correcto.
+- Los recordatorios de caducidad se preparan en memoria, pero solo se añaden al estado principal después de que la transacción de documentos haya terminado correctamente.
+- Si falla el guardado de esos recordatorios en `localStorage`, se intenta retirar el lote completo mediante otra transacción IndexedDB. Si esa compensación también falla, la aplicación muestra un aviso explícito y no comunica éxito.
+- La eliminación compensatoria de varios archivos también utiliza una única transacción mediante el mismo helper.
+- No se cambia el esquema de IndexedDB ni la estructura de los documentos existentes. No se toca ningún archivo ya almacenado durante la actualización.
+- Verificación estática: sintaxis de JavaScript, comprobación de que el lote se escribe en una sola transacción y revisión de los caminos de error. No se ha forzado una cuota agotada ni una interrupción real de IndexedDB en el dispositivo.
+- La coordinación global entre IndexedDB y `localStorage` no puede ser una transacción ACID común; el flujo usa compensación para los recordatorios. El diseño de operaciones coordinadas de eliminación de vehículos sigue pendiente en AUD-14.
+- Se actualiza a 4.7.22, compilación 46, con caché del shell v46.
