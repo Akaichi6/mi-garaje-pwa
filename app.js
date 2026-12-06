@@ -59,7 +59,7 @@ function enhanceLongSelects(root){
  });
 }
 const BLOCK_ORDER_KEY='mi-garaje-block-order-v1';
-let blockOrderMode=false,orderPointer=null;
+let blockOrderMode=false,orderPointer=null,activeOrderGroup='home';
 function readBlockOrders(){try{return JSON.parse(localStorage.getItem(BLOCK_ORDER_KEY)||'{}')}catch(e){return {}}}
 function saveBlockOrder(group,container){const orders=readBlockOrders();orders[group]=[...container.querySelectorAll(':scope > .order-item')].map(x=>x.dataset.orderKey);try{localStorage.setItem(BLOCK_ORDER_KEY,JSON.stringify(orders))}catch(e){toast('No se pudo guardar el orden')}}
 function applyBlockOrder(group,container){
@@ -120,19 +120,12 @@ function initBlockOrdering(){
    });
   }
  }
- let bar=main.querySelector(':scope > .order-toolbar');
- if(!blockOrderMode){
-  if(bar)bar.remove();
+ if(!container||!blockOrderMode||group!==activeOrderGroup){
+  main.querySelectorAll('.order-toolbar').forEach(el=>el.remove());
   main.querySelectorAll('.order-tools').forEach(el=>el.remove());
   main.querySelectorAll('.order-item').forEach(el=>el.classList.remove('order-editing'));
   return;
  }
- if(!bar){
-  bar=document.createElement('div');bar.className='order-toolbar';
-  bar.innerHTML='<span class="mu">Arrastra los bloques para cambiar su orden.</span><button type="button" class="g" data-order-finish>Terminar</button><button type="button" class="g" data-order-reset>Restaurar orden</button>';
-  main.insertBefore(bar,main.firstChild);
- }
- if(!container){bar.querySelector('[data-order-finish]').disabled=true;return;}
  applyBlockOrder(group,container);
  container.querySelectorAll(':scope > .order-item').forEach(item=>{
   const fixed=(view==='i'&&item===container.querySelector(':scope > .order-item'))||item.dataset.orderKey==='showroom'||item.classList.contains('order-fixed');
@@ -486,7 +479,7 @@ function rA(){
  const supported='Notification'in window,permission=supported?Notification.permission:'unsupported';
  return '<h2 class="sec">Ajustes</h2>'
  +'<div class="card"><b>Apariencia</b><label for="themeMode">Tema de la aplicación</label><select id="themeMode" data-ch="setTheme"><option value="system"'+(appSettings.theme==='system'?' selected':'')+'>Según el dispositivo</option><option value="light"'+(appSettings.theme==='light'?' selected':'')+'>Claro</option><option value="dark"'+(appSettings.theme==='dark'?' selected':'')+'>Oscuro</option></select><p class="mu">«Según el dispositivo» adapta la aplicación al tema configurado en Android o en el navegador.</p></div>'
- +'<div class="card"><b>Personalización</b><p class="mu">Organiza los bloques de cada apartado. El escaparate de vehículos de Inicio permanece siempre en primera posición.</p><div class="row" style="flex-wrap:wrap"><button class="g" data-order-start="home">Organizar Inicio</button><button class="g" data-order-start="vehicles">Organizar Vehículos</button><button class="g" data-order-start="expenses">Organizar Gastos</button></div></div>' +'<div class="card"><div class="row"><div><b>Notificaciones</b><div class="mu">'+esc(notificationStatus())+'</div></div><button '+(appSettings.notifications?'':'class="g"')+' data-a="toggleNotifications">'+(appSettings.notifications?'Desactivar':'Activar')+'</button></div>'
+ +(()=>{const homeCount=(rI().match(/class="[^"]*\\bblk\\b/g)||[]).length,expenseCount=(rS().match(/<h2 class="sec"/g)||[]).length;const options=[];if(homeCount>1)options.push('<button class="g" data-order-start="home">Organizar Inicio</button>');if(S.v.length>1)options.push('<button class="g" data-order-start="vehicles">Organizar Vehículos</button>');if(expenseCount>1)options.push('<button class="g" data-order-start="expenses">Organizar Gastos</button>');return '<div class="card"><b>Personalización</b><p class="mu">Organiza los bloques de los apartados que permiten cambiar su orden. El escaparate de vehículos de Inicio permanece fijo.</p>'+(blockOrderMode?'<p class="mu">Hay una organización en curso: '+esc(activeOrderGroup==='home'?'Inicio':activeOrderGroup==='vehicles'?'Vehículos':'Gastos')+'.</p><div class="row"><button class="g" data-order-finish>Terminar organización</button><button class="g" data-order-reset>Restaurar orden</button></div>':'<div class="row" style="flex-wrap:wrap">'+(options.length?options.join(''):'<span class="mu">No hay suficientes bloques para organizar.</span>')+'</div>')+'</div>'})() +'<div class="card"><div class="row"><div><b>Notificaciones</b><div class="mu">'+esc(notificationStatus())+'</div></div><button '+(appSettings.notifications?'':'class="g"')+' data-a="toggleNotifications">'+(appSettings.notifications?'Desactivar':'Activar')+'</button></div>'
  +'<p class="mu">Avisos locales sobre ITV, seguro, mantenimientos, recordatorios y kilometraje. No se envían datos a servidores.</p>'
  +(supported&&permission!=='granted'?'<button class="w" data-a="enableNotifications">Conceder permiso de notificaciones</button>':'')
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
@@ -748,9 +741,9 @@ const ACT={backInApp,setTheme,openSettings,enableNotifications,toggleNotificatio
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='ifile'&&e.target.files&&e.target.files[0])readImportFile(e.target.files[0]);if(e.target&&e.target.id==='vphotoFile'&&e.target.files&&e.target.files[0])loadVehiclePhoto(e.target.files[0]);if(e.target&&e.target.id==='bfile'&&e.target.files&&e.target.files[0]){const f=e.target.files[0],r=new FileReader();r.onload=()=>{const t=document.getElementById('bk');if(t){t.value=String(r.result||'');backupConfirmReady=false;const b=document.querySelector('[data-a="impB"]');if(b)b.textContent='Importar copia';toast('Copia cargada. Ahora pulsa «Importar copia».')}};r.onerror=()=>toast('No se pudo leer el archivo');r.readAsText(f)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#md').firstElementChild){closeM();return}if(e.key==='Tab'&&$('#md [role=dialog]')){const d=$('#md [role=dialog]'),items=[...d.querySelectorAll('button,a,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled);if(items.length){const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}});
 document.addEventListener('click',e=>{
- const start=e.target.closest('[data-order-start]');if(start){const target=start.dataset.orderStart,targetView=target==='home'?'i':target==='vehicles'?'v':'s';blockOrderMode=true;go(targetView);if(view===targetView)render();return}
- const finish=e.target.closest('[data-order-finish]');if(finish){blockOrderMode=false;render();return}
- const reset=e.target.closest('[data-order-reset]');if(reset){const group=view==='i'?'home':view==='v'?'vehicles':'expenses',orders=readBlockOrders();delete orders[group];try{localStorage.setItem(BLOCK_ORDER_KEY,JSON.stringify(orders))}catch(e){}render();toast('Orden original restaurado');return}
+ const start=e.target.closest('[data-order-start]');if(start){const target=start.dataset.orderStart,targetView=target==='home'?'i':target==='vehicles'?'v':'s';activeOrderGroup=target;blockOrderMode=true;go(targetView);if(view===targetView)render();return}
+ const finish=e.target.closest('[data-order-finish]');if(finish){blockOrderMode=false;go('a');return}
+ const reset=e.target.closest('[data-order-reset]');if(reset){const group=activeOrderGroup,orders=readBlockOrders();delete orders[group];try{localStorage.setItem(BLOCK_ORDER_KEY,JSON.stringify(orders))}catch(e){}blockOrderMode=false;go('a');toast('Orden original restaurado');return}
  const up=e.target.closest('[data-order-up]'),down=e.target.closest('[data-order-down]');if(up||down){moveOrderItem(e.target.closest('.order-item'),up?-1:1);return}
  if(e.target.classList&&e.target.classList.contains('md')){closeM();return}
  const el=e.target.closest('[data-a]');if(!el)return;
