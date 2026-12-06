@@ -230,7 +230,12 @@ select option{background:var(--cd);color:var(--tx)}
 .order-tools .order-grip{touch-action:none;cursor:grab;font-size:20px;line-height:1;user-select:none;-webkit-user-select:none}
 .order-dragging{position:relative;z-index:30}
 .order-tools button{flex:0 0 auto;white-space:nowrap}
-.order-dragging{opacity:.55}
+.order-item{transition:transform 190ms cubic-bezier(.2,.75,.25,1)}
+.order-dragging{opacity:.94!important;z-index:10001!important;transform:scale(1.012);box-shadow:0 12px 28px rgba(0,0,0,.2);transition:box-shadow 120ms ease,opacity 120ms ease,transform 120ms ease!important;cursor:grabbing}
+.order-fixed{border:0!important;padding:0!important;background:transparent!important}
+.order-tools button:disabled{opacity:.35!important;cursor:not-allowed!important}
+.order-tools .order-grip{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+@media(prefers-reduced-motion:reduce){.order-item,.order-dragging{transition:none!important}}
 .order-editing .card,.order-editing .blk{margin-bottom:0}
 .order-toolbar button.g{color:#fff!important;background:#18794E!important;border:1px solid #18794E!important;opacity:1!important;text-shadow:none!important}
 .order-toolbar button.g:hover{background:#12623E!important}
