@@ -200,8 +200,27 @@ function moveOrderItem(item,dir){
  animateOrderMove(container,()=>{if(dir<0)container.insertBefore(item,sibling);else container.insertBefore(sibling,item)});
  saveBlockOrder(group,container);refreshOrderControls(container);
 }
+let scrollRevealObserver=null;
+function initScrollReveal(){
+ const main=$('#m');if(!main)return;
+ if(scrollRevealObserver){scrollRevealObserver.disconnect();scrollRevealObserver=null}
+ const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const targets=[...main.querySelectorAll('.blk, .card, .home-kpis, .home-actions, .home-section, .due, .list')].filter(el=>{
+  // Evitar animaciones duplicadas en tarjetas que ya forman parte de un bloque animado.
+  return !(el.classList.contains('card')&&el.closest('.blk'));
+ });
+ if(reduce){targets.forEach(el=>el.classList.add('scroll-revealed'));return}
+ if(!('IntersectionObserver' in window)){targets.forEach(el=>el.classList.add('scroll-revealed'));return}
+ scrollRevealObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+   if(entry.isIntersecting)entry.target.classList.add('scroll-revealed');
+   else entry.target.classList.remove('scroll-revealed');
+  });
+ },{root:null,rootMargin:'0px 0px -7% 0px',threshold:0.06});
+ targets.forEach(el=>{el.classList.remove('scroll-revealed');scrollRevealObserver.observe(el)});
+}
 function render(){
- $('#m').innerHTML=({i:rI,v:rV,h:rH,c:rC,s:rS,a:rA}[view]||rI)();enhanceLongSelects($('#m'));labelControls($('#m'));shAnimate();fitNames();
+ $('#m').innerHTML=({i:rI,v:rV,h:rH,c:rC,s:rS,a:rA}[view]||rI)();enhanceLongSelects($('#m'));labelControls($('#m'));shAnimate();fitNames();initScrollReveal();
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==view));
  const back=$('#backApp');if(back)back.hidden=view==='i';
  initBlockOrdering();
