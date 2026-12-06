@@ -530,3 +530,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se comprobó sintaxis JavaScript de `app.js`. Las pruebas usan datos ficticios y no acceden al almacenamiento del usuario.
 - Pendiente: lectura real de los dos archivos exportados del usuario en la compilación 50, deteniéndose en la vista previa. No se debe confirmar restauración.
 - La validación de firma de imagen comprueba cabecera y MIME, pero no sustituye un decodificador completo ni garantiza que el archivo de imagen esté íntegro o libre de contenido malicioso.
+
+
+### Corrección de compatibilidad AUD-15 — compilación 51 (4.7.27)
+
+- Tras el rechazo comunicado al probar las copias del usuario, se revisó el esquema de recordatorios y documentos.
+- Se flexibilizó la validación de valores heredados en recordatorios (tipo/unidad de repetición) y de referencias opcionales a documentos o registros que pueden haberse eliminado legítimamente.
+- Se mantienen los controles de estructura, IDs duplicados, existencia del vehículo propietario, fechas, límites de longitud/tamaño y Base64 de adjuntos.
+- Pruebas sintéticas: recordatorio con tipo/repetición antigua, vínculo a documento eliminado y documento asociado a registro eliminado se aceptan; vehículo inexistente, fecha imposible, kilometraje negativo e ID duplicado se rechazan.
+- Sintaxis de `app.js` comprobada. Las pruebas son aisladas con datos ficticios; no demuestran todavía que los archivos reales del usuario sean legibles.
+- Pendiente de nueva comprobación del usuario: seleccionar copia externa y clave en compilación 51 y detenerse en la vista previa, sin restaurar.
