@@ -251,3 +251,8 @@ select option{background:var(--cd);color:var(--tx)}
 .order-item.order-dragging{position:fixed!important;z-index:100000!important;pointer-events:none!important;opacity:.97!important;transform-origin:top left;box-shadow:0 16px 36px rgba(0,0,0,.26)!important;transition:none!important;will-change:transform}
 .order-item.order-dragging *{pointer-events:none!important}
 .order-tools .order-grip{touch-action:none!important}
+
+/* Arrastre continuo sincronizado con cada frame del puntero */
+.order-item.order-dragging{transition:none!important;will-change:transform;contain:layout paint}
+.order-placeholder{pointer-events:none;transition:height 90ms ease,margin 90ms ease}
+.order-tools .order-grip{touch-action:none!important;-webkit-user-select:none;user-select:none}
