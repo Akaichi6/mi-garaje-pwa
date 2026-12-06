@@ -245,3 +245,9 @@ select option{background:var(--cd);color:var(--tx)}
 .order-item,.order-item.order-editing,.vehicles-order-list,.vehicles-order-list .order-item{overflow:visible!important;z-index:auto}
 .order-tools button,.order-tools button.order-grip{color:#fff!important;background:#18794E!important;border:1px solid #12623E!important;opacity:1!important;visibility:visible!important;position:relative!important;z-index:10000!important;min-height:44px!important}
 .order-tools button:active,.order-tools button:focus{color:#fff!important;background:#12623E!important}
+
+/* Arrastre directo: la tarjeta flotante sigue la coordenada del dedo sin interpolación */
+.order-placeholder{display:block;min-height:48px;border:2px dashed var(--act);border-radius:13px;background:color-mix(in srgb,var(--act) 9%,transparent);box-sizing:border-box}
+.order-item.order-dragging{position:fixed!important;z-index:100000!important;pointer-events:none!important;opacity:.97!important;transform-origin:top left;box-shadow:0 16px 36px rgba(0,0,0,.26)!important;transition:none!important;will-change:transform}
+.order-item.order-dragging *{pointer-events:none!important}
+.order-tools .order-grip{touch-action:none!important}
