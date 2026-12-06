@@ -176,3 +176,14 @@ Al entregar:
 - Caché del Service Worker incrementada a `mi-garaje-shell-v18`.
 - No se modifica ni elimina ningún dato de negocio ni la preferencia persistida; las preferencias antiguas se respetan para los bloques que siguen siendo movibles.
 - Pendiente de validación táctil en Android.
+
+## Arrastre directo con el dedo — 2026-12-06
+
+- Se cambia el modelo de movimiento: al iniciar el gesto, la tarjeta se separa del flujo y sigue la coordenada real del puntero mediante `translate3d`, sin interpolación ni animación que la retrase.
+- Un marcador mantiene el hueco de origen y se desplaza entre los bloques al cruzar sus zonas; al soltar, la tarjeta ocupa ese hueco y se guarda el orden.
+- La tarjeta flotante ignora los eventos de hit-testing para que el bloque de destino se detecte debajo del dedo.
+- Se conserva el escaparate de vehículos como bloque fijo e inamovible.
+- Se actualiza la caché del Service Worker a `mi-garaje-shell-v19`.
+- No se modifican registros ni claves de datos; solo se guarda el orden al terminar el gesto.
+- Validación: sintaxis de JavaScript comprobada; pendiente prueba táctil real en Android.
+- Commits: `0c8339c7` (`app.js`), `1cc251c1` (`styles.css`), `3bbd2aff` (`sw.js`).
