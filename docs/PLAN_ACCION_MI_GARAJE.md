@@ -261,3 +261,15 @@ Al entregar:
 - Versión `4.7.4`, compilación `28`, caché `mi-garaje-shell-v28`.
 - Sintaxis JS comprobada con `new Function(app)`; pendiente prueba real en Android.
 - Commits: `911d4c8a` (`app.js`), `3e3fa46a` (`index.html`), `5b55fe46` (`manifest.json`), `9dfe3fc1` (`sw.js`).
+
+
+## Restauración del diseño original — Mi Garaje 4.7.5 (2026-12-06)
+
+- Se incorpora la acción «Restaurar diseño original» dentro de Ajustes → Personalización mientras se organiza una sección.
+- La restauración elimina únicamente la preferencia de orden de la sección activa en `mi-garaje-block-order-v1`; no modifica vehículos, gastos, historial, documentos ni otros datos.
+- Se reconstruye la vista afectada desde el orden estructural definido por la aplicación y después se vuelve a Ajustes.
+- Se mantienen intactas las preferencias de orden de las otras secciones.
+- Versión visible: 4.7.5, compilación 29; caché del Service Worker: v29.
+- Se corrigió también la expresión regular del Service Worker para identificar correctamente archivos `.js` y `.css` en la estrategia de actualización de recursos.
+- Validación realizada: sintaxis de JavaScript comprobada con `new Function`; pendiente prueba funcional en Android.
+- Commit de `app.js`: `1d2c3540`.
