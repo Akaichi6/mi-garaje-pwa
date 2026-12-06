@@ -165,6 +165,13 @@ nav :focus-visible,.shw :focus-visible{outline-color:var(--faro)}
 .blk-2 .panel{background:transparent;padding:0;border-radius:0}
 .shw{margin:0 -12px;border-radius:0;padding:10px 14px 62px}
 @keyframes blkIn{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+/* Aparición progresiva al recorrer la pantalla */
+@keyframes scrollRevealIn{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+#m .scroll-revealed{animation:scrollRevealIn .62s cubic-bezier(.2,.72,.25,1) both}
+#m .blk.scroll-revealed{animation:scrollRevealIn .72s cubic-bezier(.2,.72,.25,1) both}
+#m .scroll-revealed .figs,#m .scroll-revealed .meta{animation:scrollRevealIn .55s ease both}
+@media(prefers-reduced-motion:reduce){#m .scroll-revealed,#m .scroll-revealed *{animation:none!important;transition:none!important}}
+
 @supports (animation-timeline:view()){.blk>h2,.blk-2 .panel{animation:blkIn linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}
 @media(prefers-reduced-motion:reduce){.blk-root,.blk-root *{animation:none!important;transition:none!important}}
 @keyframes shxOutL{0%{transform:translateX(0) rotate(0)}12%{transform:translateX(0) rotate(1.6deg)}100%{transform:translateX(-135vw) rotate(0)}}
