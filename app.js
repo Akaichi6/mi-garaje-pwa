@@ -205,9 +205,12 @@ function initScrollReveal(){
  const main=$('#m');if(!main)return;
  if(scrollRevealObserver){scrollRevealObserver.disconnect();scrollRevealObserver=null}
  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const targets=[...main.querySelectorAll('.blk, .card, .home-kpis, .home-actions, .home-section, .due, .list')].filter(el=>{
-  // Evitar animaciones duplicadas en tarjetas que ya forman parte de un bloque animado.
-  return !(el.classList.contains('card')&&el.closest('.blk'));
+ const targets=[...main.querySelectorAll('.blk, .card, .home-kpis, .home-actions, .home-section, .due, .list, .panel, .filecard, .home-mini, button, input, select, textarea, a, .cal .dy, .v4-chip, .pill')].filter(el=>{
+  // Evitar animar por duplicado los controles internos de una tarjeta o bloque.
+  if(el.closest('.order-tools,.order-toolbar'))return false;
+  if(el.matches('.card')&&el.closest('.blk'))return false;
+  if(el.matches('button,input,select,textarea,a,.cal .dy,.v4-chip,.pill')&&el.closest('.card,.panel,.list,.home-actions,.home-kpis,.home-section,.filecard,.due'))return false;
+  return true;
  });
  if(reduce){targets.forEach(el=>el.classList.add('scroll-revealed'));return}
  if(!('IntersectionObserver' in window)){targets.forEach(el=>el.classList.add('scroll-revealed'));return}
@@ -216,7 +219,7 @@ function initScrollReveal(){
    if(entry.isIntersecting)entry.target.classList.add('scroll-revealed');
    else entry.target.classList.remove('scroll-revealed');
   });
- },{root:null,rootMargin:'0px 0px -7% 0px',threshold:0.06});
+ },{root:null,rootMargin:'0px 0px -6% 0px',threshold:0.04});
  targets.forEach(el=>{el.classList.remove('scroll-revealed');scrollRevealObserver.observe(el)});
 }
 function render(){
@@ -549,7 +552,7 @@ function rA(){
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
  +'<div class="row" style="margin-top:10px"><span><b>Avisos por kilometraje</b><div class="mu">Avisar al acercarse al siguiente mantenimiento</div></span><button class="g" data-a="toggleKmAlerts">'+(appSettings.kmAlerts?'Activados':'Desactivados')+'</button></div></div>'
  +'<div class="card"><b>Datos y privacidad</b><p class="mu">Tus vehículos, repostajes, mantenimientos y ajustes se guardan en este dispositivo. No hay cuenta ni sincronización en la nube.</p><div class="row"><span>Almacenamiento</span><b>Local</b></div><button class="g" data-a="openB">Copia de seguridad e importación</button></div>'
- +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.6 · compilación 30</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
+ +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.7 · compilación 31</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
 }
 let backupConfirmReady=false;
 function openB(){
