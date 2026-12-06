@@ -486,11 +486,19 @@ async function delD(fileId,vehicleId){
 async function delV(id){
  if(!sure('v'+id))return;
  let files=[];try{files=(await allFiles()).filter(x=>x.v==id)}catch(e){toast('No se pudieron revisar los documentos del vehículo; no se ha eliminado nada.');return}
- S.v=S.v.filter(x=>x.id!=id);S.r=S.r.filter(r=>r.v!=id);S.k=S.k.filter(k=>k.v!=id);
- if(!save())return;
- if(gv==id){gv='';fv='';try{localStorage.removeItem('mi-garage-vehicle-filter')}catch(e){}}
- closeM();render();
- for(const f of files){try{await deleteFile(f.id)}catch(e){toast('El vehículo se ha eliminado, pero algún documento no pudo borrarse. Revisa la copia de seguridad.');break}}
+ const previous={v:S.v,r:S.r,k:S.k,m:S.m};
+ const ids=files.map(f=>f.id);
+ try{if(ids.length)await writeFilesAtomically({deleteIds:ids})}
+ catch(e){toast('No se han eliminado el vehículo ni sus datos: ha fallado la eliminación de sus documentos.');return}
+ S.v=S.v.filter(x=>x.id!=id);S.r=S.r.filter(r=>r.v!=id);S.k=S.k.filter(k=>k.v!=id);S.m=(S.m||[]).filter(m=>m.v!=id);
+ if(!save()){
+  try{if(files.length)await writeFilesAtomically({put:files})}
+  catch(rollbackError){toast('ATENCIÓN: falló el guardado y no se pudieron recuperar automáticamente todos los documentos. No cierres la app y conserva tus copias de seguridad.')}
+  S.v=previous.v;S.r=previous.r;S.k=previous.k;S.m=previous.m;
+  return;
+ }
+ if(gv==id){gv='';fv='';try{localStorage.removeItem('mi-garaje-vehicle-filter')}catch(e){}}
+ notifyReminderChange();closeM();render();toast('Vehículo y datos asociados eliminados');
 }
 
 // Importador local de historiales: DOCX, XLSX, CSV y TXT. Los datos se revisan antes de guardarse.
@@ -659,7 +667,7 @@ function rA(){
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
  +'<div class="row" style="margin-top:10px"><span><b>Avisos por kilometraje</b><div class="mu">Avisar al acercarse al siguiente mantenimiento</div></span><button class="g" data-a="toggleKmAlerts">'+(appSettings.kmAlerts?'Activados':'Desactivados')+'</button></div></div>'
  +'<div class="card"><b>Datos y privacidad</b><p class="mu">Tus vehículos, repostajes, mantenimientos y ajustes se guardan en este dispositivo. No hay cuenta ni sincronización en la nube.</p><div class="row"><span>Almacenamiento</span><b>Local</b></div><button class="g" data-a="openB">Copia de seguridad e importación</button></div>'
- +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.22 · compilación 46</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
+ +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.23 · compilación 46</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
 }
 let backupConfirmReady=false,backupImportText='';
 function openB(){
@@ -682,7 +690,7 @@ async function backupKeyPut(id,key){const db=await backupKeyDB();return new Prom
 async function backupKeyGet(id){const db=await backupKeyDB();return new Promise((resolve,reject)=>{const tx=db.transaction('keys','readonly'),req=tx.objectStore('keys').get(id);req.onsuccess=()=>resolve(req.result&&req.result.key||null);req.onerror=()=>reject(req.error);tx.oncomplete=()=>db.close()})}
 async function backupKeyDelete(id){const db=await backupKeyDB();return new Promise((resolve,reject)=>{const tx=db.transaction('keys','readwrite');tx.objectStore('keys').delete(id);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
 async function backupDirectory(){if(!navigator.storage||!navigator.storage.getDirectory)throw new Error('Este navegador no permite el almacenamiento privado de copias');return (await navigator.storage.getDirectory()).getDirectoryHandle(BACKUP_DIR,{create:true})}
-async function buildBackupPayload(){const files=await allFiles(),attachments=[];for(const f of files)attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name,kind:f.kind,date:f.date,expiryDate:f.expiryDate||'',note:f.note,data:await blobToData(f.blob)});return {...S,attachments,appVersion:'4.7.22',backupSchema:1}}
+async function buildBackupPayload(){const files=await allFiles(),attachments=[];for(const f of files)attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name,kind:f.kind,date:f.date,expiryDate:f.expiryDate||'',note:f.note,data:await blobToData(f.blob)});return {...S,attachments,appVersion:'4.7.23',backupSchema:1}}
 async function readLocalBackup(handle){const env=JSON.parse(await (await handle.getFile()).text());if(!env||env.format!=='MIGARAJE-LOCAL'||env.version!==1||typeof env.id!=='string'||typeof env.iv!=='string'||typeof env.data!=='string')throw new Error('Copia interna no válida');const key=await backupKeyGet(env.id);if(!key)throw new Error('No se encuentra la clave de esta copia en este dispositivo');const aad=new TextEncoder().encode('MIGARAJE-LOCAL|1|'+env.id),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(env.iv),additionalData:aad},key,b64ToBytes(env.data));return new TextDecoder().decode(plain)}
 async function createLocalBackup(silent=false){let id='';try{if(!crypto.subtle||!crypto.getRandomValues)throw new Error('Cifrado no disponible');const dir=await backupDirectory(),payload=await buildBackupPayload();id=backupId();const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']),iv=crypto.getRandomValues(new Uint8Array(12)),aad=new TextEncoder().encode('MIGARAJE-LOCAL|1|'+id),plain=new TextEncoder().encode(JSON.stringify(payload)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},key,plain),env={format:'MIGARAJE-LOCAL',version:1,id,createdAt:new Date().toISOString(),iv:bytesToB64(iv),data:bytesToB64(new Uint8Array(cipher))};await backupKeyPut(id,key);try{const h=await dir.getFileHandle('backup-'+id+'.mgbak',{create:true}),w=await h.createWritable();await w.write(JSON.stringify(env));await w.close()}catch(e){await backupKeyDelete(id);throw e}await pruneLocalBackups();if(!silent)toast('Copia protegida creada correctamente');await renderLocalBackups();return true}catch(e){if(!silent)toast(e.message||'No se pudo crear la copia protegida');return false}}
 async function listLocalBackups(){const dir=await backupDirectory(),out=[];for await(const [name,handle] of dir.entries()){if(!name.endsWith('.mgbak')||handle.kind!=='file')continue;try{const f=await handle.getFile(),env=JSON.parse(await f.text());if(env.format==='MIGARAJE-LOCAL'&&env.version===1&&env.id)out.push({name,id:env.id,createdAt:env.createdAt||'',size:f.size})}catch(e){}}return out.sort((a,b)=>b.createdAt.localeCompare(a.createdAt))}
