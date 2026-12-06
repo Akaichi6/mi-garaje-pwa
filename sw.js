@@ -1,15 +1,15 @@
-/* Mi Garaje 4.7.19 — cache de interfaz únicamente.
+/* Mi Garaje 4.7.20 — cache de interfaz únicamente.
    No intercepta URLs externas, blob:, data:, ni operaciones de subida/descarga. */
-const CACHE_NAME = 'mi-garaje-shell-v43';
+const CACHE_NAME = 'mi-garaje-shell-v44';
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
-  './app.js?v=43',
+  './app.js?v=44',
   './manifest.json',
-  './icons/icon-192.png?v=43',
-  './icons/icon-512.png?v=43',
-  './icons/icon-180.png?v=43'
+  './icons/icon-192.png?v=44',
+  './icons/icon-512.png?v=44',
+  './icons/icon-180.png?v=44'
 ];
 
 self.addEventListener('install', event => {
