@@ -170,17 +170,28 @@ nav :focus-visible,.shw :focus-visible{outline-color:var(--faro)}
 /* El mismo lenguaje de aparición se extiende a acciones y controles */
 #m button.scroll-revealed,#m input.scroll-revealed,#m select.scroll-revealed,#m textarea.scroll-revealed,
 #m a.scroll-revealed,#m .cal .dy.scroll-revealed,#m .v4-chip.scroll-revealed,#m .pill.scroll-revealed{
- animation:scrollRevealIn .48s cubic-bezier(.2,.72,.25,1) both;
+ animation:scrollRevealIn .82s cubic-bezier(.2,.72,.25,1) both;
 }
 #m .panel.scroll-revealed,#m .filecard.scroll-revealed,#m .home-mini.scroll-revealed{
- animation:scrollRevealIn .58s cubic-bezier(.2,.72,.25,1) both;
+ animation:scrollRevealIn .88s cubic-bezier(.2,.72,.25,1) both;
 }
 #m button.scroll-revealed{animation-delay:25ms}
 #m .home-actions button.scroll-revealed{animation-delay:45ms}
+/* Ritmo escalonado más pausado para el contenido de Inicio */
+#m .blk-3.scroll-revealed > *,#m .blk-4.scroll-revealed > *,#m .blk-5.scroll-revealed > *{animation-duration:1s}
+#m .blk-3 .scroll-revealed,#m .blk-4 .scroll-revealed,#m .blk-5 .scroll-revealed{
+ animation:scrollRevealIn .9s cubic-bezier(.2,.72,.25,1) both;
+ animation-delay:var(--reveal-delay,0ms);
+}
+#m .blk-3 .home-actions > *,#m .blk-4 .list > *,#m .blk-4 .due,#m .blk-5 .list > *,#m .blk-5 .home-mini{
+ animation:scrollRevealIn .9s cubic-bezier(.2,.72,.25,1) both;
+ animation-delay:var(--reveal-delay,0ms);
+}
 
-#m .scroll-revealed{animation:scrollRevealIn .62s cubic-bezier(.2,.72,.25,1) both}
-#m .blk.scroll-revealed{animation:scrollRevealIn .72s cubic-bezier(.2,.72,.25,1) both}
-#m .scroll-revealed .figs,#m .scroll-revealed .meta{animation:scrollRevealIn .55s ease both}
+
+#m .scroll-revealed{animation:scrollRevealIn .88s cubic-bezier(.2,.72,.25,1) both}
+#m .blk.scroll-revealed{animation:scrollRevealIn .98s cubic-bezier(.2,.72,.25,1) both}
+#m .scroll-revealed .figs,#m .scroll-revealed .meta{animation:scrollRevealIn .78s ease both}
 @media(prefers-reduced-motion:reduce){#m .scroll-revealed,#m .scroll-revealed *{animation:none!important;transition:none!important}}
 
 @supports (animation-timeline:view()){.blk>h2,.blk-2 .panel{animation:blkIn linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}
