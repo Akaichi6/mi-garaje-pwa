@@ -251,3 +251,13 @@ Al entregar:
 - Versión `4.7.2`, compilación `26`; caché Service Worker `mi-garaje-shell-v25`.
 - Validación: sintaxis JS comprobada; pendiente prueba en Android para confirmar varios movimientos consecutivos.
 - Commits: `d073dccf` (`app.js`), `4e4b9556` (`index.html`), `9da0da65` (`manifest.json`), `60d7f531` (`sw.js`).
+
+
+## Corrección definitiva del modo de organización — 2026-12-06
+
+- Causa identificada en la ruta de reordenación: tras cada movimiento, `moveOrderItem()` llamaba a `initBlockOrdering()`, una inicialización completa que reconstruía/aplicaba la estructura y podía hacer desaparecer el modo/controles. El final del arrastre hacía lo mismo.
+- Corrección: el movimiento manual y el fin del arrastre ya no reinicializan el organizador. Guardan el orden y actualizan únicamente el estado disabled de las flechas en los controles existentes. El modo permanece activo para realizar movimientos consecutivos.
+- Se mantiene la animación FLIP del movimiento manual y no se cambia el orden del escaparate fijo de Inicio.
+- Versión `4.7.4`, compilación `28`, caché `mi-garaje-shell-v28`.
+- Sintaxis JS comprobada con `new Function(app)`; pendiente prueba real en Android.
+- Commits: `911d4c8a` (`app.js`), `3e3fa46a` (`index.html`), `5b55fe46` (`manifest.json`), `9dfe3fc1` (`sw.js`).
