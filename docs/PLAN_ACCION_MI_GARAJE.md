@@ -354,3 +354,63 @@ Al entregar:
 - La clave de recuperación se descarga sin contraseña; debe guardarse de forma privada y separada de la copia cifrada. Quien tenga ambos archivos podrá recuperar los datos.
 - La clave local no está respaldada por hardware ni protege frente a código malicioso ejecutado en el mismo origen. El cifrado protege los archivos almacenados y detecta modificaciones del contenido, pero no es un antivirus.
 - Pruebas automáticas realizadas: sintaxis JavaScript correcta. Pendiente de prueba real en Android/Chrome: crear, listar, restaurar, eliminar, exportar/importar el par de recuperación, retención de cinco copias y restauración de un JSON antiguo.
+
+
+# Plan permanente de seguridad y privacidad
+
+Este plan es transversal a todas las funcionalidades presentes y futuras de Mi Garaje. Debe revisarse antes de introducir cambios que afecten a almacenamiento, documentos, importación/exportación, permisos, red, notificaciones o actualizaciones.
+
+## Principios obligatorios
+
+- Preservar los datos existentes: ninguna actualización debe borrar, reinicializar ni sobrescribir registros de negocio.
+- Toda operación destructiva o de sustitución debe ser explícita, explicada y confirmada por el usuario.
+- Validar y verificar las copias antes de confiar en ellas; probar la recuperación de forma controlada.
+- Proteger los datos y documentos frente a corrupción, errores de almacenamiento y contenido malicioso.
+- Mantener el almacenamiento local y no transmitir datos personales sin consentimiento informado.
+- El Service Worker solo puede almacenar recursos estáticos permitidos; nunca datos de negocio, formularios POST, cargas ni archivos privados.
+- No publicar cambios que afecten a datos sin pruebas de conservación, integridad de copias y recuperación ante fallos.
+
+## Fases del plan
+
+1. **Auditoría de seguridad:** inspección de código, almacenamiento, validación, XSS/inyección, archivos, permisos, dependencias, red, PWA y Service Worker. Registrar hallazgos con severidad y evidencia, sin alterar datos.
+2. **Protección del almacenamiento:** endurecer escrituras, detectar fallos y corrupción, preservar datos ante cuotas/errores y diseñar recuperación compatible con el esquema existente. Evaluar cifrado local sin bloquear acceso ni provocar pérdida de claves.
+3. **Copias de seguridad:** verificar integridad, estructura, correspondencia de claves, límites de tamaño y recuperabilidad; mejorar estado de última copia y avisos de fallo; ensayar restauraciones controladas.
+4. **Protección frente a ataques:** revisar XSS, inyección HTML/DOM, carga y tratamiento de archivos, dependencias, recursos externos y política CSP.
+5. **Actualizaciones seguras:** garantizar instalación completa del shell, migraciones compatibles, no interferencia con escrituras y recuperación ante una versión defectuosa.
+6. **Privacidad y control:** documentar datos, almacenamiento, permisos, exportación, eliminación y cualquier futura transmisión; pedir consentimiento antes de conectar servicios externos.
+7. **Pruebas y documentación continua:** mantener una matriz de pruebas de seguridad y recuperación, actualizarla en cada funcionalidad relevante y registrar versión, evidencias y limitaciones.
+
+## Fase 1 — Auditoría inicial de Mi Garaje 4.7.19, compilación 43
+
+**Alcance:** inspección estática del repositorio Akaichi6/mi-garaje-pwa, rama main, sin cambios en app.js, datos locales ni comportamiento de la aplicación. Esta revisión no equivale a una auditoría de penetración ni a pruebas en todos los navegadores.
+
+### Evidencia revisada
+
+- index.html: shell, recursos externos, metadatos de privacidad y carga del JavaScript.
+- app.js: inicialización y persistencia principal, construcción de interfaz, importación, adjuntos, notificaciones y rutinas de copia/restauración.
+- sw.js: alcance de interceptación, caché y ciclo de actualización.
+- manifest.json: identidad y alcance de la PWA.
+- Historial de implementación de copias protegidas en este documento.
+
+### Hallazgos iniciales
+
+| ID | Severidad | Hallazgo | Evidencia / riesgo | Acción propuesta |
+|---|---|---|---|---|
+| AUD-01 | Alta | La función central save() devuelve false si falla localStorage.setItem('garage', ...), pero hay operaciones que llaman a save() y continúan cerrando formularios/renderizando sin comprobar el resultado. | Ante cuota agotada, almacenamiento denegado o error de serialización, el usuario podría creer que un cambio se guardó cuando no se persistió. | Auditar todos los puntos de escritura y hacer que cada operación confirme el guardado antes de cerrar o mostrar éxito; no cambiar el esquema de datos. |
+| AUD-02 | Alta | La restauración escribe primero garage y luego reemplaza adjuntos en IndexedDB; intenta rollback, pero silencia cualquier error del propio rollback y después muestra un mensaje que asegura que los datos anteriores se conservaron. | Si falla también la reversión de localStorage, el estado puede quedar inconsistente y el mensaje sería incorrecto. Además, la copia preventiva solo se exige cuando OPFS está disponible. | Diseñar una restauración transaccional coordinada/recuperable y mensajes que distingan rollback confirmado de fallo de recuperación. No modificar hasta diseñar y probar. |
+| AUD-03 | Media | validBackup() comprueba principalmente que existan arrays/IDs y que los adjuntos tengan un Data URL Base64 con ID no repetido; la validación de estructura y límites es superficial. | Un archivo externo con campos inesperados, tipos inválidos, IDs duplicados en registros o tamaños excesivos puede superar parte de la validación y causar fallos o datos incoherentes. | Definir esquema versionado, límites razonables, validación de tipos/campos/fechas/relaciones y duplicados antes de importar. Mantener compatibilidad con copias antiguas. |
+| AUD-04 | Media | La aplicación usa innerHTML para renderizar vistas, modales y vistas previas dinámicas. Existe esc() que codifica &, <, >, comillas dobles y safeImage() restringe imágenes a formatos raster Base64 permitidos; aun así, el uso de HTML dinámico requiere revisión contextual completa. | Un único valor no escapado en contexto HTML/atributo podría abrir una vía XSS almacenada. La búsqueda estática no ha confirmado una explotación concreta. | Auditar todos los puntos de inserción y sus contextos; preferir textContent/DOM seguro para datos no confiables y añadir pruebas XSS con cadenas de prueba inocuas. |
+| AUD-05 | Media | index.html no declara una Content Security Policy (CSP). Carga Google Fonts desde un dominio externo y la aplicación usa numerosos estilos dinámicos. | No hay una capa adicional del navegador que limite la ejecución/carga de recursos si apareciera una inyección. Una CSP requiere adaptar cuidadosamente los estilos y recursos actuales. | Diseñar e introducir CSP por etapas, empezando en modo de informe/prueba cuando sea viable; definir explícitamente orígenes permitidos y evitar unsafe-eval. |
+| AUD-06 | Media | Los datos operativos principales de garage se guardan en localStorage sin cifrado; los adjuntos se guardan en IndexedDB. El cifrado AES-GCM de Build 43 protege las copias, no el almacenamiento activo. | Cualquier script ejecutado en el mismo origen puede acceder a los datos activos; el cifrado de copias no protege frente a XSS ni frente a código malicioso del mismo origen. | Mantener esta limitación documentada y evaluar cifrado local con modelo de claves y recuperación antes de implementarlo. No añadir cifrado que pueda hacer irrecuperables los datos. |
+| AUD-07 | Baja | La exportación usa nombres .mgbak y .mgkey con contenido JSON y MIME application/json; en algunos gestores de descarga se muestran sufijos .json añadidos. | Puede generar confusión de formato, aunque la importación actual reconoce el contenido por su estructura y no depende únicamente de la extensión. | Revisar compatibilidad de nombres/extensiones en Android y escritorio; aclarar instrucciones sin cambiar el formato de copia sin versionado. |
+| AUD-08 | Positivo | El Service Worker limita la interceptación a GET del mismo origen, HTTPS/localhost y rutas del shell declaradas; excluye POST y recursos externos. | Reduce el riesgo de cachear operaciones o datos de negocio. | Mantener la lista permitida explícita y añadir pruebas de no-cache para datos, archivos y peticiones no GET. |
+| AUD-09 | Positivo | La carga de imagen de vehículo se restringe mediante safeImage() a Data URLs raster PNG/JPEG/WebP/GIF en Base64. | Evita aceptar SVG u otros esquemas como imagen almacenada por esa vía. | Mantener la lista cerrada y validar también tamaño/dimensiones al procesar imágenes. |
+| AUD-10 | Positivo | La copia interna usa AES-256-GCM, IV aleatorio, datos autenticados asociados al ID y claves CryptoKey no exportables guardadas en IndexedDB; la exportación externa requiere una clave aleatoria de 32 bytes separada. | Aporta confidencialidad e integridad a los archivos de copia, con la limitación de que la clave local depende del mismo almacenamiento del navegador. | Mantener el diseño y completar pruebas de manipulación, pérdida de clave, retención y recuperación en dispositivos reales. |
+
+### Estado de la auditoría
+
+- Revisión estática inicial completada sobre los archivos indicados.
+- No se ha modificado código ni datos de usuario durante esta fase.
+- No se ha realizado todavía análisis dinámico, pruebas automatizadas de XSS, revisión exhaustiva de todas las rutas de save(), inventario completo de dependencias ni prueba en dispositivos/navegadores adicionales.
+- Los hallazgos AUD-01 y AUD-02 deben tratarse como prioridad antes de nuevas funcionalidades que amplíen las escrituras o la restauración de datos.
+- Próximo trabajo de Fase 1: enumerar todos los puntos de escritura y comprobar cada ruta de guardado; después revisar contextos HTML dinámicos, importación de archivos y dependencias.
