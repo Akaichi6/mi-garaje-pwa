@@ -94,38 +94,38 @@ function initBlockOrdering(){
    }
  }else if(view==='v'){
   group='vehicles';
-  const cards=[...main.querySelectorAll(':scope > .card.veh')];
-  if(cards.length){
-   container=document.createElement('div');container.className='order-list vehicles-order-list';
-   main.insertBefore(container,cards[0]);
-   cards.forEach((node,i)=>{
-    const edit=node.querySelector('[data-a="openV"]');let id=String(i);
-    try{const p=JSON.parse(edit?.dataset.p||'[]');if(p.length)id=String(p[0])}catch(e){}
-    const w=document.createElement('div');w.className='order-item';w.dataset.orderKey='vehicle-'+id;container.appendChild(w);w.appendChild(node);
-   });
+  container=main.querySelector(':scope > .vehicles-order-list');
+  if(!container){
+   const cards=[...main.querySelectorAll(':scope > .card.veh')];
+   if(cards.length){
+    container=document.createElement('div');container.className='order-list vehicles-order-list';
+    main.insertBefore(container,cards[0]);
+    cards.forEach((node,i)=>{
+     const edit=node.querySelector('[data-a="openV"]');let id=String(i);
+     try{const p=JSON.parse(edit?.dataset.p||'[]');if(p.length)id=String(p[0])}catch(e){}
+     const w=document.createElement('div');w.className='order-item';w.dataset.orderKey='vehicle-'+id;container.appendChild(w);w.appendChild(node);
+    });
+   }
   }
  }else if(view==='s'){
   group='expenses';
-  const original=[...main.children],groups=[];
-  let current=null;
-  const slug=t=>String(t||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,42);
-  original.forEach(node=>{
-   if(node.matches&&node.matches('h2.sec')){
-    current={key:'expense-'+slug(node.textContent),nodes:[node]};groups.push(current);return;
-   }
-   if(node.classList&&node.classList.contains('fuel-summary')){
-    current=null;groups.push({key:'expense-fuel-history',nodes:[node]});return;
-   }
-   if(current)current.nodes.push(node);
-  });
-  if(groups.length){
-   container=document.createElement('div');container.className='order-list expenses-order-list';
-   main.insertBefore(container,groups[0].nodes[0]);
-   groups.forEach(g=>{
-    const item=document.createElement('div');item.className='order-item';item.dataset.orderKey=g.key;container.appendChild(item);
-    g.nodes.forEach(node=>{if(node.parentElement===main)item.appendChild(node)});
+  container=main.querySelector(':scope > .expenses-order-list');
+  if(!container){
+   const original=[...main.children],groups=[];
+   let current=null;
+   const slug=t=>String(t||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,42);
+   original.forEach(node=>{
+    if(node.matches&&node.matches('h2.sec')){current={key:'expense-'+slug(node.textContent),nodes:[node]};groups.push(current);return}
+    if(node.classList&&node.classList.contains('fuel-summary')){current=null;groups.push({key:'expense-fuel-history',nodes:[node]});return}
+    if(current)current.nodes.push(node);
    });
+   if(groups.length){
+    container=document.createElement('div');container.className='order-list expenses-order-list';
+    main.insertBefore(container,groups[0].nodes[0]);
+    groups.forEach(g=>{const item=document.createElement('div');item.className='order-item';item.dataset.orderKey=g.key;container.appendChild(item);g.nodes.forEach(node=>{if(node.parentElement===main)item.appendChild(node)})});
+   }
   }
+
  }
  if(!container||!blockOrderMode||group!==activeOrderGroup){
   main.querySelectorAll('.order-toolbar').forEach(el=>el.remove());
@@ -504,7 +504,7 @@ function rA(){
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
  +'<div class="row" style="margin-top:10px"><span><b>Avisos por kilometraje</b><div class="mu">Avisar al acercarse al siguiente mantenimiento</div></span><button class="g" data-a="toggleKmAlerts">'+(appSettings.kmAlerts?'Activados':'Desactivados')+'</button></div></div>'
  +'<div class="card"><b>Datos y privacidad</b><p class="mu">Tus vehículos, repostajes, mantenimientos y ajustes se guardan en este dispositivo. No hay cuenta ni sincronización en la nube.</p><div class="row"><span>Almacenamiento</span><b>Local</b></div><button class="g" data-a="openB">Copia de seguridad e importación</button></div>'
- +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.1 · compilación 25</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
+ +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.2 · compilación 26</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
 }
 let backupConfirmReady=false;
 function openB(){
