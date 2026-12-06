@@ -445,3 +445,16 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 5. Completar la revisión contextual de XSS, dependencias, CSP y pruebas dinámicas.
 
 **Estado:** la auditoría estática inicial ha identificado riesgos concretos de persistencia que deben corregirse antes de añadir más funciones que amplíen las operaciones de escritura. No se ha modificado el código de la aplicación ni se han tocado los datos del usuario durante esta revisión.
+
+
+## Protección ante datos principales ilegibles — Mi Garaje 4.7.20 (compilación 44)
+
+- Se sustituye la carga tolerante que filtraba registros inválidos y podía iniciar con un estado vacío por una validación explícita del almacén `garage`.
+- Si el valor guardado existe pero no se puede analizar como JSON o no cumple la estructura mínima esperada, la aplicación activa un modo de protección.
+- En modo de protección, la interfaz no muestra una flota vacía como si fuera real: muestra un aviso de bloqueo y evita las acciones de escritura, los cambios de formularios y la importación/restauración que podría sobrescribir el valor original.
+- La función central `save()` rechaza escrituras mientras el bloqueo esté activo. El valor original de `localStorage.garage` no se borra ni se reemplaza automáticamente.
+- Si no existe todavía la clave `garage` (primera ejecución), se mantiene el comportamiento normal de una instalación nueva.
+- Se conserva el formato y las claves de almacenamiento existentes; no se ha realizado ninguna migración ni se han tocado registros del usuario.
+- La recuperación guiada desde una copia válida queda pendiente de diseñar y probar; no se permite restaurar desde esta pantalla porque la copia preventiva habitual podría capturar el estado vacío temporal.
+- Compilación 44; caché del Service Worker v44; versión visible 4.7.20.
+- Verificaciones pendientes: pruebas en Chrome Android con almacenamiento válido, ausente, JSON ilegible, estructura incorrecta, registros incompletos y cuota/permiso denegado. No se afirma todavía una prueba funcional real en dispositivo.
