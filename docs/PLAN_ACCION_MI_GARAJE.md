@@ -273,3 +273,14 @@ Al entregar:
 - Se corrigió también la expresión regular del Service Worker para identificar correctamente archivos `.js` y `.css` en la estrategia de actualización de recursos.
 - Validación realizada: sintaxis de JavaScript comprobada con `new Function`; pendiente prueba funcional en Android.
 - Commit de `app.js`: `1d2c3540`.
+
+
+## Animaciones al desplazarse — Mi Garaje 4.7.6 (2026-12-06)
+
+- Se extiende el lenguaje de animación de los títulos de Inicio a bloques, tarjetas y datos al entrar y salir del área visible durante el desplazamiento.
+- Efecto: aparición con desplazamiento vertical suave y opacidad, sin bloquear el scroll ni cambiar datos o estructura.
+- Se utiliza IntersectionObserver para activar la animación al entrar en pantalla y permitir que se repita al volver a desplazarse.
+- Se respeta `prefers-reduced-motion`; si el dispositivo solicita movimiento reducido, no se animan los elementos.
+- Versión visible: 4.7.6, compilación 30; caché Service Worker v30.
+- Validación: sintaxis de JavaScript comprobada; pendiente prueba visual y de rendimiento en Android.
+- Commit de `app.js`: `d7c750dd`.
