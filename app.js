@@ -575,7 +575,7 @@ function impB(){const txt=$('#bk').value;try{if(!validBackup(JSON.parse(txt))){t
 let yr=today().slice(0,4),gv='';
 try{gv=localStorage.getItem('mi-garaje-vehicle-filter')||''}catch(e){}
 if(gv&&!S.v.some(v=>v.id===gv))gv='';
-let fv=gv;
+fv=gv;
 const ds=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5);
 const nf=n=>Math.round(n).toLocaleString('es-ES');
 function kinfo(k){const v=V(k.v),rem=(+k.l||0)+(+k.e||0)-(v?km(v):0);return {rem,lv:rem<0?0:rem<=1500?1:2}}
