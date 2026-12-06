@@ -284,3 +284,14 @@ Al entregar:
 - Versión visible: 4.7.6, compilación 30; caché Service Worker v30.
 - Validación: sintaxis de JavaScript comprobada; pendiente prueba visual y de rendimiento en Android.
 - Commit de `app.js`: `d7c750dd`.
+
+
+## Animaciones globales de desplazamiento — Mi Garaje 4.7.7 (2026-12-06)
+
+- Se amplía la animación de aparición al entrar/salir del área visible a botones, campos, enlaces, controles del calendario, chips, paneles, tarjetas de documentos y elementos de resumen.
+- Se evita animación duplicada de controles contenidos en tarjetas o paneles, así como de los controles del organizador de bloques.
+- Se mantiene IntersectionObserver, sin interceptar ni retrasar la interacción; la animación es de opacidad y desplazamiento vertical breve.
+- Se respeta `prefers-reduced-motion`.
+- Versión visible: 4.7.7, compilación 31; caché Service Worker v31.
+- Validación: sintaxis JS comprobada; pendiente prueba visual y de rendimiento en Android.
+- Commit de `app.js`: `98eda59d`.
