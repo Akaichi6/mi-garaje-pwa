@@ -106,17 +106,24 @@ function initBlockOrdering(){
   }
  }else if(view==='s'){
   group='expenses';
-  const headings=[...main.querySelectorAll(':scope > h2.sec')];
-  if(headings.length){
+  const original=[...main.children],groups=[];
+  let current=null;
+  const slug=t=>String(t||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,42);
+  original.forEach(node=>{
+   if(node.matches&&node.matches('h2.sec')){
+    current={key:'expense-'+slug(node.textContent),nodes:[node]};groups.push(current);return;
+   }
+   if(node.classList&&node.classList.contains('fuel-summary')){
+    current=null;groups.push({key:'expense-fuel-history',nodes:[node]});return;
+   }
+   if(current)current.nodes.push(node);
+  });
+  if(groups.length){
    container=document.createElement('div');container.className='order-list expenses-order-list';
-   main.insertBefore(container,headings[0]);
-   let current=null;
-   [...main.children].forEach(node=>{
-    if(node===container)return;
-    if(node.matches&&node.matches('h2.sec')){
-     current=document.createElement('div');current.className='order-item';current.dataset.orderKey='expense-'+headings.indexOf(node);container.appendChild(current);
-    }
-    if(current)current.appendChild(node);
+   main.insertBefore(container,groups[0].nodes[0]);
+   groups.forEach(g=>{
+    const item=document.createElement('div');item.className='order-item';item.dataset.orderKey=g.key;container.appendChild(item);
+    g.nodes.forEach(node=>{if(node.parentElement===main)item.appendChild(node)});
    });
   }
  }
@@ -479,7 +486,7 @@ function rA(){
  const supported='Notification'in window,permission=supported?Notification.permission:'unsupported';
  return '<h2 class="sec">Ajustes</h2>'
  +'<div class="card"><b>Apariencia</b><label for="themeMode">Tema de la aplicación</label><select id="themeMode" data-ch="setTheme"><option value="system"'+(appSettings.theme==='system'?' selected':'')+'>Según el dispositivo</option><option value="light"'+(appSettings.theme==='light'?' selected':'')+'>Claro</option><option value="dark"'+(appSettings.theme==='dark'?' selected':'')+'>Oscuro</option></select><p class="mu">«Según el dispositivo» adapta la aplicación al tema configurado en Android o en el navegador.</p></div>'
- +(()=>{const homeCount=(rI().match(/class="[^"]*\\bblk\\b/g)||[]).length,expenseCount=(rS().match(/<h2 class="sec"/g)||[]).length;const options=[];if(homeCount>1)options.push('<button class="g" data-order-start="home">Organizar Inicio</button>');if(S.v.length>1)options.push('<button class="g" data-order-start="vehicles">Organizar Vehículos</button>');if(expenseCount>1)options.push('<button class="g" data-order-start="expenses">Organizar Gastos</button>');return '<div class="card"><b>Personalización</b><p class="mu">Organiza los bloques de los apartados que permiten cambiar su orden. El escaparate de vehículos de Inicio permanece fijo.</p>'+(blockOrderMode?'<p class="mu">Hay una organización en curso: '+esc(activeOrderGroup==='home'?'Inicio':activeOrderGroup==='vehicles'?'Vehículos':'Gastos')+'.</p><div class="row"><button class="g" data-order-finish>Terminar organización</button><button class="g" data-order-reset>Restaurar orden</button></div>':'<div class="row" style="flex-wrap:wrap">'+(options.length?options.join(''):'<span class="mu">No hay suficientes bloques para organizar.</span>')+'</div>')+'</div>'})() +'<div class="card"><div class="row"><div><b>Notificaciones</b><div class="mu">'+esc(notificationStatus())+'</div></div><button '+(appSettings.notifications?'':'class="g"')+' data-a="toggleNotifications">'+(appSettings.notifications?'Desactivar':'Activar')+'</button></div>'
+ +(()=>{const homeMarkup=rI(),homeCount=(homeMarkup.match(/class="[^"]*\\bblk(?:\\s|")/g)||[]).length,expenseCount=(rS().match(/<h2 class="sec"/g)||[]).length;const options=[];if(homeMarkup.includes('blk-root')&&homeCount>1)options.push('<button class="g" data-order-start="home">Organizar Inicio</button>');if(S.v.length>1)options.push('<button class="g" data-order-start="vehicles">Organizar Vehículos</button>');if(expenseCount>1)options.push('<button class="g" data-order-start="expenses">Organizar Gastos</button>');return '<div class="card"><b>Personalización</b><p class="mu">Organiza los bloques de los apartados que permiten cambiar su orden. El escaparate de vehículos de Inicio permanece fijo.</p>'+(blockOrderMode?'<p class="mu">Hay una organización en curso: '+esc(activeOrderGroup==='home'?'Inicio':activeOrderGroup==='vehicles'?'Vehículos':'Gastos')+'.</p><div class="row"><button class="g" data-order-finish>Terminar organización</button><button class="g" data-order-reset>Restaurar orden</button></div>':'<div class="row" style="flex-wrap:wrap">'+(options.length?options.join(''):'<span class="mu">No hay suficientes bloques para organizar.</span>')+'</div>')+'</div>'})() +'<div class="card"><div class="row"><div><b>Notificaciones</b><div class="mu">'+esc(notificationStatus())+'</div></div><button '+(appSettings.notifications?'':'class="g"')+' data-a="toggleNotifications">'+(appSettings.notifications?'Desactivar':'Activar')+'</button></div>'
  +'<p class="mu">Avisos locales sobre ITV, seguro, mantenimientos, recordatorios y kilometraje. No se envían datos a servidores.</p>'
  +(supported&&permission!=='granted'?'<button class="w" data-a="enableNotifications">Conceder permiso de notificaciones</button>':'')
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
@@ -742,8 +749,8 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='ifile'&&e.tar
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#md').firstElementChild){closeM();return}if(e.key==='Tab'&&$('#md [role=dialog]')){const d=$('#md [role=dialog]'),items=[...d.querySelectorAll('button,a,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled);if(items.length){const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}});
 document.addEventListener('click',e=>{
  const start=e.target.closest('[data-order-start]');if(start){const target=start.dataset.orderStart,targetView=target==='home'?'i':target==='vehicles'?'v':'s';activeOrderGroup=target;blockOrderMode=true;go(targetView);if(view===targetView)render();return}
- const finish=e.target.closest('[data-order-finish]');if(finish){blockOrderMode=false;go('a');return}
- const reset=e.target.closest('[data-order-reset]');if(reset){const group=activeOrderGroup,orders=readBlockOrders();delete orders[group];try{localStorage.setItem(BLOCK_ORDER_KEY,JSON.stringify(orders))}catch(e){}blockOrderMode=false;go('a');toast('Orden original restaurado');return}
+ const finish=e.target.closest('[data-order-finish]');if(finish){blockOrderMode=false;orderPointer=null;view='a';appViewStack=[];render();toast('Organización terminada');return}
+ const reset=e.target.closest('[data-order-reset]');if(reset){const group=activeOrderGroup,orders=readBlockOrders();delete orders[group];try{localStorage.setItem(BLOCK_ORDER_KEY,JSON.stringify(orders))}catch(e){}blockOrderMode=false;orderPointer=null;view='a';appViewStack=[];render();toast('Orden original restaurado');return}
  const up=e.target.closest('[data-order-up]'),down=e.target.closest('[data-order-down]');if(up||down){moveOrderItem(e.target.closest('.order-item'),up?-1:1);return}
  if(e.target.classList&&e.target.classList.contains('md')){closeM();return}
  const el=e.target.closest('[data-a]');if(!el)return;
