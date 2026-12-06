@@ -210,3 +210,14 @@ Al entregar:
 - No se modifican datos de vehículos, repostajes, gastos ni documentos.
 - Caché: `mi-garaje-shell-v21`. Sintaxis JS comprobada; pendiente prueba visual en Android.
 - Commits: `f97ab2b9` (`app.js`), `c2a6aa03` (`styles.css`), `2b05197e` (`sw.js`).
+
+
+## Ajustes del organizador en Personalización — 2026-12-06
+
+- El acceso para iniciar la organización aparece exclusivamente en Ajustes → Personalización.
+- Se retira la barra con botones de las pantallas Inicio, Vehículos y Gastos; durante la organización solo quedan las asas de los bloques editables.
+- «Terminar organización» y «Restaurar orden» se gestionan desde Ajustes, conservando el grupo activo.
+- Los accesos se muestran de forma condicional: Inicio y Gastos solo si su contenido tiene más de un bloque/sección; Vehículos solo si hay más de un vehículo. Así no aparecen opciones donde no hay nada que reordenar.
+- El escaparate de Inicio continúa fijo y sin controles. No se modifican datos de negocio ni órdenes guardadas salvo cuando el usuario restaura expresamente.
+- Caché: `mi-garaje-shell-v22`. Sintaxis JS comprobada; pendiente prueba visual Android.
+- Commits: `a8cc4b31` (`app.js`), `121f4de6` (`styles.css`), `58e04ed0` (`sw.js`).
