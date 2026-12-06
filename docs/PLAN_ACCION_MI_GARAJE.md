@@ -221,3 +221,13 @@ Al entregar:
 - El escaparate de Inicio continúa fijo y sin controles. No se modifican datos de negocio ni órdenes guardadas salvo cuando el usuario restaura expresamente.
 - Caché: `mi-garaje-shell-v22`. Sintaxis JS comprobada; pendiente prueba visual Android.
 - Commits: `a8cc4b31` (`app.js`), `121f4de6` (`styles.css`), `58e04ed0` (`sw.js`).
+
+
+## Correcciones del organizador — 2026-12-06
+
+- Se corrige el recuento de bloques de Inicio para que la opción «Organizar Inicio» aparezca en Ajustes cuando existen varios bloques; el recuento ya no depende de una expresión regular escapada incorrectamente.
+- «Terminar organización» y «Restaurar orden» ahora fuerzan el render de Ajustes incluso si el usuario ya está en esa vista; antes `go('a')` no renderizaba si la vista actual ya era Ajustes.
+- Gastos: el organizador agrupa cada sección identificada por su encabezado y separa además el bloque histórico de combustible, en lugar de agrupar el contenido bajo solo los encabezados directos detectados. Cada grupo tiene clave estable derivada del título.
+- Se preservan los datos de negocio y las preferencias de orden existentes; las claves antiguas no coincidentes simplemente quedan como preferencias huérfanas y los nuevos bloques se añaden al final.
+- Caché: `mi-garaje-shell-v23`. Sintaxis JS comprobada; falta validar el flujo en Android.
+- Commits: `1f6622d5` (`app.js`), `7189ecc5` (`sw.js`).
