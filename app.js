@@ -65,14 +65,68 @@ function saveBlockOrder(group,container){const orders=readBlockOrders();orders[g
 function applyBlockOrder(group,container){const orders=readBlockOrders()[group];if(!Array.isArray(orders))return;const nodes=[...container.querySelectorAll(':scope > .order-item')],ordered=orders.map(key=>nodes.find(x=>x.dataset.orderKey===key)).filter(Boolean);nodes.filter(x=>!ordered.includes(x)).forEach(x=>ordered.push(x));ordered.forEach(node=>container.appendChild(node))}
 function wrapOrderNode(node,key){const wrap=document.createElement('div');wrap.className='order-item';wrap.dataset.orderKey=key;node.parentNode.insertBefore(wrap,node);wrap.appendChild(node)}
 function initBlockOrdering(){
- const main=$('#m');if(!main)return;let group='',container=null;
- if(view==='i'){group='home';container=main.querySelector('.blk-root');if(container)[...container.children].forEach((node,i)=>{if(!node.classList.contains('order-item'))wrapOrderNode(node,node.classList.contains('shw')?'showroom':(node.className.match(/blk-\\d+/)||['block-'+i])[0])})}
- else if(view==='v'){group='vehicles';const cards=[...main.querySelectorAll(':scope > .card.veh')];if(cards.length){container=document.createElement('div');container.className='order-list';main.insertBefore(container,cards[0]);cards.forEach((node,i)=>{const p=JSON.parse(node.querySelector('[data-a="openV"]')?.dataset.p||'[]'),w=document.createElement('div');w.className='order-item';w.dataset.orderKey='vehicle-'+String(p[0]??i);container.appendChild(w);w.appendChild(node)})}}
- else if(view==='s'){group='expenses';const headings=[...main.querySelectorAll(':scope > h2.sec')];if(headings.length){container=document.createElement('div');container.className='order-list';main.insertBefore(container,headings[0]);let current=null;[...main.children].forEach(node=>{if(node===container)return;if(node.matches&&node.matches('h2.sec')){current=document.createElement('div');current.className='order-item';current.dataset.orderKey='expense-'+headings.indexOf(node);container.appendChild(current)}if(current)current.appendChild(node)})}}
- if(!container)return;applyBlockOrder(group,container);
- let bar=main.querySelector('.order-toolbar');if(!bar){bar=document.createElement('div');bar.className='order-toolbar';bar.innerHTML='<button type="button" class="g" data-order-toggle>Organizar bloques</button><button type="button" class="g" data-order-reset hidden>Restaurar orden original</button><span class="mu">Arrastra los bloques o usa las flechas</span>';main.insertBefore(bar,main.firstChild)}
- container.querySelectorAll(':scope > .order-item').forEach(item=>{item.classList.toggle('order-editing',blockOrderMode);let tools=item.querySelector(':scope > .order-tools');if(blockOrderMode&&!tools){tools=document.createElement('div');tools.className='order-tools';tools.innerHTML='<button type="button" class="order-grip" aria-label="Arrastrar bloque">⠿</button><button type="button" data-order-up aria-label="Mover arriba">↑</button><button type="button" data-order-down aria-label="Mover abajo">↓</button>';item.insertBefore(tools,item.firstChild)}else if(!blockOrderMode&&tools)tools.remove()});
- const toggle=bar.querySelector('[data-order-toggle]'),reset=bar.querySelector('[data-order-reset]');if(toggle)toggle.textContent=blockOrderMode?'Terminar organización':'Organizar bloques';if(reset)reset.hidden=!blockOrderMode;
+ const main=$('#m');if(!main)return;
+ let group='',container=null;
+ if(view==='i'){
+  group='home';container=main.querySelector('.blk-root');
+  if(container){
+   [...container.children].filter(node=>node.matches('.blk,.shw,.showroom')).forEach((node,i)=>{
+    if(!node.classList.contains('order-item'))wrapOrderNode(node,node.classList.contains('shw')||node.classList.contains('showroom')?'showroom':(node.className.match(/blk-\\d+/)||['block-'+i])[0]);
+   });
+  }
+ }else if(view==='v'){
+  group='vehicles';
+  const cards=[...main.querySelectorAll(':scope > .card.veh')];
+  if(cards.length){
+   container=document.createElement('div');container.className='order-list vehicles-order-list';
+   main.insertBefore(container,cards[0]);
+   cards.forEach((node,i)=>{
+    const edit=node.querySelector('[data-a="openV"]');let id=String(i);
+    try{const p=JSON.parse(edit?.dataset.p||'[]');if(p.length)id=String(p[0])}catch(e){}
+    const w=document.createElement('div');w.className='order-item';w.dataset.orderKey='vehicle-'+id;container.appendChild(w);w.appendChild(node);
+   });
+  }
+ }else if(view==='s'){
+  group='expenses';
+  const headings=[...main.querySelectorAll(':scope > h2.sec')];
+  if(headings.length){
+   container=document.createElement('div');container.className='order-list expenses-order-list';
+   main.insertBefore(container,headings[0]);
+   let current=null;
+   [...main.children].forEach(node=>{
+    if(node===container)return;
+    if(node.matches&&node.matches('h2.sec')){
+     current=document.createElement('div');current.className='order-item';current.dataset.orderKey='expense-'+headings.indexOf(node);container.appendChild(current);
+    }
+    if(current)current.appendChild(node);
+   });
+  }
+ }
+ let bar=main.querySelector(':scope > .order-toolbar');
+ if(!bar){
+  bar=document.createElement('div');bar.className='order-toolbar';
+  bar.innerHTML='<button type="button" class="g" data-order-toggle>Organizar bloques</button><button type="button" class="g" data-order-reset hidden>Restaurar orden original</button><span class="mu">Puedes arrastrar los bloques o usar las flechas.</span>';
+  main.insertBefore(bar,main.firstChild);
+ }
+ if(!container){
+  bar.querySelector('[data-order-toggle]').disabled=true;
+  bar.querySelector('.mu').textContent='No hay bloques disponibles para organizar en esta vista.';
+  return;
+ }
+ bar.querySelector('[data-order-toggle]').disabled=false;
+ applyBlockOrder(group,container);
+ container.querySelectorAll(':scope > .order-item').forEach(item=>{
+  item.classList.toggle('order-editing',blockOrderMode);
+  let tools=item.querySelector(':scope > .order-tools');
+  if(blockOrderMode&&!tools){
+   tools=document.createElement('div');tools.className='order-tools';
+   tools.innerHTML='<button type="button" class="order-grip" aria-label="Arrastrar bloque" title="Arrastra para mover">⠿</button><button type="button" data-order-up aria-label="Mover arriba">↑</button><button type="button" data-order-down aria-label="Mover abajo">↓</button>';
+   item.insertBefore(tools,item.firstChild);
+  }else if(!blockOrderMode&&tools)tools.remove();
+ });
+ const toggle=bar.querySelector('[data-order-toggle]'),reset=bar.querySelector('[data-order-reset]');
+ if(toggle)toggle.textContent=blockOrderMode?'Terminar organización':'Organizar bloques';
+ if(reset)reset.hidden=!blockOrderMode;
 }
 function moveOrderItem(item,dir){const group=view==='i'?'home':view==='v'?'vehicles':'expenses',container=item&&item.parentElement;if(!container)return;const sibling=dir<0?item.previousElementSibling:item.nextElementSibling;if(!sibling||!sibling.classList.contains('order-item'))return;if(dir<0)container.insertBefore(item,sibling);else container.insertBefore(sibling,item);saveBlockOrder(group,container)}
 function render(){
