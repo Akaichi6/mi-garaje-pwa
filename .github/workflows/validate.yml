@@ -29,3 +29,5 @@ jobs:
         run: node tests/indexeddb-transaction.test.mjs
       - name: Probar restauración y recuperación
         run: node tests/restoration-transaction.test.mjs
+      - name: Probar persistencia del bloqueo de recuperación
+        run: node --check tests/recovery-lock.test.mjs && node tests/recovery-lock.test.mjs
