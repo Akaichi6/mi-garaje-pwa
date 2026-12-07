@@ -697,3 +697,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se incorpora el test al workflow de GitHub Actions `.github/workflows/validate.yml`.
 - La prueba no abre IndexedDB del navegador, no accede al almacenamiento local del usuario y no demuestra el comportamiento de todos los motores de navegador. Es una simulación del contrato de transacción; quedan pendientes IndexedDB real en navegador y fallos de persistencia localStorage/OPFS.
 - Estado: archivos publicados y workflow actualizado; ejecución de CI para este cambio pendiente de aparecer y verificarse.
+
+
+## Build 66 — restauración con recuperación verificable (4.7.42)
+
+- Se revisa el flujo de restauración de copias: la copia se valida y se preparan los adjuntos antes de escribir en los almacenes.
+- Si falla la escritura principal, no se inicia la sustitución de documentos. Si falla IndexedDB después de escribir localStorage, se intenta recuperar el valor anterior y se informa de forma distinta si la recuperación se confirma o también falla.
+- Tras completar ambos almacenes, los fallos de interfaz ya no desencadenan una reversión parcial de localStorage.
+- Se añade `tests/restoration-transaction.test.mjs` con escenarios simulados de éxito, fallo de localStorage, fallo de IndexedDB y fallo de rollback. El workflow ejecuta también esta prueba.
+- La simulación utiliza la función real `restoreBackup` y almacenes controlados; no accede al perfil local ni demuestra atomicidad física entre localStorage e IndexedDB. Sigue pendiente prueba real en navegador.
+- Se sincroniza la versión 4.7.42 / compilación 66 en app.js, index.html, manifest.json y Service Worker; caché `mi-garaje-shell-v66`, script `app.js?v=66`.
