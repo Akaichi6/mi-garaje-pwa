@@ -781,3 +781,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se amplía la prueba aislada para cubrir restauración correcta, fallo de escritura principal, fallo de IndexedDB, rollback fallido, copia preventiva fallida, fallo al activar el marcador y fallo al retirarlo. Las pruebas ejecutan las funciones reales de producción con almacenamiento simulado.
 - No se ha modificado el formato de las copias ni el esquema de IndexedDB, y no se han accedido a los datos del usuario.
 - Validación automatizada pendiente. No actualizar la PWA hasta que el workflow completo pase y se compruebe la coherencia de los archivos.
+
+
+## Verificación obligatoria de copias preventivas — compilación 72 (4.7.48)
+
+- La creación de una copia interna ahora relee el archivo recién escrito, recupera su clave local, lo descifra y valida el contenido antes de devolver éxito.
+- Si la verificación falla, la nueva copia no se presenta como válida y se intenta retirar únicamente el archivo y la clave de esa copia recién creada; no se modifican las copias anteriores.
+- La restauración exige siempre una copia preventiva creada y verificada. Si OPFS/almacenamiento privado no está disponible, o la copia no puede leerse y validarse, la restauración se cancela antes de modificar `localStorage.garage` o IndexedDB.
+- Se actualiza la versión incluida en los metadatos de copia a 4.7.48; no cambia el esquema ni la estructura de datos.
+- Se amplían las pruebas aisladas para comprobar que la restauración no continúa cuando falta el almacenamiento privado de copias.
+- La verificación automatizada y el despliegue quedan pendientes. No actualizar la PWA hasta que ambos finalicen correctamente.
