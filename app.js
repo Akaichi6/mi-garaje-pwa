@@ -30,13 +30,20 @@ const T=['Reparación','Mantenimiento','ITV','Seguro','Factura','Repostaje','Otr
 function normalizeReminder(x){return {id:String(x.id),v:String(x.v||''),type:String(x.type||'custom'),title:String(x.title||x.t||'Recordatorio'),dueDate:String(x.dueDate||x.date||''),dueKm:x.dueKm==null?'':String(x.dueKm),repeatUnit:String(x.repeatUnit||'none'),repeatEvery:Math.max(1,parseInt(x.repeatEvery,10)||1),leadDays:Math.max(0,parseInt(x.leadDays==null?30:x.leadDays,10)||0),leadKm:Math.max(0,parseInt(x.leadKm==null?1000:x.leadKm,10)||0),enabled:x.enabled!==false,notes:String(x.notes||''),createdAt:String(x.createdAt||new Date().toISOString()),updatedAt:String(x.updatedAt||new Date().toISOString()),lastCompletedAt:String(x.lastCompletedAt||''),sourceDocId:String(x.sourceDocId||'')}}
 let S={v:[],r:[],k:[],m:[]},view='i',cm=new Date(),sel='',fv='',fq='',ft='',vehiclePhotoDraft='';
 let dataRecoveryBlocked=false,dataRecoveryReason='';
+const RECOVERY_LOCK_KEY='garage-recovery-lock';
 const validStoredRecords=value=>Array.isArray(value)&&value.every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.id!=null&&String(x.id).length>0);
 try{
- const storedText=localStorage.getItem('garage');
- if(storedText!==null){
-  const raw=JSON.parse(storedText);
-  if(!raw||typeof raw!=='object'||Array.isArray(raw)||!validStoredRecords(raw.v)||!validStoredRecords(raw.r)||(raw.k!=null&&!validStoredRecords(raw.k))||(raw.m!=null&&!validStoredRecords(raw.m)))throw new Error('La estructura de los datos guardados no es válida');
-  S={v:raw.v,r:raw.r,k:raw.k||[],m:(raw.m||[]).map(normalizeReminder)};
+ const recoveryLock=localStorage.getItem(RECOVERY_LOCK_KEY);
+ if(recoveryLock){
+  dataRecoveryBlocked=true;
+  dataRecoveryReason='Se detectó una restauración anterior que no pudo completarse con seguridad.';
+ }else{
+  const storedText=localStorage.getItem('garage');
+  if(storedText!==null){
+   const raw=JSON.parse(storedText);
+   if(!raw||typeof raw!=='object'||Array.isArray(raw)||!validStoredRecords(raw.v)||!validStoredRecords(raw.r)||(raw.k!=null&&!validStoredRecords(raw.k))||(raw.m!=null&&!validStoredRecords(raw.m)))throw new Error('La estructura de los datos guardados no es válida');
+   S={v:raw.v,r:raw.r,k:raw.k||[],m:(raw.m||[]).map(normalizeReminder)};
+  }
  }
 }catch(e){
  dataRecoveryBlocked=true;
@@ -49,6 +56,12 @@ let persistedStateSnapshot=dataRecoveryBlocked?'':JSON.stringify(S);
 const $=s=>document.querySelector(s);
 const safeImage=value=>{const v=String(value||'');return /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(v)?v:'';};
 const save=()=>{if(dataRecoveryBlocked){toast('Protección de datos activa: no se permite sobrescribir el almacenamiento.');return false}try{const serialized=JSON.stringify(S);localStorage.setItem('garage',serialized);persistedStateSnapshot=serialized;return true}catch(e){try{if(persistedStateSnapshot)S=JSON.parse(persistedStateSnapshot)}catch(rollbackError){dataRecoveryBlocked=true;dataRecoveryReason='Ha fallado el guardado y no se ha podido recuperar el último estado confirmado en memoria.'}toast('No se pudieron guardar los datos. Se ha conservado el último estado guardado; libera espacio o revisa el almacenamiento antes de volver a intentarlo.');return false}};
+function activateDataRecoveryProtection(reason){
+ dataRecoveryBlocked=true;
+ dataRecoveryReason=String(reason||'No se ha podido garantizar la recuperación de los datos.');
+ try{localStorage.setItem(RECOVERY_LOCK_KEY,JSON.stringify({state:'recovery-required',createdAt:new Date().toISOString()}))}catch(e){}
+ try{render()}catch(e){}
+}
 // Archivos adjuntos se guardan en IndexedDB para no llenar el localStorage.
 let fileDB;
 function dbFiles(){return new Promise((resolve,reject)=>{if(fileDB&&fileDB.objectStoreNames.contains('files'))return resolve(fileDB);const req=indexedDB.open('MiGarajeFiles13',1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('files')){const st=db.createObjectStore('files',{keyPath:'id'});st.createIndex('vehicle','v',{unique:false})}};req.onblocked=()=>reject(new Error('El almacén de documentos está bloqueado por otra pestaña. Cierra las otras pestañas de Mi Garaje e inténtalo de nuevo.'));req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>{db.close();if(fileDB===db)fileDB=null};db.onclose=()=>{if(fileDB===db)fileDB=null};fileDB=db;resolve(db)};req.onerror=()=>reject(req.error||new Error('No se pudo abrir el almacén de archivos'))})}
@@ -518,7 +531,7 @@ async function delD(fileId,vehicleId){
   S.m=nextReminders;
   if(!save()){
    try{await writeFilesAtomically({put:[file]})}
-   catch(rollbackError){toast('ATENCIÓN: no se pudo guardar el cambio ni recuperar automáticamente el archivo. No cierres la app y conserva tus copias de seguridad.');return}
+   catch(rollbackError){activateDataRecoveryProtection('Falló el guardado de los recordatorios y tampoco se pudo recuperar el documento eliminado.');toast('ATENCIÓN: no se pudo recuperar el documento. Protección de datos activada; conserva tus copias de seguridad.');return}
    S.m=previousReminders;
    return;
   }
@@ -535,9 +548,11 @@ async function delV(id){
  catch(e){toast('No se han eliminado el vehículo ni sus datos: ha fallado la eliminación de sus documentos.');return}
  S.v=S.v.filter(x=>x.id!=id);S.r=S.r.filter(r=>r.v!=id);S.k=S.k.filter(k=>k.v!=id);S.m=(S.m||[]).filter(m=>m.v!=id);
  if(!save()){
+  let rollbackFailed=false;
   try{if(files.length)await writeFilesAtomically({put:files})}
-  catch(rollbackError){toast('ATENCIÓN: falló el guardado y no se pudieron recuperar automáticamente todos los documentos. No cierres la app y conserva tus copias de seguridad.')}
+  catch(rollbackError){rollbackFailed=true}
   S.v=previous.v;S.r=previous.r;S.k=previous.k;S.m=previous.m;
+  if(rollbackFailed){activateDataRecoveryProtection('Falló el guardado al eliminar el vehículo y tampoco se pudieron recuperar todos sus documentos.');toast('ATENCIÓN: no se pudieron recuperar todos los documentos. Protección de datos activada; conserva tus copias de seguridad.')}
   return;
  }
  if(gv==id){gv='';fv='';try{localStorage.removeItem('mi-garaje-vehicle-filter')}catch(e){}}
@@ -732,7 +747,7 @@ function rA(){
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
  +'<div class="row" style="margin-top:10px"><span><b>Avisos por kilometraje</b><div class="mu">Avisar al acercarse al siguiente mantenimiento</div></span><button class="g" data-a="toggleKmAlerts">'+(appSettings.kmAlerts?'Activados':'Desactivados')+'</button></div></div>'
  +'<div class="card"><b>Datos y privacidad</b><p class="mu">Tus vehículos, repostajes, mantenimientos y ajustes se guardan en este dispositivo. No hay cuenta ni sincronización en la nube.</p><div class="row"><span>Almacenamiento</span><b>Local</b></div><button class="g" data-a="openB">Copia de seguridad e importación</button></div>'
- +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.46 · compilación 70</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
+ +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.47 · compilación 71</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
 }
 let backupConfirmReady=false,backupImportText='';
 function openB(){
@@ -871,7 +886,17 @@ async function replaceFilesAtomically(records){
 }
 async function restoreBackup(txt,confirmed=false){
  if(dataRecoveryBlocked){toast('Protección de datos activa. No se puede restaurar desde este estado.');return}
- let oldRaw=null,storageChanged=false;
+ let oldRaw=null,storageChanged=false,recoveryLockSet=false;
+ const clearRecoveryLock=()=>{
+  if(!recoveryLockSet)return true;
+  try{localStorage.removeItem(RECOVERY_LOCK_KEY);recoveryLockSet=false;return true}
+  catch(e){return false}
+ };
+ const protect=reason=>activateDataRecoveryProtection(reason);
+ const rollbackMainStorage=()=>{
+  try{if(oldRaw===null)localStorage.removeItem('garage');else localStorage.setItem('garage',oldRaw);storageChanged=false;return true}
+  catch(e){return false}
+ };
  try{
   const o=JSON.parse(txt);
   if(!validBackup(o,txt.length)){toast('La copia no tiene el formato esperado o supera los límites de seguridad');return}
@@ -879,34 +904,49 @@ async function restoreBackup(txt,confirmed=false){
   const nextS={v:o.v.map(v=>({...v,photo:safeImage(v.photo)})),r:o.r,k:o.k||[],m:Array.isArray(o.m)?o.m.map(normalizeReminder):[]};
   const attachments=[];
   for(const f of (o.attachments||[]))attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name||'archivo',kind:f.kind||'Documento',date:f.date||'',expiryDate:f.expiryDate||'',note:f.note||'',blob:await dataToBlob(f.data)});
-  // La copia preventiva y la lectura del estado anterior deben completarse antes de escribir.
   if(navigator.storage&&navigator.storage.getDirectory){
    let protectedCopy=false;
    try{protectedCopy=await createLocalBackup(true)}catch(backupError){protectedCopy=false}
    if(!protectedCopy){toast('No se pudo crear una copia preventiva. No se ha restaurado nada.');return}
   }
   oldRaw=localStorage.getItem('garage');
+  try{
+   localStorage.setItem(RECOVERY_LOCK_KEY,JSON.stringify({state:'restore-in-progress',createdAt:new Date().toISOString()}));
+   recoveryLockSet=true;
+  }catch(lockError){toast('No se pudo activar el bloqueo preventivo. No se ha restaurado nada.');return}
   try{localStorage.setItem('garage',JSON.stringify(nextS));storageChanged=true}
-  catch(storageError){toast('No se pudo preparar el almacenamiento principal. No se ha restaurado nada.');return}
-  try{await replaceFilesAtomically(attachments)}
-  catch(fileError){
-   let rolledBack=true;
-   try{if(oldRaw===null)localStorage.removeItem('garage');else localStorage.setItem('garage',oldRaw);storageChanged=false}
-   catch(rollbackError){rolledBack=false}
-   toast(rolledBack?'No se pudo restaurar la copia. Los documentos anteriores no se han modificado y los datos principales se han recuperado.':'ATENCIÓN: falló la restauración y también la recuperación del almacenamiento principal. No cierres la app. Conserva tus copias de seguridad.');
+  catch(storageError){
+   if(!clearRecoveryLock())protect('No se pudo iniciar la restauración ni retirar el bloqueo preventivo. Conserva este dispositivo y las copias de seguridad.');
+   toast('No se pudo preparar el almacenamiento principal. No se ha restaurado nada.');
    return;
   }
-  // Desde aquí ambos almacenes ya contienen la copia nueva. Los fallos de interfaz
-  // no deben provocar una reversión parcial de solo localStorage.
+  try{await replaceFilesAtomically(attachments)}
+  catch(fileError){
+   const rolledBack=rollbackMainStorage();
+   const lockCleared=rolledBack&&clearRecoveryLock();
+   if(!rolledBack)protect('Falló la restauración y también la recuperación del almacenamiento principal. No se puede garantizar que los datos estén completos.');
+   else if(!lockCleared)protect('Los datos principales se recuperaron, pero no se pudo retirar el bloqueo preventivo. La aplicación permanecerá protegida.');
+   toast(rolledBack&&lockCleared?'No se pudo restaurar la copia. Los documentos anteriores no se han modificado y los datos principales se han recuperado.':'ATENCIÓN: no se ha podido garantizar la recuperación completa. Protección de datos activada; conserva tus copias de seguridad.');
+   return;
+  }
   S=nextS;
+  if(!clearRecoveryLock()){
+   protect('La restauración terminó, pero no se pudo retirar el bloqueo preventivo. La aplicación permanecerá protegida para evitar escrituras posteriores.');
+   toast('Restauración completada, pero el bloqueo de seguridad no pudo retirarse. Protección de datos activada.');
+   return;
+  }
   try{notifyReminderChange();closeM();render()}catch(uiError){}
   toast('Copia restaurada correctamente');
  }catch(e){
   if(storageChanged){
-   let rolledBack=true;
-   try{if(oldRaw===null)localStorage.removeItem('garage');else localStorage.setItem('garage',oldRaw);storageChanged=false}
-   catch(rollbackError){rolledBack=false}
-   toast(rolledBack?'No se pudo importar la copia. Los datos principales anteriores se han recuperado.':'ATENCIÓN: no se pudo completar la restauración ni recuperar el almacenamiento principal. No cierres la app y conserva tus copias de seguridad.');
+   const rolledBack=rollbackMainStorage();
+   const lockCleared=rolledBack&&clearRecoveryLock();
+   if(!rolledBack)protect('No se pudo completar la restauración ni recuperar el almacenamiento principal. No se puede garantizar que los datos estén completos.');
+   else if(!lockCleared)protect('Los datos principales se recuperaron, pero no se pudo retirar el bloqueo preventivo. La aplicación permanecerá protegida.');
+   toast(rolledBack&&lockCleared?'No se pudo importar la copia. Los datos principales anteriores se han recuperado.':'ATENCIÓN: no se ha podido garantizar la recuperación completa. Protección de datos activada; conserva tus copias de seguridad.');
+  }else if(recoveryLockSet){
+   if(!clearRecoveryLock())protect('La restauración no llegó a modificar los datos, pero no se pudo retirar el bloqueo preventivo.');
+   toast('No se pudo preparar la copia. No se han modificado los datos.');
   }else toast('No se pudo preparar la copia. No se han modificado los datos.');
  }
 }
@@ -1167,7 +1207,7 @@ document.addEventListener('change',async e=>{if(dataRecoveryBlocked){toast('Prot
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#md').firstElementChild){closeM();return}if(e.key==='Tab'&&$('#md [role=dialog]')){const d=$('#md [role=dialog]'),items=[...d.querySelectorAll('button,a,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled);if(items.length){const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}});
 document.addEventListener('click',e=>{
- if(dataRecoveryBlocked){const safeAction=e.target.closest('[data-a="go"],[data-a="openSettings"],[data-a="backInApp"]');if(!safeAction){e.preventDefault();toast('Protección de datos activa: no se permiten modificaciones.');return}}
+ if(dataRecoveryBlocked){const safeAction=e.target.closest('[data-a="go"],[data-a="backInApp"]');if(!safeAction){e.preventDefault();toast('Protección de datos activa: no se permiten modificaciones.');return}}
  const start=e.target.closest('[data-order-start]');if(start){const target=start.dataset.orderStart,targetView=target==='home'?'i':target==='vehicles'?'v':'s';activeOrderGroup=target;blockOrderMode=true;go(targetView);if(view===targetView)render();return}
  const finish=e.target.closest('[data-order-finish]');if(finish){finishBlockOrganization();return}
  const reset=e.target.closest('[data-order-reset]');if(reset){restoreOriginalBlockOrder();return}
