@@ -623,3 +623,12 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - El cambio afecta únicamente a cómo se genera el botón «Borrar» de cada tarjeta. No modifica IDs, adjuntos, vehículos, movimientos, copias ni el almacenamiento.
 - Se sincroniza la versión 4.7.36 / compilación 60 en HTML, JavaScript, manifiesto y Service Worker. La caché del shell pasa a `mi-garaje-shell-v60` y referencia `app.js?v=60`.
 - Validación realizada: inspección estática del punto vulnerable y comprobación de que el patrón antiguo aparece una sola vez antes de sustituirlo. Pendiente: análisis sintáctico/dinámico y comprobación en el navegador del usuario. No se afirma todavía que la corrección haya sido probada en su dispositivo.
+
+
+## Build 61 — validación del color de vehículo (4.7.37)
+
+- Se detectó que `paintOf()` devolvía directamente el valor persistido `v.paint` sin validar su formato. Ese valor se inserta en SVG y estilos dinámicos del escaparate; un valor inesperado podía alterar el marcado SVG/CSS.
+- Ahora solo se acepta un color hexadecimal completo `#RRGGBB`; cualquier otro valor usa el color de paleta asignado al vehículo. No se reescriben los datos persistidos ni se pierden colores válidos.
+- Cambio limitado a la selección del color mostrado. No modifica vehículos, movimientos, adjuntos ni copias.
+- Se sincroniza versión 4.7.37 / compilación 61 en HTML, JS, manifiesto y Service Worker; caché `mi-garaje-shell-v61`, script `app.js?v=61`.
+- Validación realizada: comprobación estática del flujo de inserción del color y patrón de validación. Pendiente ejecutar pruebas sintácticas y en navegador; no se afirma validación dinámica.
