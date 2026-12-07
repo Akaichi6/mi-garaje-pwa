@@ -174,14 +174,14 @@ console.log('Alcance: funciones reales de producción con localStorage/IndexedDB
       backupValidationFailure: '',
       backupId: () => 'test-backup-id',
       backupDirectory: async () => dir,
-      buildBackupPayload: async () => ({ v: [], r: [], k: [], m: [], attachments: [], appVersion: '4.7.48', backupSchema: 1 }),
+      buildBackupPayload: async () => ({ v: [], r: [], k: [], m: [], attachments: [], appVersion: '4.7.49', backupSchema: 1 }),
       bytesToB64: bytes => Buffer.from(bytes).toString('base64'),
       b64ToBytes: value => new Uint8Array(Buffer.from(value, 'base64')),
       backupKeyPut: async (id, key) => keys.set(id, key),
       backupKeyGet: async id => keys.get(id) || null,
       backupKeyDelete: async id => { keyDeleted++; keys.delete(id); },
       validBackup: () => true,
-      pruneLocalBackups: async () => { pruned++; },
+      pruneLocalBackups: async () => { pruned++; throw new Error('La eliminación automática de copias está desactivada'); },
       renderLocalBackups: async () => { rendered++; },
       toast: () => {}
     };
@@ -192,7 +192,7 @@ console.log('Alcance: funciones reales de producción con localStorage/IndexedDB
 
   const good = await runBackup();
   assert.equal(good.ok, true, 'La copia debe considerarse creada tras descifrarla y validarla');
-  assert.equal(good.pruned, 1, 'La poda solo se ejecuta tras verificar la copia');
+  assert.equal(good.pruned, 0, 'No se deben eliminar copias anteriores automáticamente');
   assert.equal(good.rendered, 1);
   assert.equal(good.keyCount, 1);
 
@@ -200,7 +200,7 @@ console.log('Alcance: funciones reales de producción con localStorage/IndexedDB
   assert.equal(corrupt.ok, false, 'Una copia que no se puede descifrar al releer debe fallar');
   assert.equal(corrupt.removed, 1, 'Debe intentar retirar solo el archivo recién creado');
   assert.equal(corrupt.keyDeleted, 1, 'Debe intentar retirar solo la clave recién creada');
-  assert.equal(corrupt.pruned, 0, 'No debe podar copias anteriores si falla la verificación');
-  assert.equal(corrupt.keyCount, 0);
+  assert.equal(corrupt.pruned, 0, 'No debe eliminar copias anteriores si falla la verificación');
+  assert.equal(corrupt.keyCount, 1, 'Si no se confirma la retirada del archivo, se conserva su clave por seguridad');
   console.log('OK: createLocalBackup de producción verifica lectura/descifrado AES-GCM y no poda si la verificación falla.');
 }
