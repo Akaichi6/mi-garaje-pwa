@@ -38,5 +38,13 @@ assert.ok(!app.includes('document.write('), 'No debe usarse document.write');
 assert.ok(app.includes('MAX_ENTRIES=10000'), 'El lector ZIP debe mantener el límite de entradas');
 assert.ok(app.includes('reader.cancel()'), 'La descompresión debe cancelarse al superar límites');
 
+
+const safeIdLine = app.match(/const safeId=value=>[^\\n]+/);
+assert.ok(safeIdLine && safeIdLine[0].includes("^[a-z0-9_-]{1,128}$"), 'Los IDs importados deben limitarse a caracteres seguros');
+assert.ok(app.includes("value=\"'+esc(r.id)+'\""), 'El ID del registro debe escaparse al insertarse en un atributo HTML');
+assert.ok(app.includes("value=\"'+esc(v.id)+'\""), 'Los IDs de vehículo deben escaparse en atributos HTML');
+assert.ok(app.includes("String(f.r).length>BACKUP_LIMITS.idChars||!safeId(f.r)"), 'Las referencias de adjuntos deben validarse cuando están presentes');
+assert.ok(app.includes("m.sourceDocId!==''&&!safeId(m.sourceDocId)"), 'La referencia opcional del documento en recordatorios debe validarse');
+
 console.log('OK: coherencia PWA, ciclo IndexedDB, borrado recuperable y límites de importación.');
 console.log('Nota: estas son pruebas estáticas de regresión; no simulan IndexedDB real ni fallos del navegador.');
