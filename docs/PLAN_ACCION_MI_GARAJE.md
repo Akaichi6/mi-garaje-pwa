@@ -575,3 +575,12 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Esta compilación es diagnóstica: no relaja todavía la validación ni modifica datos, movimientos o copias. Permite identificar el campo heredado que no encaja antes de decidir una migración compatible.
 - No se ha restaurado ninguna copia real ni se ha probado el resultado en el dispositivo del usuario.
 - Sincronización de versión visible, referencia de app.js, caché del Service Worker y manifiesto: 4.7.31 / compilación 55.
+
+
+## Build 56 — inspección del valor de fecha B07 (4.7.32)
+
+- La prueba del usuario localizó el segundo movimiento: falla el campo de fecha.
+- Se añade al diagnóstico el valor de fecha recibido, limitado a 40 caracteres y representado como texto JSON. No se modifica ni normaliza el dato.
+- El diagnóstico sigue siendo de solo lectura y no relaja la validación ni modifica los registros o las copias.
+- Se sincroniza la versión 4.7.32 / compilación 56 en HTML, app.js, Service Worker y manifiesto.
+- Pendiente: el usuario debe facilitar el nuevo mensaje para identificar la representación exacta de la fecha y decidir una compatibilidad segura.
