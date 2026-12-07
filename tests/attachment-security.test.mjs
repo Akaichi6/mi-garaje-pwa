@@ -55,3 +55,49 @@ console.log('OK: ciclo de vida de URL blob para adjuntos y revocación segura.')
 assert.ok(app.includes('blob.size>BACKUP_LIMITS.attachmentBytes'), 'La lectura de Blob debe imponer el límite individual de copia');
 assert.ok(app.includes('files.length>BACKUP_LIMITS.attachments'), 'La copia debe limitar la cantidad de adjuntos');
 assert.ok(app.includes('totalBytes>BACKUP_LIMITS.totalAttachmentBytes'), 'La copia debe limitar el tamaño total de adjuntos');
+
+
+// saveD de producción: si falla el rollback tras guardar adjuntos, se activa protección.
+{
+ const source=await readFile(new URL('../app.js',import.meta.url),'utf8');
+ const start=source.indexOf('async function saveD(id){');
+ const end=source.indexOf('\nasync function delD',start);
+ assert.ok(start>=0&&end>start,'Debe localizarse saveD de producción');
+ const implementation=source.slice(start,end);
+ const events=[];
+ const selectors={
+  '#df':{files:[{name:'permiso.pdf',size:128,type:'application/pdf'}]},
+  '#dk':{value:'Documento'},
+  '#dd':{value:'2026-12-07'},
+  '#dx':{value:'2027-01-07'},
+  '#dr':{value:''},
+  '#dn':{value:''}
+ };
+ const context=vm.createContext({
+  Blob,Array,Date,String,Number,Math,
+  $:selector=>selectors[selector],
+  today:()=> '2026-12-07',
+  uid:(()=>{let n=0;return()=> 'test-'+(++n)})(),
+  S:{m:[]},
+  normalizeReminder:value=>value,
+  writeFilesAtomically:async operation=>{
+   events.push(operation);
+   if(operation.put) return;
+   throw new Error('Fallo simulado al retirar lote');
+  },
+  save:()=>false,
+  activateDataRecoveryProtection:reason=>events.push({protected:reason}),
+  toast:message=>events.push(message),
+  closeM:()=>events.push('close'),
+  viewVehicle:()=>events.push('view')
+ });
+ vm.runInContext(implementation+'\\nglobalThis.runSave=saveD;',context);
+ await context.runSave('vehicle-1');
+ assert.equal(events.filter(x=>x&&x.put).length,1,'Primero debe intentar guardar el adjunto');
+ assert.equal(events.filter(x=>x&&x.deleteIds).length,1,'Después debe intentar retirar el lote');
+ assert.ok(events.some(x=>x&&x.protected),'Si también falla la compensación debe activar protección');
+ assert.equal(context.S.m.length,0,'No debe dejar recordatorios temporales en memoria tras fallar el guardado');
+ assert.ok(events.some(x=>String(x).includes('Protección de datos activada')),'Debe avisar de la protección activada');
+ assert.ok(!events.includes('close'),'No debe cerrar el formulario como si se hubiera guardado');
+ console.log('OK: saveD real activa protección si falla el rollback de adjuntos y recordatorios.');
+}
