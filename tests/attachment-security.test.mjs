@@ -92,7 +92,7 @@ assert.ok(app.includes('totalBytes>BACKUP_LIMITS.totalAttachmentBytes'), 'La cop
   closeM:()=>events.push('close'),
   viewVehicle:()=>events.push('view')
  });
- vm.runInContext(implementation+'\\nglobalThis.runSave=saveD;',context);
+ vm.runInContext(implementation+'\nglobalThis.runSave=saveD;',context);
  await context.runSave('vehicle-1');
  assert.equal(events.filter(x=>x&&x.put).length,1,'Primero debe intentar guardar el adjunto');
  assert.equal(events.filter(x=>x&&x.deleteIds).length,1,'Después debe intentar retirar el lote');
