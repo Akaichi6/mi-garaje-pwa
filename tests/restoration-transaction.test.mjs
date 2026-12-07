@@ -208,3 +208,36 @@ console.log('Alcance: funciones reales de producción con localStorage/IndexedDB
   assert.equal(corrupt.keyCount, 1, 'Si no se confirma la retirada del archivo, se conserva su clave por seguridad');
   console.log('OK: createLocalBackup de producción verifica lectura/descifrado AES-GCM y no poda si la verificación falla.');
 }
+
+
+// El borrado manual de copias exige confirmación y conserva la clave si falla la retirada del archivo.
+{
+  const source = await readFile(new URL('../app.js', import.meta.url), 'utf8');
+  const start = source.indexOf('async function deleteLocalBackup(');
+  const end = source.indexOf('async function loadEncryptedBackupPair', start);
+  assert.ok(start >= 0 && end > start, 'Debe localizarse el borrado manual de copias de producción');
+  const implementation = source.slice(start, end);
+  async function runDelete({ confirmed = true, removeFails = false, keyFails = false } = {}) {
+    const events = [];
+    const context = {
+      sure: () => confirmed,
+      backupDirectory: async () => ({ removeEntry: async () => { events.push('remove-file'); if (removeFails) throw new Error('No se pudo retirar el archivo'); } }),
+      backupKeyDelete: async () => { events.push('remove-key'); if (keyFails) throw new Error('No se pudo retirar la clave'); },
+      renderLocalBackups: async () => { events.push('render'); },
+      toast: message => events.push(message)
+    };
+    vm.runInNewContext(implementation + '\\nglobalThis.runDelete = deleteLocalBackup;', context);
+    await context.runDelete('test-id');
+    return events;
+  }
+  assert.deepEqual(await runDelete({ confirmed: false }), [], 'Cancelar la confirmación no debe borrar archivo ni clave');
+  const failedFile = await runDelete({ removeFails: true });
+  assert.ok(failedFile.includes('remove-file'));
+  assert.ok(!failedFile.includes('remove-key'), 'Si no se elimina el archivo, la clave debe conservarse');
+  const failedKey = await runDelete({ keyFails: true });
+  assert.ok(failedKey.includes('remove-file') && failedKey.includes('remove-key'));
+  assert.ok(failedKey.some(x => String(x).includes('clave residual')), 'Debe informar que el archivo se eliminó pero la clave residual no');
+  const success = await runDelete();
+  assert.ok(success.includes('remove-file') && success.includes('remove-key') && success.includes('Copia eliminada'));
+  console.log('OK: borrado manual de copias confirmado; fallo de archivo conserva clave; fallo de limpieza informa clave residual.');
+}
