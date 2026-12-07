@@ -826,11 +826,20 @@ function backupPreview(o){
 async function replaceFilesAtomically(records){
  const db=await dbFiles();
  return new Promise((resolve,reject)=>{
-  const tx=db.transaction('files','readwrite'),store=tx.objectStore('files');
-  store.clear();records.forEach(f=>store.put(f));
-  tx.oncomplete=()=>resolve();
-  tx.onerror=()=>reject(tx.error||new Error('No se pudieron guardar los documentos'));
-  tx.onabort=()=>reject(tx.error||new Error('Se canceló la restauración de documentos'));
+  let tx,settled=false;
+  const fail=error=>{if(settled)return;settled=true;reject(error||new Error('No se pudieron guardar los documentos'))};
+  try{tx=db.transaction('files','readwrite')}catch(error){fail(error);return}
+  tx.oncomplete=()=>{if(settled)return;settled=true;resolve()};
+  tx.onerror=()=>fail(tx.error||new Error('No se pudieron guardar los documentos'));
+  tx.onabort=()=>fail(tx.error||new Error('Se canceló la restauración de documentos'));
+  try{
+   const store=tx.objectStore('files');
+   store.clear();
+   for(const record of records)store.put(record);
+  }catch(error){
+   try{tx.abort()}catch(abortError){}
+   fail(error);
+  }
  });
 }
 async function restoreBackup(txt,confirmed=false){
