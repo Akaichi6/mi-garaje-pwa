@@ -165,7 +165,11 @@ console.log('Alcance: funciones reales de producción con localStorage/IndexedDB
     };
     const dir = {
       async getFileHandle() { return handle; },
-      async removeEntry() { removed++; storedText = ''; }
+      async removeEntry() {
+        removed++;
+        if (corruptReadback) throw new Error('Simulación: no se pudo confirmar la eliminación del archivo');
+        storedText = '';
+      }
     };
     const context = {
       crypto: webcrypto, TextEncoder, TextDecoder, Uint8Array, JSON, Date, Error,
@@ -199,7 +203,7 @@ console.log('Alcance: funciones reales de producción con localStorage/IndexedDB
   const corrupt = await runBackup({ corruptReadback: true });
   assert.equal(corrupt.ok, false, 'Una copia que no se puede descifrar al releer debe fallar');
   assert.equal(corrupt.removed, 1, 'Debe intentar retirar solo el archivo recién creado');
-  assert.equal(corrupt.keyDeleted, 1, 'Debe intentar retirar solo la clave recién creada');
+  assert.equal(corrupt.keyDeleted, 0, 'No debe borrar la clave si la retirada del archivo no se confirma');
   assert.equal(corrupt.pruned, 0, 'No debe eliminar copias anteriores si falla la verificación');
   assert.equal(corrupt.keyCount, 1, 'Si no se confirma la retirada del archivo, se conserva su clave por seguridad');
   console.log('OK: createLocalBackup de producción verifica lectura/descifrado AES-GCM y no poda si la verificación falla.');
