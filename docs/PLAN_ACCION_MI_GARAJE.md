@@ -614,3 +614,12 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - La herramienta no recupera archivos que ya no estén en IndexedDB; permite distinguir entre asociación incorrecta, registro huérfano y objeto Blob ausente.
 - Se sincronizan versión visible, HTML, referencia de app.js, caché del Service Worker y manifiesto: 4.7.35 / compilación 59.
 - Validación pendiente: revisión estática y prueba del usuario en su instalación. No se ha ejecutado en su navegador ni se ha accedido a su IndexedDB.
+
+
+## Build 60 — escape seguro del identificador de adjuntos (4.7.36)
+
+- Se detectó que la tarjeta de documentos construía manualmente el atributo `data-p` concatenando el identificador del adjunto sin escapar comillas. Un identificador manipulado podría romper el atributo HTML y abrir una vía de inyección en la interfaz.
+- Se sustituye esa concatenación por el helper central `a('delD', f.id, id)`, que serializa los argumentos y aplica el escape HTML utilizado por la aplicación.
+- El cambio afecta únicamente a cómo se genera el botón «Borrar» de cada tarjeta. No modifica IDs, adjuntos, vehículos, movimientos, copias ni el almacenamiento.
+- Se sincroniza la versión 4.7.36 / compilación 60 en HTML, JavaScript, manifiesto y Service Worker. La caché del shell pasa a `mi-garaje-shell-v60` y referencia `app.js?v=60`.
+- Validación realizada: inspección estática del punto vulnerable y comprobación de que el patrón antiguo aparece una sola vez antes de sustituirlo. Pendiente: análisis sintáctico/dinámico y comprobación en el navegador del usuario. No se afirma todavía que la corrección haya sido probada en su dispositivo.
