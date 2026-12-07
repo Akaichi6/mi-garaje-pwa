@@ -604,3 +604,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Hallazgo sobre documentos: el resumen cuenta todos los adjuntos; la ficha filtra por coincidencia de `f.v` con el ID del vehículo. El validador exige que cada adjunto esté asociado a un vehículo existente. La restauración convierte todos los adjuntos y los inserta en una única transacción IndexedDB. No se ha identificado una omisión intencionada de documentos.
 - La ausencia de un documento en la ficha no permite concluir que se haya perdido: puede estar asociado a otro vehículo o no estar visible por un problema de lectura/renderizado. Sigue pendiente un diagnóstico de solo lectura de los adjuntos existentes, agrupados por vehículo, sin exportar nombres ni contenido y sin modificar IndexedDB.
 - No se ha probado esta compilación en el dispositivo del usuario. La sincronización estática no acredita por sí sola el comportamiento en navegador.
+
+
+## Build 59 — diagnóstico local de adjuntos (4.7.35)
+
+- Se añade en Copias de seguridad una herramienta de diagnóstico local de solo lectura.
+- Lee IndexedDB y muestra los adjuntos agrupados por vehículo, adjuntos sin vehículo coincidente y registros cuyo Blob no parece disponible.
+- Muestra nombre, tipo y tamaño localmente en pantalla para permitir identificar una asociación incorrecta. No envía datos, no crea copias, no exporta contenido y no escribe ni elimina registros.
+- La herramienta no recupera archivos que ya no estén en IndexedDB; permite distinguir entre asociación incorrecta, registro huérfano y objeto Blob ausente.
+- Se sincronizan versión visible, HTML, referencia de app.js, caché del Service Worker y manifiesto: 4.7.35 / compilación 59.
+- Validación pendiente: revisión estática y prueba del usuario en su instalación. No se ha ejecutado en su navegador ni se ha accedido a su IndexedDB.
