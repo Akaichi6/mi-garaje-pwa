@@ -39,6 +39,11 @@ assert.equal(check({ ...base(), m: [{ ...reminder, sourceDocId: undefined }] }),
 
 const attachment = { id: 'doc-123', v: 'vehiculo123abc', name: 'documento.pdf', kind: 'application/pdf', note: '', date: '', expiryDate: '', r: '', data: 'data:application/pdf;base64,' };
 assert.equal(check({ ...base(), attachments: [attachment] }), true, 'Debe aceptar una referencia de documento opcional vacía');
+assert.equal(check({ ...base(), attachments: [{ ...attachment, data: 'data:text/html;base64,PGgxPk5vPC9oMT4=' }] }), false, 'Debe rechazar HTML disfrazado de PDF');
+assert.match(context.failure(), /B14a/, 'Debe identificar MIME no permitido');
+assert.equal(check({ ...base(), attachments: [{ ...attachment, name: 'documento.txt' }] }), false, 'Debe rechazar MIME PDF con extensión TXT');
+assert.match(context.failure(), /B14a/, 'Debe identificar discrepancia MIME/extensión');
+assert.equal(check({ ...base(), attachments: [{ ...attachment, name: 'documento.txt', data: 'data:text/plain;base64,SG9sYQ==' }] }), true, 'Debe aceptar TXT con MIME coherente');
 assert.equal(check({ ...base(), attachments: [{ ...attachment, id: 'doc"><svg onload=alert(1)>' }] }), false, 'Debe rechazar HTML en ID de adjunto');
 assert.equal(check({ ...base(), attachments: [{ ...attachment, r: 'mov"><svg onload=alert(1)>' }] }), false, 'Debe rechazar HTML en la referencia de movimiento del adjunto');
 
