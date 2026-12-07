@@ -52,3 +52,6 @@ assert.equal(lifecycle.activeUrls.size,0,'El registro de URL debe quedar vacío'
 lifecycle.releaseUrls();
 assert.equal(revoked.length,2,'La liberación repetida debe ser segura');
 console.log('OK: ciclo de vida de URL blob para adjuntos y revocación segura.');
+assert.ok(app.includes('blob.size>BACKUP_LIMITS.attachmentBytes'), 'La lectura de Blob debe imponer el límite individual de copia');
+assert.ok(app.includes('files.length>BACKUP_LIMITS.attachments'), 'La copia debe limitar la cantidad de adjuntos');
+assert.ok(app.includes('totalBytes>BACKUP_LIMITS.totalAttachmentBytes'), 'La copia debe limitar el tamaño total de adjuntos');
