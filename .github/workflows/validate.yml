@@ -17,6 +17,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Comprobar sintaxis JavaScript
         run: node --check app.js && node --check sw.js
+      - name: Comprobar sintaxis de pruebas
+        run: node --check tests/indexeddb-transaction.test.mjs && node --check tests/restoration-transaction.test.mjs
       - name: Ejecutar comprobaciones de regresión estáticas
         run: node tests/static-regression.test.mjs
       - name: Simular transacciones IndexedDB
