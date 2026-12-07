@@ -715,3 +715,10 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se corrigió el archivo de prueba sin modificar los datos ni la lógica de la aplicación.
 - Se añadió cobertura explícita para el fallo del segundo intento de escritura durante el rollback de localStorage.
 - Pendiente: verificar una nueva ejecución completa de GitHub Actions tras esta corrección.
+
+
+### Ampliación de pruebas de restauración — 7/12/2026
+
+- Se amplía `tests/restoration-transaction.test.mjs` para cubrir el fallo al crear la copia preventiva y el rollback cuando antes no existía la clave `garage` y tampoco puede eliminarse la clave nueva.
+- Estos casos usan almacenes simulados y la función real `restoreBackup`; no acceden a datos reales del navegador.
+- Pendiente comprobar la ejecución CI del commit que incorpora estos escenarios.
