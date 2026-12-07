@@ -103,3 +103,40 @@ assert.ok(app.includes('totalBytes>BACKUP_LIMITS.totalAttachmentBytes'), 'La cop
  assert.ok(!events.includes('close'),'No debe cerrar el formulario como si se hubiera guardado');
  console.log('OK: saveD real activa protección si falla el rollback de adjuntos y recordatorios.');
 }
+
+
+// delD de producción: un rollback fallido debe restaurar también los recordatorios en memoria.
+{
+ const source=await readFile(new URL('../app.js',import.meta.url),'utf8');
+ const start=source.indexOf('async function delD(fileId,vehicleId){');
+ const end=source.indexOf('\nasync function delV',start);
+ assert.ok(start>=0&&end>start,'Debe localizarse delD de producción');
+ const implementation=source.slice(start,end);
+ const events=[];
+ const file={id:'doc-1',v:'vehicle-1',name:'permiso.pdf',blob:new Blob(['PDF'],{type:'application/pdf'})};
+ const originalReminder={id:'rem-1',sourceDocId:'doc-1'};
+ const context=vm.createContext({
+  Blob,Array,Date,String,Number,Math,
+  sure:()=>true,
+  allFiles:async()=>[file],
+  S:{m:[originalReminder]},
+  writeFilesAtomically:async operation=>{
+   events.push(operation);
+   if(operation.deleteIds) return;
+   throw new Error('Fallo simulado al recuperar adjunto');
+  },
+  save:()=>false,
+  activateDataRecoveryProtection:reason=>events.push({protected:reason}),
+  toast:message=>events.push(message),
+  viewVehicle:()=>events.push('view')
+ });
+ vm.runInContext(implementation+'\nglobalThis.runDelete=delD;',context);
+ await context.runDelete('doc-1','vehicle-1');
+ assert.equal(context.S.m.length,1,'Los recordatorios anteriores deben restaurarse en memoria');
+ assert.equal(context.S.m[0].id,'rem-1','Debe conservarse el recordatorio original');
+ assert.ok(events.some(x=>x&&x.deleteIds),'Debe eliminar primero el adjunto');
+ assert.ok(events.some(x=>x&&x.put),'Debe intentar recuperar el adjunto');
+ assert.ok(events.some(x=>x&&x.protected),'Si falla la recuperación debe activar protección');
+ assert.ok(!events.includes('view'),'No debe refrescar la vista como si el borrado hubiese terminado');
+ console.log('OK: delD real restaura recordatorios en memoria y activa protección si falla el rollback.');
+}
