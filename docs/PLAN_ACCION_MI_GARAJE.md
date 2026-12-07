@@ -731,3 +731,16 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se corrigen ahora el nombre del manifiesto a 4.7.44, el nombre de caché a `mi-garaje-shell-v68` y el recurso `app.js?v=68`.
 - No considerar la compilación 68 validada ni solicitar actualización de la PWA hasta que el workflow completo vuelva a pasar y se compruebe el despliegue.
 - Las pruebas son automatizadas y aisladas; sigue pendiente una prueba manual controlada en Chrome Android.
+
+
+## Revisión CSP — estado observado 7 de diciembre de 2026
+
+- Versión observada en la rama principal: Mi Garaje 4.7.44, compilación 68. app.js, index.html, sw.js y manifest.json están sincronizados.
+- index.html declara una CSP mediante meta etiqueta: default-src 'self', object-src 'none', frame-src 'none', script-src 'self', connect-src 'self', y allowlists explícitas para estilos, fuentes e imágenes locales.
+- Se mantiene style-src 'unsafe-inline' porque la aplicación genera estilos dinámicos en vistas, gráficos y previsualizaciones. No se permite 'unsafe-inline' en script-src.
+- Google Fonts requiere https://fonts.googleapis.com en style-src y https://fonts.gstatic.com en font-src. Las imágenes locales pueden usar blob: y data:.
+- La política se ha contrastado con el HTML de entrada y los recursos que la app necesita. La impresión exporta un HTML descargable independiente; no forma parte del documento principal protegido por la meta CSP.
+- Limitación importante: una CSP declarada mediante meta etiqueta no puede aplicar frame-ancestors, sandbox ni directivas de informe. Por tanto, esta política no demuestra protección completa contra clickjacking. GitHub Pages no permite configurar cabeceras HTTP personalizadas desde los archivos estáticos del repositorio. Para añadir frame-ancestors 'none', X-Frame-Options, X-Content-Type-Options y otras cabeceras, hará falta un alojamiento o proxy/CDN que permita establecerlas.
+- Se añade comprobación automatizada para la presencia y directivas esenciales de la CSP, la ausencia de scripts inline y la ausencia de manejadores inline en index.html.
+- Alcance de validación: las pruebas de CI son estáticas y no sustituyen una prueba de navegación real con CSP activa en Chrome Android/Firefox. Queda pendiente comprobar impresión, imágenes, importación/exportación, OPFS, IndexedDB y navegación en navegador.
+- No se cambia el esquema de datos, localStorage, IndexedDB ni el formato de las copias.
