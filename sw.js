@@ -1,4 +1,4 @@
-/* Mi Garaje 4.7.47 — cache de interfaz únicamente.
+/* Mi Garaje 4.7.50 · compilación 74 — cache de interfaz únicamente.
    No intercepta URLs externas, blob:, data:, ni operaciones de subida/descarga. */
 const CACHE_NAME = 'mi-garaje-shell-v74';
 const APP_SHELL = [
