@@ -791,3 +791,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se actualiza la versión incluida en los metadatos de copia a 4.7.48; no cambia el esquema ni la estructura de datos.
 - Se amplían las pruebas aisladas para comprobar que la restauración no continúa cuando falta el almacenamiento privado de copias.
 - La verificación automatizada y el despliegue quedan pendientes. No actualizar la PWA hasta que ambos finalicen correctamente.
+
+
+## Conservación de copias históricas y limpieza segura — compilación 73 (4.7.49)
+
+- Se elimina la poda automática que mantenía solo cinco copias internas. Crear una copia nueva ya no borra ninguna copia anterior; las copias se conservan hasta que el usuario decida eliminarlas expresamente.
+- Motivo: el listado por fecha y metadatos del sobre cifrado no demuestra que una copia antigua siga siendo descifrable y válida. Borrarla automáticamente podría eliminar la última copia recuperable.
+- Si falla la verificación de una copia recién creada, se intenta retirar únicamente ese archivo nuevo. Su clave local solo se elimina cuando la retirada del archivo se ha confirmado. Si no puede confirmarse, se conserva la clave para no inutilizar un archivo que quizá siga existiendo.
+- Se añade regresión para comprobar que la creación no ejecuta limpieza automática y que la clave no se elimina ante una retirada no confirmada.
+- La eliminación manual de copias continúa bajo confirmación explícita del usuario.
+- No se ha modificado el formato de copia ni los datos del garaje. Validación y despliegue pendientes.
