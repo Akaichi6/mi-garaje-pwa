@@ -143,8 +143,11 @@ const old = JSON.stringify({ v: [{ id: 'old' }], r: [], k: [], m: [] });
   assert.equal(result.state.v[0].id, 'new', 'Los datos restaurados no se revierten por un fallo al limpiar el marcador');
 }
 {
-  const bootGuard = app.slice(app.indexOf("const RECOVERY_LOCK_KEY="), app.indexOf("S.k=S.k||[];"));
-  assert.ok(bootGuard.includes('localStorage.getItem(RECOVERY_LOCK_KEY)'), 'Una recarga debe detectar el marcador y entrar en protección');
+  const bootGuard = app.slice(app.indexOf("let S={"), app.indexOf("S.k=S.k||[];"));
+  assert.ok(bootGuard.includes('dataRecoveryBlocked=true'), 'El arranque debe comenzar bloqueado hasta verificar el estado');
+  assert.ok(bootGuard.includes('dataRecoveryLoadValid=false'), 'Los datos deben considerarse no validados hasta completar la lectura');
+  assert.ok(app.includes('dataRecoveryBlocked=false;'), 'Solo se debe desbloquear tras validar los dos almacenes');
+  assert.ok(app.includes('await verifyRecoveryLockAtStartup()'), 'La comprobación asíncrona debe preceder al render inicial');
 }
 
 console.log('OK: restauración, copia preventiva, rollback confirmado/fallido y bloqueo persistente.');
