@@ -600,7 +600,7 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 
 - Se detectaron referencias incoherentes que habían quedado tras la compilación 57: el encabezado HTML indicaba compilación 54, el Service Worker cacheaba `app.js?v=54` y los metadatos de las copias seguían declarando `appVersion: 4.7.30`.
 - Se sincronizan versión visible, título HTML, manifiesto, referencia del script, nombre de caché del Service Worker y recursos de icono con la versión 4.7.34 / compilación 58.
-- Las copias nuevas declararán `appVersion: 4.7.34`. No se altera el formato de copia ni se modifican registros o adjuntos existentes.
+- Las copias nuevas declararán `appVersion: 4.7.35`. No se altera el formato de copia ni se modifican registros o adjuntos existentes.
 - Hallazgo sobre documentos: el resumen cuenta todos los adjuntos; la ficha filtra por coincidencia de `f.v` con el ID del vehículo. El validador exige que cada adjunto esté asociado a un vehículo existente. La restauración convierte todos los adjuntos y los inserta en una única transacción IndexedDB. No se ha identificado una omisión intencionada de documentos.
 - La ausencia de un documento en la ficha no permite concluir que se haya perdido: puede estar asociado a otro vehículo o no estar visible por un problema de lectura/renderizado. Sigue pendiente un diagnóstico de solo lectura de los adjuntos existentes, agrupados por vehículo, sin exportar nombres ni contenido y sin modificar IndexedDB.
 - No se ha probado esta compilación en el dispositivo del usuario. La sincronización estática no acredita por sí sola el comportamiento en navegador.
