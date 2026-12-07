@@ -23,6 +23,8 @@ assert.ok(app.includes('function activateDataRecoveryProtection(reason)'), 'Debe
 assert.ok(app.includes('const verifiedText=await readLocalBackup(handle)'), 'La copia interna debe releerse y descifrarse antes de considerarse válida');
 assert.ok(app.includes('let protectedCopy=false;'), 'La restauración debe exigir una copia preventiva');
 assert.ok(app.includes("No se pudo crear y verificar una copia preventiva"), 'La restauración debe cancelarse si no se verifica la copia preventiva');
+assert.ok(!app.includes('pruneLocalBackups'), 'La creación de copias no debe borrar automáticamente copias anteriores');
+assert.ok(app.includes('if(newFileRemoved)try{await backupKeyDelete(id)}'), 'La clave no debe borrarse si no se confirma la retirada del archivo nuevo');
 
 const dbOpen = app.slice(app.indexOf('function dbFiles()'), app.indexOf('function fileReq'));
 assert.ok(dbOpen.includes('req.onblocked='), 'La apertura de IndexedDB debe gestionar bloqueos');
