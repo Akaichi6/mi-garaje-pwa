@@ -838,7 +838,6 @@ async function createLocalBackup(silent=false){
   const verifiedPayload=JSON.parse(verifiedText);
   if(!validBackup(verifiedPayload,verifiedText.length))throw new Error('La copia creada no supera la verificación de integridad: '+(backupValidationFailure||'contenido no válido'));
   verificationComplete=true;
-  await pruneLocalBackups();
   if(!silent)toast('Copia protegida creada y verificada correctamente');
   await renderLocalBackups();
   return true;
