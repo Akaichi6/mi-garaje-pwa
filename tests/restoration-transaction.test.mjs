@@ -11,7 +11,8 @@ const source = app.slice(start, end);
 async function scenario({ setFails = false, rollbackSetFails = false, removeFails = false, replaceFails = false } = {}) {
   const events = [];
   const original = JSON.stringify({ v: [{ id: 'old' }], r: [], k: [], m: [] });
-  let writes = 0;\n  const storage = { value: original, getItem() { return this.value; }, setItem(_key, value) { writes++; if (setFails || (rollbackSetFails && writes > 1)) throw new Error('localStorage lleno'); this.value = value; }, removeItem() { if (removeFails) throw new Error('no se puede borrar'); this.value = null; } };
+  let writes = 0;
+  const storage = { value: original, getItem() { return this.value; }, setItem(_key, value) { writes++; if (setFails || (rollbackSetFails && writes > 1)) throw new Error('localStorage lleno'); this.value = value; }, removeItem() { if (removeFails) throw new Error('no se puede borrar'); this.value = null; } };
   const context = {
     Promise, Error, JSON, navigator: { storage: undefined }, dataRecoveryBlocked: false,
     S: { v: [{ id: 'old' }], r: [], k: [], m: [] },
