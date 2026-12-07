@@ -584,3 +584,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - El diagnóstico sigue siendo de solo lectura y no relaja la validación ni modifica los registros o las copias.
 - Se sincroniza la versión 4.7.32 / compilación 56 en HTML, app.js, Service Worker y manifiesto.
 - Pendiente: el usuario debe facilitar el nuevo mensaje para identificar la representación exacta de la fecha y decidir una compatibilidad segura.
+
+
+## Build 57 — compatibilidad con movimientos heredados sin fecha (4.7.33)
+
+- La captura de la compilación 56 mostró que el segundo movimiento tiene `d: ""` (fecha vacía).
+- El formulario actual exige fecha al crear/editar un movimiento, pero el historial puede contener un registro antiguo sin fecha. La validación de copias ahora admite fecha ausente o vacía, manteniendo el valor original sin inventar ni asignar una fecha.
+- Se siguen rechazando fechas no vacías con formato inválido o imposibles.
+- Pruebas aisladas del validador: fecha vacía heredada aceptada; fecha válida aceptada; fecha imposible rechazada; texto arbitrario rechazado.
+- No se ha restaurado ni modificado ninguna copia o registro del usuario. La compatibilidad solo permite llegar a la revisión de la copia.
+- Versión sincronizada: 4.7.33 / compilación 57 en app.js, index.html, Service Worker, manifiesto y este plan.
