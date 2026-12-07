@@ -1374,6 +1374,7 @@ document.addEventListener('click',e=>{
  const f=ACT[el.dataset.a];if(f)f(...p);
 });
 ['change','input'].forEach(t=>document.addEventListener(t,e=>{
+ if(dataRecoveryBlocked){e.preventDefault();return}
  const n=e.target.dataset&&e.target.dataset[t=='change'?'ch':'in'];
  if(n&&ACT[n])ACT[n](e.target.value);
 }));
@@ -1407,6 +1408,7 @@ function updateOrderDrag(drag){
  drag.container.insertBefore(drag.placeholder,before);
 }
 document.addEventListener('pointerdown',e=>{
+ if(dataRecoveryBlocked)return;
  const grip=e.target.closest('.order-grip');if(!grip||!blockOrderMode||e.button!==0&&e.pointerType==='mouse')return;
  const item=grip.closest('.order-item');if(!item||item.classList.contains('order-fixed'))return;
  const rect=item.getBoundingClientRect(),container=item.parentElement,placeholder=document.createElement('div'),computed=getComputedStyle(item),customProps=[];
