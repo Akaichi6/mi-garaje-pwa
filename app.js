@@ -836,20 +836,42 @@ async function replaceFilesAtomically(records){
 async function restoreBackup(txt,confirmed=false){
  if(dataRecoveryBlocked){toast('Protección de datos activa. No se puede restaurar desde este estado.');return}
  let oldRaw=null,storageChanged=false;
- if(confirmed&&navigator.storage&&navigator.storage.getDirectory){const protectedCopy=await createLocalBackup(true);if(!protectedCopy){toast('No se pudo crear una copia preventiva. No se ha restaurado nada.');return}}
  try{
-  const o=JSON.parse(txt);if(!validBackup(o,txt.length)){toast('La copia no tiene el formato esperado o supera los límites de seguridad');return}
+  const o=JSON.parse(txt);
+  if(!validBackup(o,txt.length)){toast('La copia no tiene el formato esperado o supera los límites de seguridad');return}
   if(!confirmed){toast('Revisa el resumen y confirma la importación');return}
   const nextS={v:o.v.map(v=>({...v,photo:safeImage(v.photo)})),r:o.r,k:o.k||[],m:Array.isArray(o.m)?o.m.map(normalizeReminder):[]};
   const attachments=[];
   for(const f of (o.attachments||[]))attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name||'archivo',kind:f.kind||'Documento',date:f.date||'',expiryDate:f.expiryDate||'',note:f.note||'',blob:await dataToBlob(f.data)});
+  // La copia preventiva y la lectura del estado anterior deben completarse antes de escribir.
+  if(navigator.storage&&navigator.storage.getDirectory){
+   let protectedCopy=false;
+   try{protectedCopy=await createLocalBackup(true)}catch(backupError){protectedCopy=false}
+   if(!protectedCopy){toast('No se pudo crear una copia preventiva. No se ha restaurado nada.');return}
+  }
   oldRaw=localStorage.getItem('garage');
-  localStorage.setItem('garage',JSON.stringify(nextS));storageChanged=true;
-  try{await replaceFilesAtomically(attachments)}catch(err){if(oldRaw===null)localStorage.removeItem('garage');else localStorage.setItem('garage',oldRaw);storageChanged=false;throw err}
-  S=nextS;notifyReminderChange();closeM();render();toast('Copia restaurada correctamente');
+  try{localStorage.setItem('garage',JSON.stringify(nextS));storageChanged=true}
+  catch(storageError){toast('No se pudo preparar el almacenamiento principal. No se ha restaurado nada.');return}
+  try{await replaceFilesAtomically(attachments)}
+  catch(fileError){
+   let rolledBack=true;
+   try{if(oldRaw===null)localStorage.removeItem('garage');else localStorage.setItem('garage',oldRaw);storageChanged=false}
+   catch(rollbackError){rolledBack=false}
+   toast(rolledBack?'No se pudo restaurar la copia. Los documentos anteriores no se han modificado y los datos principales se han recuperado.':'ATENCIÓN: falló la restauración y también la recuperación del almacenamiento principal. No cierres la app. Conserva tus copias de seguridad.');
+   return;
+  }
+  // Desde aquí ambos almacenes ya contienen la copia nueva. Los fallos de interfaz
+  // no deben provocar una reversión parcial de solo localStorage.
+  S=nextS;
+  try{notifyReminderChange();closeM();render()}catch(uiError){}
+  toast('Copia restaurada correctamente');
  }catch(e){
-  if(storageChanged){try{if(oldRaw===null)localStorage.removeItem('garage');else localStorage.setItem('garage',oldRaw)}catch(rollbackError){}}
-  toast('No se pudo importar la copia. Los datos anteriores se han conservado.');
+  if(storageChanged){
+   let rolledBack=true;
+   try{if(oldRaw===null)localStorage.removeItem('garage');else localStorage.setItem('garage',oldRaw);storageChanged=false}
+   catch(rollbackError){rolledBack=false}
+   toast(rolledBack?'No se pudo importar la copia. Los datos principales anteriores se han recuperado.':'ATENCIÓN: no se pudo completar la restauración ni recuperar el almacenamiento principal. No cierres la app y conserva tus copias de seguridad.');
+  }else toast('No se pudo preparar la copia. No se han modificado los datos.');
  }
 }
 function impB(){
