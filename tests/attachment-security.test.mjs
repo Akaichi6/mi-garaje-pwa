@@ -75,6 +75,7 @@ assert.ok(app.includes('totalBytes>BACKUP_LIMITS.totalAttachmentBytes'), 'La cop
  };
  const context=vm.createContext({
   Blob,Array,Date,String,Number,Math,
+  attachmentMime:()=> 'application/pdf',
   $:selector=>selectors[selector],
   today:()=> '2026-12-07',
   uid:(()=>{let n=0;return()=> 'test-'+(++n)})(),
