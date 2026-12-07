@@ -780,7 +780,7 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Si la restauración termina pero no se puede retirar el marcador, se mantienen los datos restaurados y la aplicación queda protegida; no se intenta una reversión parcial de IndexedDB.
 - Se amplía la prueba aislada para cubrir restauración correcta, fallo de escritura principal, fallo de IndexedDB, rollback fallido, copia preventiva fallida, fallo al activar el marcador y fallo al retirarlo. Las pruebas ejecutan las funciones reales de producción con almacenamiento simulado.
 - No se ha modificado el formato de las copias ni el esquema de IndexedDB, y no se han accedido a los datos del usuario.
-- Validación automatizada pendiente. No actualizar la PWA hasta que el workflow completo pase y se compruebe la coherencia de los archivos.
+- Validación automatizada completada correctamente en la ejecución de la compilación 71; pendiente únicamente la prueba funcional en navegador real.
 
 
 ## Verificación obligatoria de copias preventivas — compilación 72 (4.7.48)
@@ -790,7 +790,7 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - La restauración exige siempre una copia preventiva creada y verificada. Si OPFS/almacenamiento privado no está disponible, o la copia no puede leerse y validarse, la restauración se cancela antes de modificar `localStorage.garage` o IndexedDB.
 - Se actualiza la versión incluida en los metadatos de copia a 4.7.48; no cambia el esquema ni la estructura de datos.
 - Se amplían las pruebas aisladas para comprobar que la restauración no continúa cuando falta el almacenamiento privado de copias.
-- La verificación automatizada y el despliegue quedan pendientes. No actualizar la PWA hasta que ambos finalicen correctamente.
+- La verificación automatizada y el despliegue se completaron correctamente en la revisión de la compilación 72; pendiente la prueba funcional en navegador real.
 
 
 ## Conservación de copias históricas y limpieza segura — compilación 73 (4.7.49)
@@ -800,4 +800,17 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Si falla la verificación de una copia recién creada, se intenta retirar únicamente ese archivo nuevo. Su clave local solo se elimina cuando la retirada del archivo se ha confirmado. Si no puede confirmarse, se conserva la clave para no inutilizar un archivo que quizá siga existiendo.
 - Se añade regresión para comprobar que la creación no ejecuta limpieza automática y que la clave no se elimina ante una retirada no confirmada.
 - La eliminación manual de copias continúa bajo confirmación explícita del usuario.
-- No se ha modificado el formato de copia ni los datos del garaje. Validación y despliegue pendientes.
+- No se ha modificado el formato de copia ni los datos del garaje. La validación y el despliegue de la compilación 73 se completaron correctamente; pendiente la prueba funcional en navegador real.
+
+
+## Eliminación manual segura de copias — compilación 74 (4.7.50)
+
+- La eliminación manual requiere confirmación explícita. Si se cancela, no se accede al archivo ni a su clave.
+- Primero se elimina el archivo cifrado. Solo después de que `removeEntry()` finalice correctamente se intenta borrar la clave correspondiente de IndexedDB.
+- Si falla la eliminación del archivo, la clave se conserva para no inutilizar una copia que todavía podría existir.
+- Si el archivo se elimina pero falla la limpieza de la clave, la interfaz informa de que queda una clave residual; no afirma que la operación haya terminado completamente.
+- Se añade una prueba aislada que extrae y ejecuta la función real `deleteLocalBackup` de `app.js`, simulando cancelación, fallo de eliminación del archivo, fallo de limpieza de clave y éxito.
+- GitHub Actions ejecutó sintaxis, validación de copias, seguridad de adjuntos/MIME, regresión estática, transacciones IndexedDB y restauración/recuperación. El trabajo `static-regression` terminó en `success`.
+- El registro del workflow muestra que las pruebas dinámicas de restauración y borrado ejecutan funciones reales de producción con dobles simulados de almacenamiento. No acceden al perfil ni a los datos del usuario; no sustituyen una prueba de navegador.
+- No se cambia el formato de las copias, el esquema de IndexedDB ni los datos del garaje.
+- Pendiente: prueba funcional en Chrome Android/Firefox de creación, revisión, exportación, importación, restauración y eliminación de copias. No actualizar la PWA hasta decidir realizar esa prueba.
