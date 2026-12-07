@@ -93,7 +93,7 @@ let handlingPop=false,modalHistory=false,appViewStack=[];
 const validViews=['i','v','h','c','s','a'];
 function go(v){if(!validViews.includes(v))return;if(v!==view){appViewStack.push(view);if(history.pushState)history.pushState({garageView:v,garageApp:true},'',location.href);view=v;render()}}
 function backInApp(){if($('#md').firstElementChild){closeM();return}if(view==='i')return;if(appViewStack.length&&history.back){history.back();return}view='i';render()}
-function clearModal(){const md=$('#md');if(md)md.innerHTML='';modalHistory=false}
+function clearModal(){releaseAttachmentUrls();const md=$('#md');if(md)md.innerHTML='';modalHistory=false}
 function closeM(){const opened=!!$('#md').firstElementChild,wasModal=modalHistory;clearModal();if(opened&&wasModal&&!handlingPop&&history.state&&history.state.garageModal)history.back()}
 function modal(h){const alreadyOpen=!!$('#md').firstElementChild;if(!alreadyOpen&&!handlingPop&&history.pushState){history.pushState({garageView:view,garageModal:true},'',location.href);modalHistory=true}$('#md').innerHTML='<div class="md"><section class="sh" role="dialog" aria-modal="true" aria-labelledby="dialog-title">'+h+'</section></div>';const title=$('#md .sh h2');if(title){title.id='dialog-title';title.tabIndex=-1;title.focus()}enhanceLongSelects($('#md .sh'));labelControls($('#md .sh'));} 
 function labelControls(root){if(!root)return;root.querySelectorAll('input,select,textarea').forEach(el=>{if(el.type==='hidden')return;let label=el.id&&root.querySelector('label[for="'+CSS.escape(el.id)+'"]');if(!label){let prev=el.previousElementSibling;if(prev&&prev.tagName==='LABEL'){if(!el.id)el.id='field-'+Math.random().toString(36).slice(2,9);prev.htmlFor=el.id;label=prev;}}if(!label&&!el.hasAttribute('aria-label')&&!el.getAttribute('aria-labelledby')){const hint=el.getAttribute('placeholder')||el.getAttribute('title')||el.name||el.id||'Campo';el.setAttribute('aria-label',hint)}})}
@@ -440,10 +440,11 @@ function viewVehicle(id){
  loadVehicleFiles(id);
 }
 function loadVehicleFiles(id){
+ releaseAttachmentUrls();
  const box=$('#vfiles');if(!box)return;
  allFiles().then(files=>{const el=$('#vfiles');if(!el)return;const arr=files.filter(f=>f.v==id).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
  if(!arr.length){el.className='fileempty';el.textContent='Todavía no hay archivos adjuntos.';return}
- el.className='filegrid';el.innerHTML=arr.map(f=>{const safeBlob=safeAttachmentBlob(f.blob),url=URL.createObjectURL(safeBlob),isImg=SAFE_IMAGE_MIME.has(safeBlob.type),left=f.expiryDate?Math.ceil((new Date(f.expiryDate+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000):null,expiry=f.expiryDate?'<small style="color:'+(left<0?'var(--due)':left<=30?'var(--wr)':'var(--ok)')+';font-weight:600">'+(left<0?'Caducado hace '+Math.abs(left)+' días':left===0?'Caduca hoy':'Caduca el '+esc(fmt(f.expiryDate)))+'</small>':'';return '<article class="filecard"><div class="filethumb">'+(isImg?'<img src="'+url+'" alt="">':fileIcon())+'</div><div class="fileinfo"><b>'+esc(f.name)+'</b><small>'+esc(f.kind||'Documento')+' · '+esc(f.date||'')+'</small>'+expiry+'<small>'+fileSize(f.blob.size)+'</small><div class="row"><a href="'+url+'" download="'+esc(safeName(f.name))+'" style="font-size:13px">Abrir/descargar</a><button class="d" '+a('delD',f.id,id)+'>Borrar</button></div></div></article>'}).join('');
+ el.className='filegrid';el.innerHTML=arr.map(f=>{const safeBlob=safeAttachmentBlob(f.blob),url=createAttachmentUrl(safeBlob),isImg=SAFE_IMAGE_MIME.has(safeBlob.type),left=f.expiryDate?Math.ceil((new Date(f.expiryDate+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000):null,expiry=f.expiryDate?'<small style="color:'+(left<0?'var(--due)':left<=30?'var(--wr)':'var(--ok)')+';font-weight:600">'+(left<0?'Caducado hace '+Math.abs(left)+' días':left===0?'Caduca hoy':'Caduca el '+esc(fmt(f.expiryDate)))+'</small>':'';return '<article class="filecard"><div class="filethumb">'+(isImg?'<img src="'+url+'" alt="">':fileIcon())+'</div><div class="fileinfo"><b>'+esc(f.name)+'</b><small>'+esc(f.kind||'Documento')+' · '+esc(f.date||'')+'</small>'+expiry+'<small>'+fileSize(f.blob.size)+'</small><div class="row"><a href="'+url+'" download="'+esc(safeName(f.name))+'" style="font-size:13px">Abrir/descargar</a><button class="d" '+a('delD',f.id,id)+'>Borrar</button></div></div></article>'}).join('');
  }).catch(()=>{const el=$('#vfiles');if(el){el.className='fileempty';el.textContent='No se pudieron cargar los archivos. Comprueba que el navegador permita almacenamiento local.'}})
 }
 function openD(id,recordId){
@@ -469,6 +470,18 @@ function attachmentMime(file){
 function safeAttachmentBlob(blob){
  const type=String(blob&&blob.type||'').toLowerCase();
  return SAFE_ATTACHMENT_MIME.has(type)?blob:new Blob([blob],{type:'application/octet-stream'});
+}
+const activeAttachmentUrls=new Set();
+function createAttachmentUrl(blob){
+ const url=URL.createObjectURL(blob);
+ activeAttachmentUrls.add(url);
+ return url;
+}
+function releaseAttachmentUrls(){
+ for(const url of activeAttachmentUrls){
+  try{URL.revokeObjectURL(url)}catch(ignore){}
+ }
+ activeAttachmentUrls.clear();
 }
 async function saveD(id){
  const input=$('#df'),files=Array.from(input.files||[]);if(!files.length)return toast('Selecciona al menos un archivo');
@@ -719,7 +732,7 @@ function rA(){
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
  +'<div class="row" style="margin-top:10px"><span><b>Avisos por kilometraje</b><div class="mu">Avisar al acercarse al siguiente mantenimiento</div></span><button class="g" data-a="toggleKmAlerts">'+(appSettings.kmAlerts?'Activados':'Desactivados')+'</button></div></div>'
  +'<div class="card"><b>Datos y privacidad</b><p class="mu">Tus vehículos, repostajes, mantenimientos y ajustes se guardan en este dispositivo. No hay cuenta ni sincronización en la nube.</p><div class="row"><span>Almacenamiento</span><b>Local</b></div><button class="g" data-a="openB">Copia de seguridad e importación</button></div>'
- +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.44 · compilación 68</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
+ +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.45 · compilación 69</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
 }
 let backupConfirmReady=false,backupImportText='';
 function openB(){
