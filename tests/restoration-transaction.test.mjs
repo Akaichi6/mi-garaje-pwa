@@ -185,7 +185,7 @@ console.log('Alcance: funciones reales de producción con localStorage/IndexedDB
       renderLocalBackups: async () => { rendered++; },
       toast: () => {}
     };
-    vm.runInNewContext(implementation + '\\nglobalThis.runBackup = createLocalBackup;', context);
+    vm.runInNewContext(implementation + '\nglobalThis.runBackup = createLocalBackup;', context);
     const ok = await context.runBackup(true);
     return { ok, removed, keyDeleted, pruned, rendered, storedText, keyCount: keys.size };
   }
