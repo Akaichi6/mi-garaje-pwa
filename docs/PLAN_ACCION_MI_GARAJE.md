@@ -826,3 +826,14 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - La prueba comprueba que se intenta retirar el lote, que se activa el bloqueo, que no quedan recordatorios temporales en memoria y que el formulario no se cierra como si el guardado hubiera tenido éxito.
 - No se cambia el formato de las copias, el esquema de IndexedDB ni los datos existentes. La prueba no accede al perfil real del navegador.
 - Pendiente: GitHub Actions y despliegue de esta compilación; después seguirá pendiente la comprobación funcional en navegador real.
+
+
+## Coherencia de memoria al fallar la recuperación de adjuntos — compilación 77 (4.7.53)
+
+- En `delD`, si se elimina un documento pero falla la persistencia de los recordatorios asociados, la aplicación intenta restaurar el archivo original mediante una transacción IndexedDB.
+- Se detectó que, si esa recuperación del archivo también fallaba, se activaba el bloqueo de protección, pero el array de recordatorios en memoria podía permanecer filtrado aunque `localStorage.garage` conservara el estado anterior.
+- Corrección: antes de activar la protección por fallo de rollback, se restaura en memoria el array de recordatorios previo. La aplicación no muestra la vista como si el borrado hubiese concluido.
+- Se añade una prueba aislada que extrae y ejecuta la función real `delD` con IndexedDB simulado. Fuerza el fallo de guardado y de recuperación y comprueba la restauración de recordatorios y el bloqueo de protección.
+- La compilación 76 (4.7.52) superó los nueve pasos de GitHub Actions. La compilación 77 requiere validación independiente.
+- No se modifica el formato de copias ni el esquema de IndexedDB. No se accede a los datos del usuario.
+- Pendiente: CI y despliegue de la compilación 77, más prueba funcional en navegador real.
