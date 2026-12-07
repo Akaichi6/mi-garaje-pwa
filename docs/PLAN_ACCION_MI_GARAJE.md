@@ -814,3 +814,15 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - El registro del workflow muestra que las pruebas dinámicas de restauración y borrado ejecutan funciones reales de producción con dobles simulados de almacenamiento. No acceden al perfil ni a los datos del usuario; no sustituyen una prueba de navegador.
 - No se cambia el formato de las copias, el esquema de IndexedDB ni los datos del garaje.
 - Pendiente: prueba funcional en Chrome Android/Firefox de creación, revisión, exportación, importación, restauración y eliminación de copias. No actualizar la PWA hasta decidir realizar esa prueba.
+
+
+## Protección ante fallo doble al guardar adjuntos — compilación 75 (4.7.51)
+
+- Se revisó el flujo de `saveD`: primero guarda los adjuntos en una transacción IndexedDB y después persiste los recordatorios asociados en `localStorage.garage`.
+- Si falla el guardado de recordatorios, la aplicación intenta retirar en una transacción el lote de adjuntos recién guardado.
+- Hallazgo: si esa compensación también fallaba, la versión anterior solo mostraba un aviso, sin activar el bloqueo global de protección.
+- Corrección: ante el fallo doble se descartan de la memoria los recordatorios temporales de ese intento, se activa `activateDataRecoveryProtection()` y se informa de que no debe continuarse editando. No se afirma que el lote haya sido revertido.
+- Se añade una prueba aislada que extrae y ejecuta la función real `saveD` de `app.js`, con IndexedDB y almacenamiento simulados, y fuerza el fallo del guardado y de la compensación.
+- La prueba comprueba que se intenta retirar el lote, que se activa el bloqueo, que no quedan recordatorios temporales en memoria y que el formulario no se cierra como si el guardado hubiera tenido éxito.
+- No se cambia el formato de las copias, el esquema de IndexedDB ni los datos existentes. La prueba no accede al perfil real del navegador.
+- Pendiente: GitHub Actions y despliegue de esta compilación; después seguirá pendiente la comprobación funcional en navegador real.
