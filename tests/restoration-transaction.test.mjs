@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { webcrypto } from 'node:crypto';
 
 const app = await readFile(new URL('../app.js', import.meta.url), 'utf8');
 const restoreStart = app.indexOf('async function restoreBackup(');
@@ -127,3 +128,79 @@ const old = JSON.stringify({ v: [{ id: 'old' }], r: [], k: [], m: [] });
 
 console.log('OK: restauración, copia preventiva, rollback confirmado/fallido y bloqueo persistente.');
 console.log('Alcance: funciones reales de producción con localStorage/IndexedDB simulados; no se usa el perfil ni los datos del usuario.');
+
+
+// createLocalBackup/readLocalBackup de producción: cifrado AES-GCM real en memoria,
+// sin acceder al perfil del usuario ni al OPFS/IndexedDB del navegador.
+{
+  const source = await readFile(new URL('../app.js', import.meta.url), 'utf8');
+  const readStart = source.indexOf('async function readLocalBackup(');
+  const createStart = source.indexOf('async function createLocalBackup(', readStart);
+  const createEnd = source.indexOf('\\nasync function listLocalBackups', createStart);
+  assert.ok(readStart >= 0 && createStart > readStart && createEnd > createStart);
+  const implementation = source.slice(readStart, createStart) + source.slice(createStart, createEnd);
+
+  async function runBackup({ corruptReadback = false } = {}) {
+    let storedText = '';
+    let removed = 0, keyDeleted = 0, pruned = 0, rendered = 0;
+    const keys = new Map();
+    const handle = {
+      async createWritable() {
+        return {
+          async write(value) { storedText = String(value); },
+          async close() {}
+        };
+      },
+      async getFile() {
+        return {
+          size: storedText.length,
+          async text() {
+            if (!corruptReadback) return storedText;
+            const envelope = JSON.parse(storedText);
+            envelope.data = (envelope.data[0] === 'A' ? 'B' : 'A') + envelope.data.slice(1);
+            return JSON.stringify(envelope);
+          }
+        };
+      }
+    };
+    const dir = {
+      async getFileHandle() { return handle; },
+      async removeEntry() { removed++; storedText = ''; }
+    };
+    const context = {
+      crypto: webcrypto, TextEncoder, TextDecoder, Uint8Array, JSON, Date, Error,
+      Buffer, btoa, atob,
+      BACKUP_LIMITS: { envelopeBytes: 1024 * 1024, idChars: 128, jsonChars: 1024 * 1024 },
+      backupValidationFailure: '',
+      backupId: () => 'test-backup-id',
+      backupDirectory: async () => dir,
+      buildBackupPayload: async () => ({ v: [], r: [], k: [], m: [], attachments: [], appVersion: '4.7.48', backupSchema: 1 }),
+      bytesToB64: bytes => Buffer.from(bytes).toString('base64'),
+      b64ToBytes: value => new Uint8Array(Buffer.from(value, 'base64')),
+      backupKeyPut: async (id, key) => keys.set(id, key),
+      backupKeyGet: async id => keys.get(id) || null,
+      backupKeyDelete: async id => { keyDeleted++; keys.delete(id); },
+      validBackup: () => true,
+      pruneLocalBackups: async () => { pruned++; },
+      renderLocalBackups: async () => { rendered++; },
+      toast: () => {}
+    };
+    vm.runInNewContext(implementation + '\\nglobalThis.runBackup = createLocalBackup;', context);
+    const ok = await context.runBackup(true);
+    return { ok, removed, keyDeleted, pruned, rendered, storedText, keyCount: keys.size };
+  }
+
+  const good = await runBackup();
+  assert.equal(good.ok, true, 'La copia debe considerarse creada tras descifrarla y validarla');
+  assert.equal(good.pruned, 1, 'La poda solo se ejecuta tras verificar la copia');
+  assert.equal(good.rendered, 1);
+  assert.equal(good.keyCount, 1);
+
+  const corrupt = await runBackup({ corruptReadback: true });
+  assert.equal(corrupt.ok, false, 'Una copia que no se puede descifrar al releer debe fallar');
+  assert.equal(corrupt.removed, 1, 'Debe intentar retirar solo el archivo recién creado');
+  assert.equal(corrupt.keyDeleted, 1, 'Debe intentar retirar solo la clave recién creada');
+  assert.equal(corrupt.pruned, 0, 'No debe podar copias anteriores si falla la verificación');
+  assert.equal(corrupt.keyCount, 0);
+  console.log('OK: createLocalBackup de producción verifica lectura/descifrado AES-GCM y no poda si la verificación falla.');
+}
