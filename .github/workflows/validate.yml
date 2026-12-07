@@ -19,3 +19,5 @@ jobs:
         run: node --check app.js && node --check sw.js
       - name: Ejecutar comprobaciones de regresión estáticas
         run: node tests/static-regression.test.mjs
+      - name: Simular transacciones IndexedDB
+        run: node tests/indexeddb-transaction.test.mjs
