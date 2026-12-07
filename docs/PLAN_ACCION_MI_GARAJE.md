@@ -722,3 +722,12 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se amplía `tests/restoration-transaction.test.mjs` para cubrir el fallo al crear la copia preventiva y el rollback cuando antes no existía la clave `garage` y tampoco puede eliminarse la clave nueva.
 - Estos casos usan almacenes simulados y la función real `restoreBackup`; no acceden a datos reales del navegador.
 - Pendiente comprobar la ejecución CI del commit que incorpora estos escenarios.
+
+
+### Build 68 — sincronización y validación pendiente
+
+- La compilación de seguridad 4.7.44 / 68 ya incorpora el endurecimiento de MIME de adjuntos, el bloqueo de SVG/HTML como contenido activo y el escape adicional de fechas y títulos dinámicos.
+- GitHub Actions confirmó que las pruebas de identificadores y de adjuntos pasan. La prueba de regresión estática falló porque `manifest.json` aún decía 4.7.43; también se detectó que `sw.js` seguía usando la caché 67 y `app.js?v=67`.
+- Se corrigen ahora el nombre del manifiesto a 4.7.44, el nombre de caché a `mi-garaje-shell-v68` y el recurso `app.js?v=68`.
+- No considerar la compilación 68 validada ni solicitar actualización de la PWA hasta que el workflow completo vuelva a pasar y se compruebe el despliegue.
+- Las pruebas son automatizadas y aisladas; sigue pendiente una prueba manual controlada en Chrome Android.
