@@ -28,7 +28,7 @@ assert.equal(context.safeBlob(html).type, 'application/octet-stream', 'HTML here
 const png = new Blob(['PNG'], {type:'image/png'});
 assert.equal(context.safeBlob(png).type, 'image/png', 'Las imágenes rasterizadas seguras conservan su MIME');
 
-assert.ok(app.includes("'<h2>'+esc(fmt(sel))+'</h2>'"), 'La fecha del encabezado del calendario debe escaparse');
+assert.ok(app.includes("<h2>'+esc(fmt(sel))+'</h2>"), 'La fecha del encabezado del calendario debe escaparse');
 assert.ok(app.includes("H=t=>'<h2 class=\"sec\">'+esc(t)+'</h2>'"), 'Los títulos dinámicos de estadísticas deben escaparse');
 assert.ok(app.includes("SAFE_IMAGE_MIME.has(safeBlob.type)"), 'Las previsualizaciones deben limitarse a imágenes rasterizadas');
 console.log('OK: MIME y extensiones permitidas, SVG/HTML bloqueados como contenido activo, compatibilidad de adjuntos existentes y escape de títulos/fechas.');
