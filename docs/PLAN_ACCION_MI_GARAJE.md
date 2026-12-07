@@ -867,3 +867,11 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - El nuevo test está incorporado al workflow de GitHub Actions y ha superado la ejecución `47948371857`.
 - La simulación no equivale a una prueba en Chrome o Firefox reales; esa validación sigue pendiente.
 - Se sincroniza el comentario de versión del Service Worker con la compilación 79. No cambia su lógica de caché ni el comportamiento de los datos.
+
+
+### Persistencia confirmada al activar el modo protegido — compilación 79
+
+- `activateDataRecoveryProtection` pasa a ser asíncrona y espera el intento de escritura del marcador en IndexedDB antes de resolver.
+- Las rutas de borrado y recuperación que activan la protección esperan ahora esa operación, evitando que el flujo finalice antes de que IndexedDB confirme o rechace el marcador.
+- La prueba estática exige que la función sea asíncrona y que la escritura de IndexedDB se espere explícitamente.
+- La función mantiene el bloqueo en memoria desde el primer instante y conserva el marcador local como segunda vía. Si ambos almacenes fallan, la persistencia tras cerrar el navegador no puede garantizarse; la aplicación queda bloqueada en la sesión actual.
