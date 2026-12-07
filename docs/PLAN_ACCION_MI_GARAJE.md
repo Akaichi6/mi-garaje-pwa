@@ -668,3 +668,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - La revisión de los archivos remotos confirma que `app.js` declara 4.7.40 / compilación 64; `index.html` muestra 4.7.40 / compilación 64 y carga `app.js?v=64`; `sw.js` utiliza `mi-garaje-shell-v64` y referencia `app.js?v=64`; `manifest.json` declara la versión 4.7.40.
 - Se completa la anotación documental de la sincronización. No se ha modificado el código de negocio, el esquema IndexedDB ni los datos locales.
 - Verificación realizada mediante lectura remota de los cinco archivos principales, incluidos sus SHA. Esto confirma coherencia en GitHub, pero no sustituye pruebas de instalación, activación del Service Worker ni ejecución real en navegador.
+
+
+## Build 65 — borrado recuperable de documentos (4.7.41)
+
+- Se cambia el orden de `delD`: primero localiza y elimina el adjunto mediante transacción IndexedDB; solo después actualiza y persiste los recordatorios asociados.
+- Si falla la eliminación en IndexedDB, los recordatorios permanecen intactos. Si falla el guardado del nuevo estado de recordatorios, se intenta restaurar el archivo eliminado con una transacción compensatoria y se recupera el estado previo en memoria.
+- Si la recuperación compensatoria también falla, se muestra una advertencia explícita para no cerrar la aplicación y conservar las copias de seguridad.
+- El borrado no se ejecuta si no se puede leer previamente el archivo. No se cambia el esquema IndexedDB ni el formato de copias.
+- Sincronización 4.7.41 / compilación 65: HTML, JS, manifiesto y Service Worker; caché `mi-garaje-shell-v65`, script `app.js?v=65`.
+- Validación: revisión estática del flujo y lectura posterior de los archivos remotos. Pendientes pruebas automatizadas de fallo IndexedDB/localStorage y prueba real en navegador.
