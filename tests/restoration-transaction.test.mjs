@@ -136,7 +136,7 @@ console.log('Alcance: funciones reales de producción con localStorage/IndexedDB
   const source = await readFile(new URL('../app.js', import.meta.url), 'utf8');
   const readStart = source.indexOf('async function readLocalBackup(');
   const createStart = source.indexOf('async function createLocalBackup(', readStart);
-  const createEnd = source.indexOf('\\nasync function listLocalBackups', createStart);
+  const createEnd = source.indexOf('async function listLocalBackups', createStart);
   assert.ok(readStart >= 0 && createStart > readStart && createEnd > createStart);
   const implementation = source.slice(readStart, createStart) + source.slice(createStart, createEnd);
 
