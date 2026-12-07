@@ -632,3 +632,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Cambio limitado a la selección del color mostrado. No modifica vehículos, movimientos, adjuntos ni copias.
 - Se sincroniza versión 4.7.37 / compilación 61 en HTML, JS, manifiesto y Service Worker; caché `mi-garaje-shell-v61`, script `app.js?v=61`.
 - Validación realizada: comprobación estática del flujo de inserción del color y patrón de validación. Pendiente ejecutar pruebas sintácticas y en navegador; no se afirma validación dinámica.
+
+
+## Build 62 — endurecimiento del importador DOCX/XLSX (4.7.38)
+
+- Se endurece el lector ZIP utilizado para importar DOCX/XLSX: límites de archivo (15 MiB), entradas (10.000), tamaño descomprimido por entrada (30 MiB), límites de offsets/longitudes, validación de EOCD/índice central/cabecera local y comprobación del tamaño tras descompresión.
+- Se añade límite de 15 MiB al archivo importado antes de leerlo. No se modifica la importación CSV/TXT ni el formato de copias de seguridad.
+- Los datos importados siguen en vista previa y requieren selección y confirmación explícitas antes de añadirse al historial.
+- Cambio local en el lector de importación; no transmite archivos a servidores y no toca los registros existentes.
+- Sincronización 4.7.38 / compilación 62: HTML, JavaScript, manifiesto y Service Worker; caché `mi-garaje-shell-v62`, script `app.js?v=62`.
+- Validación realizada: comprobación estática de las condiciones de tamaño y límites de offsets. Pendiente prueba sintáctica, pruebas con archivos ZIP/DOCX/XLSX válidos y malformados y comprobación en navegador.
