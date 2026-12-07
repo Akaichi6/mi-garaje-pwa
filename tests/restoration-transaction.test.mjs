@@ -99,7 +99,7 @@ const old = JSON.stringify({ v: [{ id: 'old' }], r: [], k: [], m: [] });
 }
 {
   const result = await scenario({ backupFails: true });
-  assert.equal(result.garage, null, 'Si falla la copia preventiva no debe modificar localStorage');
+  assert.equal(result.garage, old, 'Si falla la copia preventiva no debe modificar localStorage');
   assert.equal(result.events.includes('replace'), false);
   assert.equal(result.lock, null);
 }
