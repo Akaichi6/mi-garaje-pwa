@@ -324,7 +324,7 @@ function rV(){
  if(!S.v.length)h+='<div class="empty"><p>Aún no tienes vehículos. Añade el primero para llevar sus gastos y avisos.</p></div>';
  S.v.forEach(v=>{
   const tot=S.r.filter(r=>r.v==v.id).reduce((a,r)=>a+(+r.c||0),0);
-  const d=dues(v).map(r=>'<div class="al-l '+(r.n<today()?'red':ds(r.n)<=60?'amb':'grn')+'">'+(r.n<today()?'Vencido: ':'Próximo: ')+esc(r.t)+', '+fmt(r.n)+'</div>').join('');
+  const d=dues(v).map(r=>'<div class="al-l '+(r.n<today()?'red':ds(r.n)<=60?'amb':'grn')+'">'+(r.n<today()?'Vencido: ':'Próximo: ')+esc(r.t)+', '+esc(fmt(r.n))+'</div>').join('');
   const sub=[v.year,v.type=='moto'&&v.cc?v.cc+' cc':''].filter(Boolean).map(esc).join(', ');
   h+='<div class="card veh"><div class="bd"><div class="tt">'+(v.photo?'<img class="vphoto" src="'+safeImage(v.photo)+'" alt="Foto de '+esc(v.brand+' '+v.model)+'">':'<span class="vic">'+IC[v.type=='moto'?'moto':'car']+'</span>')+'<div class="nm"><h2>'+esc(v.brand)+' '+esc(v.model)+'</h2><div class="mu">'+(sub||(v.type=='moto'?'Moto':'Coche'))+'</div></div><button class="i" aria-label="Editar vehículo" '+a('openV',v.id)+'>'+IC.edit+'</button></div>'
   +(v.plate?'<div class="meta"><span class="plate"><i>E</i><span>'+esc(v.plate)+'</span></span></div>':'')
@@ -344,8 +344,8 @@ function rH(){
 }
 function rec(r){
  const fuel=r.t==='Repostaje'&&(+r.l>0)?' · '+eur((+r.c||0)/(+r.l))+'/L':'';
- return '<div class="card rec" '+a('openR',r.id)+'><div class="row"><b>'+esc(r.t)+'</b><span class="amt">'+eur(r.c)+'</span></div><div class="mu">'+fmt(r.d)+' · '+esc(vn(r.v))+(r.k?' · '+(+r.k).toLocaleString('es-ES')+' km':'')+(r.f?' · Fra. '+esc(r.f):'')+(+r.l>0?' · '+r.l+' L':'')+fuel+'</div>'
- +(r.x?'<div style="margin-top:6px">'+esc(r.x)+'</div>':'')+(r.n?'<div class="'+(r.n<today()?'red':'grn')+'" style="margin-top:6px">Próxima: '+fmt(r.n)+'</div>':'')+'</div>';
+ return '<div class="card rec" '+a('openR',r.id)+'><div class="row"><b>'+esc(r.t)+'</b><span class="amt">'+eur(r.c)+'</span></div><div class="mu">'+esc(fmt(r.d))+' · '+esc(vn(r.v))+(r.k?' · '+(+r.k).toLocaleString('es-ES')+' km':'')+(r.f?' · Fra. '+esc(r.f):'')+(+r.l>0?' · '+r.l+' L':'')+fuel+'</div>'
+ +(r.x?'<div style="margin-top:6px">'+esc(r.x)+'</div>':'')+(r.n?'<div class="'+(r.n<today()?'red':'grn')+'" style="margin-top:6px">Próxima: '+esc(fmt(r.n))+'</div>':'')+'</div>';
 }
 function rC(){
  const y=cm.getFullYear(),m=cm.getMonth(),off=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),ev={};
@@ -368,7 +368,7 @@ function rC(){
  e.forEach(x=>{if(x.k=='m'){h+='<div class="card" '+a('openReminder',x.r.id)+'><b>'+esc(x.r.title)+'</b><div class="mu">'+esc(vn(x.r.v))+' · Recordatorio'+(x.r.dueKm?' · '+nf(x.r.dueKm)+' km':'')+'</div></div>'}else h+=(x.k=='n'?'<p class="red" style="margin:4px 0">Toca: ':'')+(x.k=='n'?esc(x.r.t)+' de '+esc(vn(x.r.v))+'</p>':rec(x.r))});
  h+='<h2 class="sec">Todos los recordatorios</h2>';
  const rr=S.m.filter(r=>!gv||r.v===gv).slice().sort((a,b)=>(a.dueDate||'9999').localeCompare(b.dueDate||'9999'));
- h+=rr.length?'<div class="list">'+rr.map(r=>'<div class="due '+(!r.enabled?'':'v'+(r.dueDate&&r.dueDate<today()?0:r.dueDate&&ds(r.dueDate)<=60?1:2))+'" '+a('openReminder',r.id)+'><div><b>'+esc(r.title)+'</b><span class="mu">'+esc(vn(r.v))+' · '+(r.enabled?'Activo':'Pausado')+'</span></div><span class="st8">'+(r.dueDate?fmt(r.dueDate):'Sin fecha')+(r.dueKm?' <br>'+nf(r.dueKm)+' km':'')+'</span></div>').join('')+'</div>':'<p class="mu">Aún no has creado recordatorios.</p>';
+ h+=rr.length?'<div class="list">'+rr.map(r=>'<div class="due '+(!r.enabled?'':'v'+(r.dueDate&&r.dueDate<today()?0:r.dueDate&&ds(r.dueDate)<=60?1:2))+'" '+a('openReminder',r.id)+'><div><b>'+esc(r.title)+'</b><span class="mu">'+esc(vn(r.v))+' · '+(r.enabled?'Activo':'Pausado')+'</span></div><span class="st8">'+(r.dueDate?esc(fmt(r.dueDate)):'Sin fecha')+(r.dueKm?' <br>'+nf(r.dueKm)+' km':'')+'</span></div>').join('')+'</div>':'<p class="mu">Aún no has creado recordatorios.</p>';
  return h;
 }
 function fillBrands(){syncBody();
@@ -443,7 +443,7 @@ function loadVehicleFiles(id){
  const box=$('#vfiles');if(!box)return;
  allFiles().then(files=>{const el=$('#vfiles');if(!el)return;const arr=files.filter(f=>f.v==id).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
  if(!arr.length){el.className='fileempty';el.textContent='Todavía no hay archivos adjuntos.';return}
- el.className='filegrid';el.innerHTML=arr.map(f=>{const url=URL.createObjectURL(f.blob),isImg=(f.blob&&f.blob.type||'').startsWith('image/'),left=f.expiryDate?Math.ceil((new Date(f.expiryDate+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000):null,expiry=f.expiryDate?'<small style="color:'+(left<0?'var(--due)':left<=30?'var(--wr)':'var(--ok)')+';font-weight:600">'+(left<0?'Caducado hace '+Math.abs(left)+' días':left===0?'Caduca hoy':'Caduca el '+fmt(f.expiryDate))+'</small>':'';return '<article class="filecard"><div class="filethumb">'+(isImg?'<img src="'+url+'" alt="">':fileIcon())+'</div><div class="fileinfo"><b>'+esc(f.name)+'</b><small>'+esc(f.kind||'Documento')+' · '+esc(f.date||'')+'</small>'+expiry+'<small>'+fileSize(f.blob.size)+'</small><div class="row"><a href="'+url+'" download="'+esc(safeName(f.name))+'" style="font-size:13px">Abrir/descargar</a><button class="d" '+a('delD',f.id,id)+'>Borrar</button></div></div></article>'}).join('');
+ el.className='filegrid';el.innerHTML=arr.map(f=>{const safeBlob=safeAttachmentBlob(f.blob),url=URL.createObjectURL(safeBlob),isImg=SAFE_IMAGE_MIME.has(safeBlob.type),left=f.expiryDate?Math.ceil((new Date(f.expiryDate+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000):null,expiry=f.expiryDate?'<small style="color:'+(left<0?'var(--due)':left<=30?'var(--wr)':'var(--ok)')+';font-weight:600">'+(left<0?'Caducado hace '+Math.abs(left)+' días':left===0?'Caduca hoy':'Caduca el '+esc(fmt(f.expiryDate)))+'</small>':'';return '<article class="filecard"><div class="filethumb">'+(isImg?'<img src="'+url+'" alt="">':fileIcon())+'</div><div class="fileinfo"><b>'+esc(f.name)+'</b><small>'+esc(f.kind||'Documento')+' · '+esc(f.date||'')+'</small>'+expiry+'<small>'+fileSize(f.blob.size)+'</small><div class="row"><a href="'+url+'" download="'+esc(safeName(f.name))+'" style="font-size:13px">Abrir/descargar</a><button class="d" '+a('delD',f.id,id)+'>Borrar</button></div></div></article>'}).join('');
  }).catch(()=>{const el=$('#vfiles');if(el){el.className='fileempty';el.textContent='No se pudieron cargar los archivos. Comprueba que el navegador permita almacenamiento local.'}})
 }
 function openD(id,recordId){
@@ -458,12 +458,25 @@ function openD(id,recordId){
  +'<p class="mu">Máximo 10 MB por archivo. Los archivos permanecen en este dispositivo y navegador.</p>'
  +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><button '+a('saveD',id)+'>Guardar documento</button><button class="g" '+a('closeM')+'>Cancelar</button></div>');
 }
+const ATTACHMENT_MIME=Object.freeze({'.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.gif':'image/gif','.pdf':'application/pdf','.doc':'application/msword','.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','.xls':'application/vnd.ms-excel','.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','.txt':'text/plain'});
+const SAFE_ATTACHMENT_MIME=new Set(Object.values(ATTACHMENT_MIME));
+const SAFE_IMAGE_MIME=new Set(['image/png','image/jpeg','image/webp','image/gif']);
+function attachmentMime(file){
+ const name=String(file&&file.name||'').toLowerCase(),dot=name.lastIndexOf('.'),expected=dot>=0?ATTACHMENT_MIME[name.slice(dot)]:'';
+ const supplied=String(file&&file.type||'').toLowerCase();
+ return expected&&(!supplied||supplied==='application/octet-stream'||supplied===expected)?expected:'';
+}
+function safeAttachmentBlob(blob){
+ const type=String(blob&&blob.type||'').toLowerCase();
+ return SAFE_ATTACHMENT_MIME.has(type)?blob:new Blob([blob],{type:'application/octet-stream'});
+}
 async function saveD(id){
  const input=$('#df'),files=Array.from(input.files||[]);if(!files.length)return toast('Selecciona al menos un archivo');
  if(files.some(f=>f.size>10*1024*1024))return toast('Cada archivo debe pesar como máximo 10 MB');
  const kind=$('#dk').value,date=$('#dd').value||today(),expiryDate=$('#dx').value,record=$('#dr').value,note=$('#dn').value.trim();
  if(expiryDate&&expiryDate<date)return toast('La caducidad no puede ser anterior a la fecha del documento');
- const records=files.map(f=>({id:uid(),v:id,r:record||'',name:f.name,kind,date,expiryDate,note,blob:f}));
+ if(files.some(f=>!attachmentMime(f)))return toast('Tipo de archivo no permitido. Usa imágenes PNG/JPG/WebP/GIF, PDF, Word, Excel o TXT.');
+  const records=files.map(f=>({id:uid(),v:id,r:record||'',name:f.name,kind,date,expiryDate,note,blob:new Blob([f],{type:attachmentMime(f)})}));
  const reminders=expiryDate?records.map(file=>{const now=new Date().toISOString();return normalizeReminder({id:uid(),v:id,type:'custom',title:'Caduca: '+kind,dueDate:expiryDate,dueKm:'',repeatUnit:'none',leadDays:30,leadKm:0,enabled:true,notes:'Documento: '+file.name+(note?' · '+note:''),createdAt:now,updatedAt:now,sourceDocId:file.id})}):[];
  // Los adjuntos se confirman juntos: si uno falla, IndexedDB revierte el lote completo.
  try{await writeFilesAtomically({put:records})}
@@ -582,7 +595,7 @@ async function readImportFile(file){
 }
 function showImportPreview(fileName){
  const p=$('#ipreview');if(!p)return;
- p.innerHTML='<b>'+esc(fileName)+'</b><p>'+importDraft.length+' registros detectados. Revisa las descripciones y desmarca los que no quieras importar. Los datos ausentes se dejan en blanco.</p><div style="max-height:42vh;overflow:auto">'+importDraft.map((r,i)=>'<label class="card" style="display:block;margin:6px 0"><span class="row"><input type="checkbox" data-import-check="'+i+'" checked style="width:auto"><b>'+esc(r.t)+'</b><span class="mu">'+(r.k?esc(Number(r.k).toLocaleString('es-ES'))+' km':'Sin km')+'</span></span><span class="mu">'+(r.d?fmt(r.d):'Sin fecha')+'</span><div>'+esc(r.x)+'</div></label>').join('')+'</div><div class="row" style="margin-top:12px"><button data-a="commitImport">Importar seleccionados</button><button class="g" data-a="closeM">Cancelar</button></div>';
+ p.innerHTML='<b>'+esc(fileName)+'</b><p>'+importDraft.length+' registros detectados. Revisa las descripciones y desmarca los que no quieras importar. Los datos ausentes se dejan en blanco.</p><div style="max-height:42vh;overflow:auto">'+importDraft.map((r,i)=>'<label class="card" style="display:block;margin:6px 0"><span class="row"><input type="checkbox" data-import-check="'+i+'" checked style="width:auto"><b>'+esc(r.t)+'</b><span class="mu">'+(r.k?esc(Number(r.k).toLocaleString('es-ES'))+' km':'Sin km')+'</span></span><span class="mu">'+(r.d?esc(fmt(r.d)):'Sin fecha')+'</span><div>'+esc(r.x)+'</div></label>').join('')+'</div><div class="row" style="margin-top:12px"><button data-a="commitImport">Importar seleccionados</button><button class="g" data-a="closeM">Cancelar</button></div>';
 }
 function commitImport(){
  const vid=$('#iv')?.value;if(!vid)return toast('Selecciona el vehículo');
@@ -1008,7 +1021,7 @@ function rI(){
  h+='<div class="row" style="margin-top:9px"><span class="mu">Consulta todos tus avisos y fechas.</span><button class="g" data-a="go" data-p="[&quot;c&quot;]">Abrir agenda</button></div>';
  const recent=homeRecords.slice().sort((a,b)=>(b.d||'').localeCompare(a.d||'')).slice(0,4);
  h+='</div><div class="blk blk-5"><h2 class="sec home-section">Últimos movimientos</h2>';
- h+=recent.length?'<div class="list">'+recent.map(r=>'<div class="home-mini" '+a('openR',r.id)+' style="cursor:pointer"><div><b>'+esc(r.t)+' · '+esc(vn(r.v))+'</b><span class="mu">'+fmt(r.d)+(r.k?' · '+nf(r.k)+' km':'')+'</span></div><b>'+eur(r.c)+'</b></div>').join('')+'</div>':'<div class="empty home-empty">Todavía no hay movimientos registrados.</div>';
+ h+=recent.length?'<div class="list">'+recent.map(r=>'<div class="home-mini" '+a('openR',r.id)+' style="cursor:pointer"><div><b>'+esc(r.t)+' · '+esc(vn(r.v))+'</b><span class="mu">'+esc(fmt(r.d))+(r.k?' · '+nf(r.k)+' km':'')+'</span></div><b>'+eur(r.c)+'</b></div>').join('')+'</div>':'<div class="empty home-empty">Todavía no hay movimientos registrados.</div>';
  h+='<div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="g" data-a="openB">Copia de seguridad</button></div></div>';
  return blkWrap(sh,h,pk);
 }
@@ -1081,7 +1094,7 @@ function rS(){
  const detail=dm?'<div class="card"><div class="row"><b>'+MN[sm]+' '+yr+'</b><b>'+eur(dm.tot)+'</b></div>'+(dm.tot?'<div class="sb">'+dts.map(t=>'<i style="width:'+(dm.p[t]/dm.tot*100)+'%;background:'+tc(t)+'"></i>').join('')+'</div>'+dts.map(t=>'<div class="row" style="margin-top:6px"><span><i class="sw" style="background:'+tc(t)+'"></i>'+esc(t)+'</span><b>'+eur(dm.p[t])+'</b></div>').join(''):'<p class="mu" style="margin:6px 0 0">Sin gastos este mes</p>')+'</div>':'';
  const tp=grp(r=>r.t).map(x=>({...x,c:tc(x.l)})),tt=sum(l);
  const lt=l.filter(r=>+r.l>0).reduce((s,r)=>s+(+r.l),0),H=t=>'<h2 class="sec">'+t+'</h2>';
- return vehicleFilterBar()+'<select data-ch="yr" style="margin-bottom:12px">'+ys.map(y=>'<option'+(y==yr?' selected':'')+'>'+y+'</option>').join('')+'</select>'
+ return vehicleFilterBar()+'<select data-ch="yr" style="margin-bottom:12px">'+ys.map(y=>'<option'+(y==yr?' selected':'')+'>'+esc(y)+'</option>').join('')+'</select>'
    +(gv?'':H('Gasto por vehículo · '+yr)+'<div class="card">'+bars(S.v.map(v=>({l:v.brand+' '+v.model,n:S.r.filter(r=>r.v==v.id&&r.d.slice(0,4)==yr).reduce((a,r)=>a+(+r.c||0),0)})).sort((a,b)=>b.n-a.n),(x,i)=>PAL[i%PAL.length])+'</div>')
   +'<div class="st"><div class="card"><b>'+eur(tt)+'</b><span class="mu">Total '+yr+'</span></div><div class="card"><b>'+eur(tt/12)+'</b><span class="mu">Media al mes</span></div></div>'
  +(lt?'<p class="mu">'+nf(lt)+' litros repostados</p>':'')
