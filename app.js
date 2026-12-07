@@ -509,15 +509,34 @@ function openImport(){
  modal('<h2>Importar historial</h2><p class="mu">Selecciona un documento Word (.docx), Excel (.xlsx), CSV o TXT. El archivo se procesa en este dispositivo y no sustituye los registros existentes.</p><label>Vehículo de destino</label><select id="iv">'+S.v.map(v=>'<option value="'+v.id+'"'+((fv&&fv==v.id)?' selected':'')+'>'+esc(v.brand+' '+v.model)+'</option>').join('')+'</select><label>Documento</label><input id="ifile" type="file" accept=".docx,.xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,text/csv"><div id="ipreview" class="mu" style="margin-top:12px">Selecciona un archivo para analizarlo.</div><div class="row" style="margin-top:14px"><button class="g" data-a="closeM">Cancelar</button></div>');
 }
 async function unzipText(file,wanted){
- const buf=await file.arrayBuffer(),dv=new DataView(buf);let eocd=-1;
- for(let i=dv.byteLength-22;i>=Math.max(0,dv.byteLength-65558);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
- if(eocd<0)throw Error('El archivo no parece un ZIP válido');
- const count=dv.getUint16(eocd+10,true),start=dv.getUint32(eocd+16,true);let pos=start;
+ const MAX_FILE=15*1024*1024,MAX_ENTRY=30*1024*1024,MAX_ENTRIES=10000;
+ if(!file||!Number.isFinite(file.size)||file.size<=0||file.size>MAX_FILE)throw Error('El documento supera el límite de 15 MB o está vacío');
+ const buf=await file.arrayBuffer(),dv=new DataView(buf),size=dv.byteLength;let eocd=-1;
+ for(let i=size-22;i>=Math.max(0,size-65558);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+ if(eocd<0||eocd+22>size)throw Error('El archivo no parece un ZIP válido');
+ const disk=dv.getUint16(eocd+4,true),centralDisk=dv.getUint16(eocd+6,true),diskCount=dv.getUint16(eocd+8,true),count=dv.getUint16(eocd+10,true),centralSize=dv.getUint32(eocd+12,true),start=dv.getUint32(eocd+16,true);
+ if(disk!==0||centralDisk!==0||diskCount!==count||count>MAX_ENTRIES||start>eocd||centralSize>eocd-start||start+centralSize>eocd)throw Error('La estructura ZIP no supera la validación de seguridad');
+ let pos=start;
  for(let n=0;n<count;n++){
-  if(dv.getUint32(pos,true)!==0x02014b50)break;
-  const method=dv.getUint16(pos+10,true),csize=dv.getUint32(pos+20,true),nlen=dv.getUint16(pos+28,true),elen=dv.getUint16(pos+30,true),clen=dv.getUint16(pos+32,true),off=dv.getUint32(pos+42,true),name=new TextDecoder().decode(new Uint8Array(buf,pos+46,nlen));
-  if(name===wanted){const ln=dv.getUint16(off+26,true),le=dv.getUint16(off+28,true),data=new Uint8Array(buf,off+30+ln+le,csize);if(method===0)return new TextDecoder().decode(data);if(method===8){if(!('DecompressionStream'in window))throw Error('Este navegador no permite descomprimir documentos Office');const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(stream).text()}throw Error('Compresión del documento no compatible')}
-  pos+=46+nlen+elen+clen;
+  if(pos+46>start+centralSize||dv.getUint32(pos,true)!==0x02014b50)throw Error('Índice ZIP incompleto o no válido');
+  const method=dv.getUint16(pos+10,true),csize=dv.getUint32(pos+20,true),usize=dv.getUint32(pos+24,true),nlen=dv.getUint16(pos+28,true),elen=dv.getUint16(pos+30,true),clen=dv.getUint16(pos+32,true),off=dv.getUint32(pos+42,true),next=pos+46+nlen+elen+clen;
+  if(next>start+centralSize||off+30>size||csize>MAX_FILE||usize>MAX_ENTRY)throw Error('Una entrada ZIP supera los límites de seguridad');
+  const name=new TextDecoder().decode(new Uint8Array(buf,pos+46,nlen));
+  if(name===wanted){
+   if(dv.getUint32(off,true)!==0x04034b50)throw Error('Cabecera del contenido ZIP no válida');
+   const ln=dv.getUint16(off+26,true),le=dv.getUint16(off+28,true),dataStart=off+30+ln+le,dataEnd=dataStart+csize;
+   if(dataStart>size||dataEnd>size||dataEnd< dataStart)throw Error('Contenido ZIP truncado o fuera de sus límites');
+   const data=new Uint8Array(buf,dataStart,csize);
+   if(method===0){if(csize!==usize)throw Error('Tamaño del contenido ZIP no válido');return new TextDecoder().decode(data)}
+   if(method===8){
+    if(!('DecompressionStream'in window))throw Error('Este navegador no permite descomprimir documentos Office');
+    const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')),out=await new Response(stream).arrayBuffer();
+    if(out.byteLength>MAX_ENTRY||out.byteLength!==usize)throw Error('El contenido descomprimido supera los límites o no coincide con el tamaño declarado');
+    return new TextDecoder().decode(out)
+   }
+   throw Error('Compresión del documento no compatible')
+  }
+  pos=next;
  }
  throw Error('No se encontró el contenido del documento');
 }
@@ -532,6 +551,7 @@ function parseHistoryText(text){
 }
 async function readImportFile(file){
  try{
+  if(!file||!Number.isFinite(file.size)||file.size<=0||file.size>15*1024*1024)throw Error('El documento debe ocupar entre 1 byte y 15 MB.');
   const name=file.name.toLowerCase();let text='';
   if(name.endsWith('.docx'))text=xmlParagraphs(await unzipText(file,'word/document.xml')).join('\n');
   else if(name.endsWith('.xlsx')){const xml=await unzipText(file,'xl/sharedStrings.xml').catch(()=>''),sheet=await unzipText(file,'xl/worksheets/sheet1.xml');let strings=[];if(xml){const d=new DOMParser().parseFromString(xml,'application/xml');strings=[...d.getElementsByTagNameNS('*','si')].map(si=>[...si.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join(''))}const d=new DOMParser().parseFromString(sheet,'application/xml');text=[...d.getElementsByTagNameNS('*','row')].map(row=>[...row.getElementsByTagNameNS('*','c')].map(c=>{const v=c.getElementsByTagNameNS('*','v')[0]?.textContent||'';return c.getAttribute('t')==='s'?(strings[+v]||''):v}).join(' ; ')).join('\n')}
@@ -667,7 +687,7 @@ function rA(){
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
  +'<div class="row" style="margin-top:10px"><span><b>Avisos por kilometraje</b><div class="mu">Avisar al acercarse al siguiente mantenimiento</div></span><button class="g" data-a="toggleKmAlerts">'+(appSettings.kmAlerts?'Activados':'Desactivados')+'</button></div></div>'
  +'<div class="card"><b>Datos y privacidad</b><p class="mu">Tus vehículos, repostajes, mantenimientos y ajustes se guardan en este dispositivo. No hay cuenta ni sincronización en la nube.</p><div class="row"><span>Almacenamiento</span><b>Local</b></div><button class="g" data-a="openB">Copia de seguridad e importación</button></div>'
- +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.37 · compilación 61</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
+ +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.38 · compilación 62</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
 }
 let backupConfirmReady=false,backupImportText='';
 function openB(){
@@ -736,7 +756,7 @@ async function backupKeyPut(id,key){const db=await backupKeyDB();return new Prom
 async function backupKeyGet(id){const db=await backupKeyDB();return new Promise((resolve,reject)=>{const tx=db.transaction('keys','readonly'),req=tx.objectStore('keys').get(id);req.onsuccess=()=>resolve(req.result&&req.result.key||null);req.onerror=()=>reject(req.error);tx.oncomplete=()=>db.close()})}
 async function backupKeyDelete(id){const db=await backupKeyDB();return new Promise((resolve,reject)=>{const tx=db.transaction('keys','readwrite');tx.objectStore('keys').delete(id);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
 async function backupDirectory(){if(!navigator.storage||!navigator.storage.getDirectory)throw new Error('Este navegador no permite el almacenamiento privado de copias');return (await navigator.storage.getDirectory()).getDirectoryHandle(BACKUP_DIR,{create:true})}
-async function buildBackupPayload(){const files=await allFiles(),attachments=[];for(const f of files)attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name,kind:f.kind,date:f.date,expiryDate:f.expiryDate||'',note:f.note,data:await blobToData(f.blob)});return {...S,attachments,appVersion:'4.7.37',backupSchema:1}}
+async function buildBackupPayload(){const files=await allFiles(),attachments=[];for(const f of files)attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name,kind:f.kind,date:f.date,expiryDate:f.expiryDate||'',note:f.note,data:await blobToData(f.blob)});return {...S,attachments,appVersion:'4.7.38',backupSchema:1}}
 async function readLocalBackup(handle){const file=await handle.getFile();if(file.size>BACKUP_LIMITS.envelopeBytes)throw new Error('La copia interna supera el tamaño máximo admitido');const env=JSON.parse(await file.text());if(!env||env.format!=='MIGARAJE-LOCAL'||env.version!==1||typeof env.id!=='string'||!env.id||env.id.length>BACKUP_LIMITS.idChars||typeof env.iv!=='string'||env.iv.length!==16||typeof env.data!=='string'||env.data.length>BACKUP_LIMITS.jsonChars*1.4)throw new Error('Copia interna no válida');const key=await backupKeyGet(env.id);if(!key)throw new Error('No se encuentra la clave de esta copia en este dispositivo');const aad=new TextEncoder().encode('MIGARAJE-LOCAL|1|'+env.id),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(env.iv),additionalData:aad},key,b64ToBytes(env.data));return new TextDecoder().decode(plain)}
 async function createLocalBackup(silent=false){let id='';try{if(!crypto.subtle||!crypto.getRandomValues)throw new Error('Cifrado no disponible');const dir=await backupDirectory(),payload=await buildBackupPayload();id=backupId();const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']),iv=crypto.getRandomValues(new Uint8Array(12)),aad=new TextEncoder().encode('MIGARAJE-LOCAL|1|'+id),plain=new TextEncoder().encode(JSON.stringify(payload)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},key,plain),env={format:'MIGARAJE-LOCAL',version:1,id,createdAt:new Date().toISOString(),iv:bytesToB64(iv),data:bytesToB64(new Uint8Array(cipher))};await backupKeyPut(id,key);try{const h=await dir.getFileHandle('backup-'+id+'.mgbak',{create:true}),w=await h.createWritable();await w.write(JSON.stringify(env));await w.close()}catch(e){await backupKeyDelete(id);throw e}await pruneLocalBackups();if(!silent)toast('Copia protegida creada correctamente');await renderLocalBackups();return true}catch(e){if(!silent)toast(e.message||'No se pudo crear la copia protegida');return false}}
 async function listLocalBackups(){const dir=await backupDirectory(),out=[];for await(const [name,handle] of dir.entries()){if(!name.endsWith('.mgbak')||handle.kind!=='file')continue;try{const f=await handle.getFile(),env=JSON.parse(await f.text());if(env.format==='MIGARAJE-LOCAL'&&env.version===1&&env.id)out.push({name,id:env.id,createdAt:env.createdAt||'',size:f.size})}catch(e){}}return out.sort((a,b)=>b.createdAt.localeCompare(a.createdAt))}
