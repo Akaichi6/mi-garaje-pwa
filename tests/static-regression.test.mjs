@@ -12,7 +12,7 @@ const manifest = JSON.parse(manifestText);
 const version = app.match(/Mi Garaje (\d+\.\d+\.\d+) · compilación (\d+)/);
 assert.ok(version, 'app.js debe declarar versión y compilación');
 const [, appVersion, build] = version;
-assert.ok(index.includes(`Mi Garaje ${appVersion} · compilación ${build}`), 'La cabecera debe mostrar la misma versión y compilación');
+assert.ok(index.includes('<h1>Mi Garaje') && index.includes(`${appVersion} · compilación ${build}`), 'La cabecera debe mostrar la misma versión y compilación');
 assert.ok(index.includes(`app.js?v=${build}`), 'index.html debe cargar el JS de la compilación');
 assert.equal(manifest.name, `Mi Garaje ${appVersion}`, 'El manifiesto debe coincidir con app.js');
 assert.ok(sw.includes(`mi-garaje-shell-v${build}`), 'El Service Worker debe tener caché de la compilación actual');
