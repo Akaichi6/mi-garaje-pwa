@@ -837,3 +837,14 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - La compilación 76 (4.7.52) superó los nueve pasos de GitHub Actions. La compilación 77 requiere validación independiente.
 - No se modifica el formato de copias ni el esquema de IndexedDB. No se accede a los datos del usuario.
 - Pendiente: CI y despliegue de la compilación 77, más prueba funcional en navegador real.
+
+
+## Bloqueo redundante de recuperación — compilación 79 (4.7.55)
+
+- Se incorpora un almacén IndexedDB independiente `MiGarajeRecovery1`, con object store `locks`, sin alterar la base de documentos `MiGarajeFiles13`, sus versiones ni sus registros.
+- El arranque espera la lectura del marcador independiente antes de ejecutar el render inicial. Si la comprobación no puede completarse, activa el modo protegido (fallo cerrado).
+- La activación del modo protegido intenta persistir el marcador en localStorage e IndexedDB. El estado en memoria se bloquea inmediatamente.
+- La restauración escribe el bloqueo preventivo en ambos almacenes antes de modificar `garage` o sustituir documentos; solo continúa si ambos guardados se completan.
+- La retirada del bloqueo exige eliminarlo correctamente de ambos almacenes. Si cualquiera de las operaciones falla, se conserva la protección.
+- No se cambia el formato de las copias, los datos del garaje ni el esquema del almacén de adjuntos.
+- Pendiente: completar pruebas de integración de los fallos parciales y validar todos los pasos de GitHub Actions. No actualizar la PWA ni probar sobre los datos reales hasta completar esa validación.
