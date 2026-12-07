@@ -93,6 +93,7 @@ async function setRecoveryLock(reason,state='recovery-required'){
  if(!localSaved||!dbSaved)throw new Error('No se pudo guardar el bloqueo de recuperación en ambos almacenes');
  return true;
 }
+// Primero se elimina el marcador IndexedDB; el marcador local se conserva hasta confirmar ese borrado.
 async function clearRecoveryLockStores(){
  let dbCleared=false;
  try{await recoveryLockDelete();dbCleared=true}catch(e){}
