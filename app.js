@@ -361,7 +361,7 @@ function rC(){
   +(e.some(x=>x.k=='d')?'<span class="dot" style="background:var(--ok)"></span>':'')+(e.some(x=>x.k=='n')?'<span class="dot" style="background:var(--due)"></span>':'')+'</div>';
  }
  h+='</div><p class="mu"><span class="dot" style="background:var(--ok)"></span> Hecho &nbsp; <span class="dot" style="background:var(--due)"></span> Próxima fecha (ITV, revisión…)</p>';
- h+='<div class="row" style="margin:8px 0"><h2>'+fmt(sel)+'</h2><button '+a('openR','','',sel)+'>Nuevo registro</button></div>';
+ h+='<div class="row" style="margin:8px 0"><h2>'+esc(fmt(sel))+'</h2><button '+a('openR','','',sel)+'>Nuevo registro</button></div>';
  h+='<div class="row" style="margin:8px 0"><b>Recordatorios</b><button class="g" '+a('openReminder','',gv||S.v[0]?.id||'',sel)+'>+ Nuevo recordatorio</button></div>';
  const e=ev[sel]||[];
  if(!e.length)h+='<p class="mu">Nada este día.</p>';
