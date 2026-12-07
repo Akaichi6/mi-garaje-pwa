@@ -31,6 +31,82 @@ function normalizeReminder(x){return {id:String(x.id),v:String(x.v||''),type:Str
 let S={v:[],r:[],k:[],m:[]},view='i',cm=new Date(),sel='',fv='',fq='',ft='',vehiclePhotoDraft='';
 let dataRecoveryBlocked=false,dataRecoveryReason='';
 const RECOVERY_LOCK_KEY='garage-recovery-lock';
+const RECOVERY_DB_NAME='MiGarajeRecovery1';
+let recoveryDB=null;
+function openRecoveryDB(){
+ return new Promise((resolve,reject)=>{
+  if(recoveryDB){try{if(recoveryDB.objectStoreNames.contains('locks'))return resolve(recoveryDB)}catch(e){}}
+  let req;
+  try{req=indexedDB.open(RECOVERY_DB_NAME,1)}catch(e){reject(e);return}
+  req.onupgradeneeded=()=>{
+   const db=req.result;
+   if(!db.objectStoreNames.contains('locks'))db.createObjectStore('locks',{keyPath:'id'});
+  };
+  req.onsuccess=()=>{
+   const db=req.result;
+   db.onversionchange=()=>{db.close();if(recoveryDB===db)recoveryDB=null};
+   db.onclose=()=>{if(recoveryDB===db)recoveryDB=null};
+   recoveryDB=db;resolve(db);
+  };
+  req.onerror=()=>reject(req.error||new Error('No se pudo abrir el registro de recuperación'));
+  req.onblocked=()=>reject(new Error('El registro de recuperación está bloqueado por otra pestaña'));
+ });
+}
+function recoveryLockWrite(record){
+ return openRecoveryDB().then(db=>new Promise((resolve,reject)=>{
+  let tx;
+  try{tx=db.transaction('locks','readwrite');tx.objectStore('locks').put(record)}
+  catch(e){reject(e);return}
+  tx.oncomplete=()=>resolve(true);
+  tx.onerror=()=>reject(tx.error||new Error('No se pudo guardar el bloqueo de recuperación'));
+  tx.onabort=()=>reject(tx.error||new Error('Se canceló el guardado del bloqueo'));
+ }));
+}
+function recoveryLockRead(){
+ return openRecoveryDB().then(db=>new Promise((resolve,reject)=>{
+  let tx,req;
+  try{tx=db.transaction('locks','readonly');req=tx.objectStore('locks').get('recovery')}
+  catch(e){reject(e);return}
+  req.onsuccess=()=>{tx.__recoveryValue=req.result||null};
+  req.onerror=()=>{try{tx.abort()}catch(e){}};
+  tx.oncomplete=()=>resolve(tx.__recoveryValue||null);
+  tx.onerror=()=>reject(tx.error||new Error('No se pudo leer el registro de recuperación'));
+  tx.onabort=()=>reject(tx.error||new Error('Se canceló la lectura del registro de recuperación'));
+ }));
+}
+function recoveryLockDelete(){
+ return openRecoveryDB().then(db=>new Promise((resolve,reject)=>{
+  let tx;
+  try{tx=db.transaction('locks','readwrite');tx.objectStore('locks').delete('recovery')}
+  catch(e){reject(e);return}
+  tx.oncomplete=()=>resolve(true);
+  tx.onerror=()=>reject(tx.error||new Error('No se pudo retirar el bloqueo de recuperación'));
+  tx.onabort=()=>reject(tx.error||new Error('Se canceló la retirada del bloqueo'));
+ }));
+}
+async function setRecoveryLock(reason,state='recovery-required'){
+ const record={id:'recovery',state,reason:String(reason||''),createdAt:new Date().toISOString()};
+ let localSaved=false;
+ try{localStorage.setItem(RECOVERY_LOCK_KEY,JSON.stringify(record));localSaved=true}catch(e){}
+ let dbSaved=false;
+ try{await recoveryLockWrite(record);dbSaved=true}catch(e){}
+ if(!localSaved||!dbSaved)throw new Error('No se pudo guardar el bloqueo de recuperación en ambos almacenes');
+ return true;
+}
+async function clearRecoveryLockStores(){
+ let localCleared=false;
+ try{localStorage.removeItem(RECOVERY_LOCK_KEY);localCleared=true}catch(e){}
+ let dbCleared=false;
+ try{await recoveryLockDelete();dbCleared=true}catch(e){}
+ return localCleared&&dbCleared;
+}
+async function verifyRecoveryLockAtStartup(){
+ const record=await recoveryLockRead();
+ if(record){
+  dataRecoveryBlocked=true;
+  dataRecoveryReason='Se detectó una recuperación pendiente en el registro independiente de seguridad.';
+ }
+}
 const validStoredRecords=value=>Array.isArray(value)&&value.every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.id!=null&&String(x.id).length>0);
 try{
  const recoveryLock=localStorage.getItem(RECOVERY_LOCK_KEY);
@@ -59,7 +135,9 @@ const save=()=>{if(dataRecoveryBlocked){toast('Protección de datos activa: no s
 function activateDataRecoveryProtection(reason){
  dataRecoveryBlocked=true;
  dataRecoveryReason=String(reason||'No se ha podido garantizar la recuperación de los datos.');
- try{localStorage.setItem(RECOVERY_LOCK_KEY,JSON.stringify({state:'recovery-required',createdAt:new Date().toISOString()}))}catch(e){}
+ const recoveryReason=dataRecoveryReason;
+ try{localStorage.setItem(RECOVERY_LOCK_KEY,JSON.stringify({state:'recovery-required',reason:recoveryReason,createdAt:new Date().toISOString()}))}catch(e){}
+ recoveryLockWrite({id:'recovery',state:'recovery-required',reason:recoveryReason,createdAt:new Date().toISOString()}).catch(()=>{});
  try{render()}catch(e){}
 }
 // Archivos adjuntos se guardan en IndexedDB para no llenar el localStorage.
@@ -757,7 +835,7 @@ function rA(){
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
  +'<div class="row" style="margin-top:10px"><span><b>Avisos por kilometraje</b><div class="mu">Avisar al acercarse al siguiente mantenimiento</div></span><button class="g" data-a="toggleKmAlerts">'+(appSettings.kmAlerts?'Activados':'Desactivados')+'</button></div></div>'
  +'<div class="card"><b>Datos y privacidad</b><p class="mu">Tus vehículos, repostajes, mantenimientos y ajustes se guardan en este dispositivo. No hay cuenta ni sincronización en la nube.</p><div class="row"><span>Almacenamiento</span><b>Local</b></div><button class="g" data-a="openB">Copia de seguridad e importación</button></div>'
- +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.54 · compilación 78</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
+ +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.55 · compilación 79</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
 }
 let backupConfirmReady=false,backupImportText='';
 function openB(){
@@ -826,7 +904,7 @@ async function backupKeyPut(id,key){const db=await backupKeyDB();return new Prom
 async function backupKeyGet(id){const db=await backupKeyDB();return new Promise((resolve,reject)=>{const tx=db.transaction('keys','readonly'),req=tx.objectStore('keys').get(id);req.onsuccess=()=>resolve(req.result&&req.result.key||null);req.onerror=()=>reject(req.error);tx.oncomplete=()=>db.close()})}
 async function backupKeyDelete(id){const db=await backupKeyDB();return new Promise((resolve,reject)=>{const tx=db.transaction('keys','readwrite');tx.objectStore('keys').delete(id);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
 async function backupDirectory(){if(!navigator.storage||!navigator.storage.getDirectory)throw new Error('Este navegador no permite el almacenamiento privado de copias');return (await navigator.storage.getDirectory()).getDirectoryHandle(BACKUP_DIR,{create:true})}
-async function buildBackupPayload(){const files=await allFiles(),attachments=[];if(files.length>BACKUP_LIMITS.attachments)throw new Error('Hay más de 100 documentos; no se puede crear una copia completa con seguridad');let totalBytes=0;for(const f of files){if(!f||typeof f!=='object'||!f.id||!f.v||typeof f.name!=='string')throw new Error('Se ha encontrado un registro de documento incompleto; no se ha creado la copia');if(!(f.blob instanceof Blob))throw new Error('Un documento no contiene un archivo legible; no se ha creado la copia');totalBytes+=f.blob.size;if(totalBytes>BACKUP_LIMITS.totalAttachmentBytes)throw new Error('Los documentos superan el límite total de 40 MB para una copia');attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name,kind:f.kind,date:f.date,expiryDate:f.expiryDate||'',note:f.note,data:await blobToData(f.blob)})}return {...S,attachments,appVersion:'4.7.54',backupSchema:1}}
+async function buildBackupPayload(){const files=await allFiles(),attachments=[];if(files.length>BACKUP_LIMITS.attachments)throw new Error('Hay más de 100 documentos; no se puede crear una copia completa con seguridad');let totalBytes=0;for(const f of files){if(!f||typeof f!=='object'||!f.id||!f.v||typeof f.name!=='string')throw new Error('Se ha encontrado un registro de documento incompleto; no se ha creado la copia');if(!(f.blob instanceof Blob))throw new Error('Un documento no contiene un archivo legible; no se ha creado la copia');totalBytes+=f.blob.size;if(totalBytes>BACKUP_LIMITS.totalAttachmentBytes)throw new Error('Los documentos superan el límite total de 40 MB para una copia');attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name,kind:f.kind,date:f.date,expiryDate:f.expiryDate||'',note:f.note,data:await blobToData(f.blob)})}return {...S,attachments,appVersion:'4.7.55',backupSchema:1}}
 async function readLocalBackup(handle){const file=await handle.getFile();if(file.size>BACKUP_LIMITS.envelopeBytes)throw new Error('La copia interna supera el tamaño máximo admitido');const env=JSON.parse(await file.text());if(!env||env.format!=='MIGARAJE-LOCAL'||env.version!==1||typeof env.id!=='string'||!env.id||env.id.length>BACKUP_LIMITS.idChars||typeof env.iv!=='string'||env.iv.length!==16||typeof env.data!=='string'||env.data.length>BACKUP_LIMITS.jsonChars*1.4)throw new Error('Copia interna no válida');const key=await backupKeyGet(env.id);if(!key)throw new Error('No se encuentra la clave de esta copia en este dispositivo');const aad=new TextEncoder().encode('MIGARAJE-LOCAL|1|'+env.id),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(env.iv),additionalData:aad},key,b64ToBytes(env.data));return new TextDecoder().decode(plain)}
 async function createLocalBackup(silent=false){
  let id='',verificationComplete=false;
@@ -1340,15 +1418,21 @@ function finishOrderDrag(e){
 document.addEventListener('pointerup',finishOrderDrag);
 document.addEventListener('pointercancel',finishOrderDrag);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitNames);
-if(history.replaceState){const initialState=history.state&&typeof history.state==='object'?history.state:{};history.replaceState({...initialState,garageView:view,garageApp:true},'',location.href)}
-window.addEventListener('popstate',e=>{handlingPop=true;const modalWasOpen=!!$('#md').firstElementChild;if(modalWasOpen)clearModal();const next=e.state&&e.state.garageView;if(validViews.includes(next)){if(next!==view&&appViewStack.length)appViewStack.pop();view=next}else{view=appViewStack.pop()||'i'}render();handlingPop=false});
-applyTheme(appSettings.theme);
-render();
-if(window.matchMedia){const themeMedia=window.matchMedia('(prefers-color-scheme: dark)');if(themeMedia.addEventListener)themeMedia.addEventListener('change',()=>{if(appSettings.theme==='system')applyTheme('system')});}
-checkLocalNotifications();
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkLocalNotifications()});
-window.addEventListener('focus',checkLocalNotifications);
-
+(async function initializeAppWithRecoveryGate(){
+ try{await verifyRecoveryLockAtStartup()}
+ catch(recoveryCheckError){
+  dataRecoveryBlocked=true;
+  dataRecoveryReason='No se pudo verificar el registro independiente de recuperación. La aplicación permanecerá protegida.';
+ }
+ if(history.replaceState){const initialState=history.state&&typeof history.state==='object'?history.state:{};history.replaceState({...initialState,garageView:view,garageApp:true},'',location.href)}
+ window.addEventListener('popstate',e=>{handlingPop=true;const modalWasOpen=!!$('#md').firstElementChild;if(modalWasOpen)clearModal();const next=e.state&&e.state.garageView;if(validViews.includes(next)){if(next!==view&&appViewStack.length)appViewStack.pop();view=next}else{view=appViewStack.pop()||'i'}render();handlingPop=false});
+ applyTheme(appSettings.theme);
+ render();
+ if(window.matchMedia){const themeMedia=window.matchMedia('(prefers-color-scheme: dark)');if(themeMedia.addEventListener)themeMedia.addEventListener('change',()=>{if(appSettings.theme==='system')applyTheme('system')});}
+ checkLocalNotifications();
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkLocalNotifications()});
+ window.addEventListener('focus',checkLocalNotifications);
+})();
 // PWA: comprobación activa de actualizaciones con aplicación bajo confirmación del usuario.
 (function setupPwaUpdates(){
  if(!('serviceWorker' in navigator) || !(location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1'))return;
