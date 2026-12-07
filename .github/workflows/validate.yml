@@ -21,6 +21,8 @@ jobs:
         run: node --check tests/indexeddb-transaction.test.mjs && node --check tests/restoration-transaction.test.mjs
       - name: Probar validación de identificadores en copias
         run: node --check tests/backup-id-validation.test.mjs && node tests/backup-id-validation.test.mjs
+      - name: Probar seguridad de adjuntos y MIME
+        run: node --check tests/attachment-security.test.mjs && node tests/attachment-security.test.mjs
       - name: Ejecutar comprobaciones de regresión estáticas
         run: node tests/static-regression.test.mjs
       - name: Simular transacciones IndexedDB
