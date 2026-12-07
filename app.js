@@ -94,11 +94,12 @@ async function setRecoveryLock(reason,state='recovery-required'){
  return true;
 }
 async function clearRecoveryLockStores(){
- let localCleared=false;
- try{localStorage.removeItem(RECOVERY_LOCK_KEY);localCleared=true}catch(e){}
  let dbCleared=false;
  try{await recoveryLockDelete();dbCleared=true}catch(e){}
- return localCleared&&dbCleared;
+ if(!dbCleared)return false;
+ let localCleared=false;
+ try{localStorage.removeItem(RECOVERY_LOCK_KEY);localCleared=true}catch(e){}
+ return localCleared;
 }
 async function verifyRecoveryLockAtStartup(){
  const record=await recoveryLockRead();
