@@ -768,3 +768,16 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se corrige el campo appVersion del payload de copia a 4.7.46.
 - Se sincronizan app.js, index.html, sw.js y manifest.json. No se modifican registros ni adjuntos ya guardados.
 - Las pruebas de validBackup comprueban MIME y extensión; las guardas de Blob se comprueban mediante regresión de código. Queda pendiente simular FileReader/Blob y probar en navegador real.
+
+
+## Protección persistente ante rollback fallido — compilación 71 (4.7.47)
+
+- Se incorpora un marcador local `garage-recovery-lock` para identificar una restauración en curso o una recuperación que no pudo completarse.
+- Antes de modificar el almacenamiento principal, la restauración exige que la copia preventiva se haya creado (cuando OPFS está disponible), captura el valor previo y activa el marcador. Si no puede activar el marcador, cancela sin modificar los datos.
+- Si falla la escritura de documentos en IndexedDB, intenta restaurar el valor anterior de `localStorage.garage`. El marcador solo se retira cuando el rollback está confirmado.
+- Si falla el rollback, no se puede retirar el marcador o no puede garantizarse el estado, se activa el modo de protección y se bloquean las operaciones de modificación. Una recarga detecta el marcador y vuelve a entrar en protección.
+- También se activa el modo de protección si fallan las recuperaciones compensatorias al borrar un documento o un vehículo.
+- Si la restauración termina pero no se puede retirar el marcador, se mantienen los datos restaurados y la aplicación queda protegida; no se intenta una reversión parcial de IndexedDB.
+- Se amplía la prueba aislada para cubrir restauración correcta, fallo de escritura principal, fallo de IndexedDB, rollback fallido, copia preventiva fallida, fallo al activar el marcador y fallo al retirarlo. Las pruebas ejecutan las funciones reales de producción con almacenamiento simulado.
+- No se ha modificado el formato de las copias ni el esquema de IndexedDB, y no se han accedido a los datos del usuario.
+- Validación automatizada pendiente. No actualizar la PWA hasta que el workflow completo pase y se compruebe la coherencia de los archivos.
