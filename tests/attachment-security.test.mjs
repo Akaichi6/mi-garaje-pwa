@@ -98,6 +98,7 @@ assert.ok(app.includes('totalBytes>BACKUP_LIMITS.totalAttachmentBytes'), 'La cop
  assert.equal(events.filter(x=>x&&x.deleteIds).length,1,'Después debe intentar retirar el lote');
  assert.ok(events.some(x=>x&&x.protected),'Si también falla la compensación debe activar protección');
  assert.equal(context.S.m.length,0,'No debe dejar recordatorios temporales en memoria tras fallar el guardado');
+ assert.ok(events.some(x=>x&&x.deleteIds),'Debe intentar compensar la escritura de adjuntos aunque el estado en memoria ya se haya revertido');
  assert.ok(events.some(x=>String(x).includes('Protección de datos activada')),'Debe avisar de la protección activada');
  assert.ok(!events.includes('close'),'No debe cerrar el formulario como si se hubiera guardado');
  console.log('OK: saveD real activa protección si falla el rollback de adjuntos y recordatorios.');
