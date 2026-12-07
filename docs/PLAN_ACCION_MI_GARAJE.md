@@ -688,3 +688,12 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Ejecución GitHub Actions para commit `a98e588ca93f31fe96f512dcf6f105fe10222513`: **success**. Se han superado sintaxis JavaScript y todas las comprobaciones estáticas añadidas.
 - El despliegue de GitHub Pages estaba todavía en curso al documentar este resultado. Estas pruebas no simulan IndexedDB real, fallos de almacenamiento del navegador, ni validan la interfaz en Android; siguen pendientes pruebas dinámicas aisladas y en navegador.
 - Los tests usan únicamente archivos del repositorio y no acceden a datos locales de usuarios.
+
+
+## Pruebas aisladas de transacciones IndexedDB — preparación
+
+- Se añade `tests/indexeddb-transaction.test.mjs`, que extrae y ejecuta la función real `writeFilesAtomically` de `app.js` contra un adaptador de base de datos simulado y controlado.
+- Casos cubiertos: escritura correcta de un lote conservando registros previos; aborto de transacción; excepción síncrona durante una escritura y cancelación del lote.
+- Se incorpora el test al workflow de GitHub Actions `.github/workflows/validate.yml`.
+- La prueba no abre IndexedDB del navegador, no accede al almacenamiento local del usuario y no demuestra el comportamiento de todos los motores de navegador. Es una simulación del contrato de transacción; quedan pendientes IndexedDB real en navegador y fallos de persistencia localStorage/OPFS.
+- Estado: archivos publicados y workflow actualizado; ejecución de CI para este cambio pendiente de aparecer y verificarse.
