@@ -1025,10 +1025,11 @@ async function replaceFilesAtomically(records){
 async function restoreBackup(txt,confirmed=false){
  if(dataRecoveryBlocked){toast('Protección de datos activa. No se puede restaurar desde este estado.');return}
  let oldRaw=null,storageChanged=false,recoveryLockSet=false;
- const clearRecoveryLock=()=>{
+ const clearRecoveryLock=async()=>{
   if(!recoveryLockSet)return true;
-  try{localStorage.removeItem(RECOVERY_LOCK_KEY);recoveryLockSet=false;return true}
-  catch(e){return false}
+  const cleared=await clearRecoveryLockStores();
+  if(cleared)recoveryLockSet=false;
+  return cleared;
  };
  const protect=reason=>activateDataRecoveryProtection(reason);
  const rollbackMainStorage=()=>{
@@ -1047,19 +1048,25 @@ async function restoreBackup(txt,confirmed=false){
   if(!protectedCopy){toast('No se pudo crear y verificar una copia preventiva. No se ha restaurado nada.');return}
   oldRaw=localStorage.getItem('garage');
   try{
-   localStorage.setItem(RECOVERY_LOCK_KEY,JSON.stringify({state:'restore-in-progress',createdAt:new Date().toISOString()}));
+   await setRecoveryLock('Restauración de copia en curso.','restore-in-progress');
    recoveryLockSet=true;
-  }catch(lockError){toast('No se pudo activar el bloqueo preventivo. No se ha restaurado nada.');return}
+  }catch(lockError){
+   dataRecoveryBlocked=true;
+   dataRecoveryReason='No se pudo activar el bloqueo preventivo en todos los almacenes.';
+   try{render()}catch(e){}
+   toast('No se pudo activar el bloqueo preventivo en todos los almacenes. No se ha restaurado nada.');
+   return;
+  }
   try{localStorage.setItem('garage',JSON.stringify(nextS));storageChanged=true}
   catch(storageError){
-   if(!clearRecoveryLock())protect('No se pudo iniciar la restauración ni retirar el bloqueo preventivo. Conserva este dispositivo y las copias de seguridad.');
+   if(!await clearRecoveryLock())protect('No se pudo iniciar la restauración ni retirar el bloqueo preventivo. Conserva este dispositivo y las copias de seguridad.');
    toast('No se pudo preparar el almacenamiento principal. No se ha restaurado nada.');
    return;
   }
   try{await replaceFilesAtomically(attachments)}
   catch(fileError){
    const rolledBack=rollbackMainStorage();
-   const lockCleared=rolledBack&&clearRecoveryLock();
+   const lockCleared=rolledBack?await clearRecoveryLock():false;
    if(!rolledBack)protect('Falló la restauración y también la recuperación del almacenamiento principal. No se puede garantizar que los datos estén completos.');
    else if(!lockCleared)protect('Los datos principales se recuperaron, pero no se pudo retirar el bloqueo preventivo. La aplicación permanecerá protegida.');
    toast(rolledBack&&lockCleared?'No se pudo restaurar la copia. Los documentos anteriores no se han modificado y los datos principales se han recuperado.':'ATENCIÓN: no se ha podido garantizar la recuperación completa. Protección de datos activada; conserva tus copias de seguridad.');
@@ -1076,12 +1083,12 @@ async function restoreBackup(txt,confirmed=false){
  }catch(e){
   if(storageChanged){
    const rolledBack=rollbackMainStorage();
-   const lockCleared=rolledBack&&clearRecoveryLock();
+   const lockCleared=rolledBack?await clearRecoveryLock():false;
    if(!rolledBack)protect('No se pudo completar la restauración ni recuperar el almacenamiento principal. No se puede garantizar que los datos estén completos.');
    else if(!lockCleared)protect('Los datos principales se recuperaron, pero no se pudo retirar el bloqueo preventivo. La aplicación permanecerá protegida.');
    toast(rolledBack&&lockCleared?'No se pudo importar la copia. Los datos principales anteriores se han recuperado.':'ATENCIÓN: no se ha podido garantizar la recuperación completa. Protección de datos activada; conserva tus copias de seguridad.');
   }else if(recoveryLockSet){
-   if(!clearRecoveryLock())protect('La restauración no llegó a modificar los datos, pero no se pudo retirar el bloqueo preventivo.');
+   if(!await clearRecoveryLock())protect('La restauración no llegó a modificar los datos, pero no se pudo retirar el bloqueo preventivo.');
    toast('No se pudo preparar la copia. No se han modificado los datos.');
   }else toast('No se pudo preparar la copia. No se han modificado los datos.');
  }
