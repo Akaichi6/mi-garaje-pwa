@@ -24,6 +24,8 @@ assert.ok(app.includes('const verifiedText=await readLocalBackup(handle)'), 'La 
 assert.ok(app.includes('let protectedCopy=false;'), 'La restauración debe exigir una copia preventiva');
 assert.ok(app.includes("No se pudo crear y verificar una copia preventiva"), 'La restauración debe cancelarse si no se verifica la copia preventiva');
 assert.ok(!app.includes('pruneLocalBackups'), 'La creación de copias no debe borrar automáticamente copias anteriores');
+assert.ok(app.includes("if(!sure('backup'+id))return;"), 'La eliminación manual de copias exige confirmación');
+assert.ok(app.includes('no se pudo limpiar su clave residual'), 'Un fallo de limpieza de clave debe informarse con precisión');
 assert.ok(app.includes('if(newFileRemoved)try{await backupKeyDelete(id)}'), 'La clave no debe borrarse si no se confirma la retirada del archivo nuevo');
 
 const dbOpen = app.slice(app.indexOf('function dbFiles()'), app.indexOf('function fileReq'));
