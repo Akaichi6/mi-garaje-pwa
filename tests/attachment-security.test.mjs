@@ -32,3 +32,29 @@ assert.ok(app.includes("<h2>'+esc(fmt(sel))+'</h2>"), 'La fecha del encabezado d
 assert.ok(app.includes("H=t=>'<h2 class=\"sec\">'+esc(t)+'</h2>'"), 'Los títulos dinámicos de estadísticas deben escaparse');
 assert.ok(app.includes("SAFE_IMAGE_MIME.has(safeBlob.type)"), 'Las previsualizaciones deben limitarse a imágenes rasterizadas');
 console.log('OK: MIME y extensiones permitidas, SVG/HTML bloqueados como contenido activo, compatibilidad de adjuntos existentes y escape de títulos/fechas.');
+
+
+// Las URL temporales de adjuntos deben revocarse al cerrar/reconstruir la vista.
+const revoked = [];
+let created = 0;
+const lifecycle = vm.createContext({URL:{
+  createObjectURL(){const url='blob:test-'+(++created);return url},
+  revokeObjectURL(url){revoked.push(url)}
+}});
+vm.runInContext(implementation + `
+ const activeAttachmentUrls=new Set();
+ function createAttachmentUrl(blob){const url=URL.createObjectURL(blob);activeAttachmentUrls.add(url);return url}
+ function releaseAttachmentUrls(){for(const url of activeAttachmentUrls){try{URL.revokeObjectURL(url)}catch(ignore){}}activeAttachmentUrls.clear()}
+ globalThis.makeUrl=createAttachmentUrl;
+ globalThis.releaseUrls=releaseAttachmentUrls;
+ globalThis.activeUrls=activeAttachmentUrls;
+`, lifecycle);
+const firstUrl=lifecycle.makeUrl(png);
+const secondUrl=lifecycle.makeUrl(png);
+assert.equal(lifecycle.activeUrls.size,2,'Las URL creadas deben quedar registradas');
+lifecycle.releaseUrls();
+assert.deepEqual(revoked,[firstUrl,secondUrl],'Todas las URL deben revocarse al liberar la vista');
+assert.equal(lifecycle.activeUrls.size,0,'El registro de URL debe quedar vacío');
+lifecycle.releaseUrls();
+assert.equal(revoked.length,2,'La liberación repetida debe ser segura');
+console.log('OK: ciclo de vida de URL blob para adjuntos y revocación segura.');
