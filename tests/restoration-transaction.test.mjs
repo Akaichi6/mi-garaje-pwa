@@ -116,7 +116,7 @@ const old = JSON.stringify({ v: [{ id: 'old' }], r: [], k: [], m: [] });
 }
 {
   const bootGuard = app.slice(app.indexOf("const RECOVERY_LOCK_KEY="), app.indexOf("S.k=S.k||[];"));
-  assert.ok(bootGuard.includes("localStorage.getItem('garage-recovery-lock')"), 'Una recarga debe detectar el marcador y entrar en protección');
+  assert.ok(bootGuard.includes('localStorage.getItem(RECOVERY_LOCK_KEY)'), 'Una recarga debe detectar el marcador y entrar en protección');
 }
 
 console.log('OK: restauración, copia preventiva, rollback confirmado/fallido y bloqueo persistente.');
