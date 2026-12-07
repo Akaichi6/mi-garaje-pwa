@@ -667,7 +667,7 @@ function rA(){
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
  +'<div class="row" style="margin-top:10px"><span><b>Avisos por kilometraje</b><div class="mu">Avisar al acercarse al siguiente mantenimiento</div></span><button class="g" data-a="toggleKmAlerts">'+(appSettings.kmAlerts?'Activados':'Desactivados')+'</button></div></div>'
  +'<div class="card"><b>Datos y privacidad</b><p class="mu">Tus vehículos, repostajes, mantenimientos y ajustes se guardan en este dispositivo. No hay cuenta ni sincronización en la nube.</p><div class="row"><span>Almacenamiento</span><b>Local</b></div><button class="g" data-a="openB">Copia de seguridad e importación</button></div>'
- +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.32 · compilación 56</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
+ +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.33 · compilación 57</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
 }
 let backupConfirmReady=false,backupImportText='';
 function openB(){
@@ -750,7 +750,7 @@ function validBackup(o,rawLength=0){backupValidationFailure='';
   if(!text(r.t,100)||!r.t)return backupFail(prefix+'tipo');
   if(!text(r.x))return backupFail(prefix+'descripción');
   if(!text(r.f,255))return backupFail(prefix+'número de factura');
-  if(!r.d||!date(r.d))return backupFail(prefix+'fecha del movimiento (valor: '+JSON.stringify(String(r.d??'').slice(0,40))+')');
+  if(r.d!=null&&r.d!==''&&!date(r.d))return backupFail(prefix+'fecha del movimiento (valor no válido: '+JSON.stringify(String(r.d).slice(0,40))+')');
   if(!date(r.n))return backupFail(prefix+'próxima fecha');
  }
  for(const k of o.k||[]){const interval=Number(k.e),last=k.l==null||k.l===''?0:Number(k.l);if(!vehicles.has(String(k.v))||!text(k.t,200)||!k.t||!Number.isFinite(interval)||interval<=0||!Number.isFinite(last)||last<0)return backupFail('B08 · aviso por kilometraje');}
