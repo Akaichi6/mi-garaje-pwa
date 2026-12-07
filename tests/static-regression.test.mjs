@@ -46,5 +46,24 @@ assert.ok(app.includes("value=\"'+esc(v.id)+'\""), 'Los IDs de vehículo deben e
 assert.ok(app.includes("String(f.r).length>BACKUP_LIMITS.idChars||!safeId(f.r)"), 'Las referencias de adjuntos deben validarse cuando están presentes');
 assert.ok(app.includes("m.sourceDocId!==''&&!safeId(m.sourceDocId)"), 'La referencia opcional del documento en recordatorios debe validarse');
 
+
+const cspTag = index.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/i);
+assert.ok(cspTag, 'index.html debe declarar la CSP');
+const csp = Object.fromEntries(cspTag[1].split(';').map(part => part.trim()).filter(Boolean).map(part => {
+  const [name, ...values] = part.split(/\s+/);
+  return [name, values];
+}));
+assert.deepEqual(csp['default-src'], ["'self'"], 'La política debe restringir por defecto al mismo origen');
+assert.deepEqual(csp['object-src'], ["'none'"], 'La política debe bloquear objetos incrustados');
+assert.deepEqual(csp['frame-src'], ["'none'"], 'La política debe bloquear marcos');
+assert.deepEqual(csp['script-src'], ["'self'"], 'No debe permitirse JavaScript inline ni eval');
+assert.ok(csp['style-src']?.includes("'unsafe-inline'"), 'Los estilos inline dinámicos actuales requieren esta excepción documentada');
+assert.ok(csp['style-src']?.includes('https://fonts.googleapis.com'), 'Google Fonts debe permanecer permitido');
+assert.ok(csp['font-src']?.includes('https://fonts.gstatic.com'), 'Los archivos de Google Fonts deben permanecer permitidos');
+assert.ok(csp['img-src']?.includes('blob:') && csp['img-src']?.includes('data:'), 'Las previsualizaciones locales deben conservar blob: y data:');
+assert.ok(csp['connect-src']?.includes("'self'"), 'Las conexiones deben limitarse al mismo origen');
+assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(index), 'index.html no debe contener scripts inline');
+assert.ok(!/\son[a-z]+\s*=/i.test(index), 'index.html no debe contener manejadores de eventos inline');
+
 console.log('OK: coherencia PWA, ciclo IndexedDB, borrado recuperable y límites de importación.');
 console.log('Nota: estas son pruebas estáticas de regresión; no simulan IndexedDB real ni fallos del navegador.');
