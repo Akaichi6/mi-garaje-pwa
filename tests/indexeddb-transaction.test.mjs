@@ -130,7 +130,7 @@ function makeReplaceDatabase(mode = 'success') {
 
 async function loadReplace(db) {
   const context = { Promise, Error, dbFiles: () => Promise.resolve(db) };
-  vm.runInNewContext(replaceImplementation + '\\nglobalThis.replace = replaceFilesAtomically;', context);
+  vm.runInNewContext(replaceImplementation + '\nglobalThis.replace = replaceFilesAtomically;', context);
   return context.replace;
 }
 
