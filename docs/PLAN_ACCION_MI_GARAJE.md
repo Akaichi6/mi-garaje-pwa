@@ -848,3 +848,12 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - La retirada del bloqueo exige eliminarlo correctamente de ambos almacenes. Si cualquiera de las operaciones falla, se conserva la protección.
 - No se cambia el formato de las copias, los datos del garaje ni el esquema del almacén de adjuntos.
 - Pendiente: completar pruebas de integración de los fallos parciales y validar todos los pasos de GitHub Actions. No actualizar la PWA ni probar sobre los datos reales hasta completar esa validación.
+
+
+### Verificación adicional de compilación 79
+
+- Corregida una llamada que no esperaba la promesa de retirada del bloqueo durante la restauración. Ahora el resultado de limpiar ambos almacenes se espera antes de decidir si se mantiene el modo protegido.
+- Añadida protección también a los manejadores genéricos de `input/change` y al inicio del arrastre para reorganizar bloques; estas vías podían seguir activas aunque el clic principal estuviera bloqueado.
+- GitHub Actions run `47947609757`: todos los pasos del job `static-regression` finalizaron correctamente, incluida la prueba de restauración y recuperación.
+- Alcance de las pruebas: funciones reales de producción ejecutadas con dobles simulados de almacenamiento. No equivale todavía a una prueba en Chrome/Firefox reales ni confirma el comportamiento ante todos los fallos físicos del dispositivo.
+- La PWA no debe actualizarse hasta completar una última ejecución de CI tras estas comprobaciones y la revisión final de los archivos sincronizados.
