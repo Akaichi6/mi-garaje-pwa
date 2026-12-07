@@ -20,6 +20,9 @@ assert.ok(sw.includes(`app.js?v=${build}`), 'El Service Worker debe cachear el J
 assert.ok(app.includes("const RECOVERY_LOCK_KEY='garage-recovery-lock'"), 'Debe existir un marcador persistente de recuperación');
 assert.ok(app.includes('localStorage.getItem(RECOVERY_LOCK_KEY)'), 'El arranque debe detectar un bloqueo de recuperación pendiente');
 assert.ok(app.includes('function activateDataRecoveryProtection(reason)'), 'Debe existir el bloqueo global ante recuperación fallida');
+assert.ok(app.includes('const verifiedText=await readLocalBackup(handle)'), 'La copia interna debe releerse y descifrarse antes de considerarse válida');
+assert.ok(app.includes('let protectedCopy=false;'), 'La restauración debe exigir una copia preventiva');
+assert.ok(app.includes("No se pudo crear y verificar una copia preventiva"), 'La restauración debe cancelarse si no se verifica la copia preventiva');
 
 const dbOpen = app.slice(app.indexOf('function dbFiles()'), app.indexOf('function fileReq'));
 assert.ok(dbOpen.includes('req.onblocked='), 'La apertura de IndexedDB debe gestionar bloqueos');
