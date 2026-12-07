@@ -10,6 +10,7 @@ const helperStart = app.indexOf('function activateDataRecoveryProtection(');
 const helperEnd = app.indexOf('\n// Archivos adjuntos', helperStart);
 assert.ok(restoreStart >= 0 && restoreEnd > restoreStart, 'Debe localizarse restoreBackup de producción');
 assert.ok(helperStart >= 0 && helperEnd > helperStart, 'Debe localizarse el bloqueo de recuperación de producción');
+assert.ok(app.includes('if(!await clearRecoveryLock()){'), 'La restauración debe esperar el resultado asíncrono al retirar el bloqueo');
 const source = app.slice(helperStart, helperEnd) + '\n' + app.slice(restoreStart, restoreEnd);
 
 async function scenario({
