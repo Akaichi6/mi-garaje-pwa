@@ -707,3 +707,11 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se añade `tests/restoration-transaction.test.mjs` con escenarios simulados de éxito, fallo de localStorage, fallo de IndexedDB y fallo de rollback. El workflow ejecuta también esta prueba.
 - La simulación utiliza la función real `restoreBackup` y almacenes controlados; no accede al perfil local ni demuestra atomicidad física entre localStorage e IndexedDB. Sigue pendiente prueba real en navegador.
 - Se sincroniza la versión 4.7.42 / compilación 66 en app.js, index.html, manifest.json y Service Worker; caché `mi-garaje-shell-v66`, script `app.js?v=66`.
+
+
+### Corrección de la prueba de restauración
+
+- La primera ejecución de la nueva prueba detectó un error de sintaxis en el propio archivo de test (salto de línea escapado literalmente); las otras tres etapas del workflow sí pasaron.
+- Se corrigió el archivo de prueba sin modificar los datos ni la lógica de la aplicación.
+- Se añadió cobertura explícita para el fallo del segundo intento de escritura durante el rollback de localStorage.
+- Pendiente: verificar una nueva ejecución completa de GitHub Actions tras esta corrección.
