@@ -8,10 +8,10 @@ const end = app.indexOf('\nfunction impB()', start);
 assert.ok(start >= 0 && end > start, 'Debe localizarse restoreBackup de producción');
 const source = app.slice(start, end);
 
-async function scenario({ setFails = false, removeFails = false, replaceFails = false, backupFails = false } = {}) {
+async function scenario({ setFails = false, rollbackSetFails = false, removeFails = false, replaceFails = false } = {}) {
   const events = [];
   const original = JSON.stringify({ v: [{ id: 'old' }], r: [], k: [], m: [] });
-  const storage = { value: original, getItem() { return this.value; }, setItem(_key, value) { if (setFails) throw new Error('localStorage lleno'); this.value = value; }, removeItem() { if (removeFails) throw new Error('no se puede borrar'); this.value = null; } };
+  let writes = 0;\n  const storage = { value: original, getItem() { return this.value; }, setItem(_key, value) { writes++; if (setFails || (rollbackSetFails && writes > 1)) throw new Error('localStorage lleno'); this.value = value; }, removeItem() { if (removeFails) throw new Error('no se puede borrar'); this.value = null; } };
   const context = {
     Promise, Error, JSON, navigator: { storage: undefined }, dataRecoveryBlocked: false,
     S: { v: [{ id: 'old' }], r: [], k: [], m: [] },
@@ -21,7 +21,7 @@ async function scenario({ setFails = false, removeFails = false, replaceFails = 
     normalizeReminder: value => value,
     dataToBlob: async value => ({ blobData: value }),
     replaceFilesAtomically: async () => { events.push('replace'); if (replaceFails) throw new Error('IndexedDB no disponible'); },
-    createLocalBackup: async () => !backupFails,
+    createLocalBackup: async () => true,
     notifyReminderChange: () => events.push('notify'),
     closeM: () => events.push('close'),
     render: () => events.push('render'),
@@ -49,7 +49,7 @@ async function scenario({ setFails = false, removeFails = false, replaceFails = 
   assert.ok(result.events.includes('Copia restaurada correctamente'));
 }
 {
-  const result = await scenario({ replaceFails: true, removeFails: true });
+  const result = await scenario({ replaceFails: true, rollbackSetFails: true });
   assert.ok(result.events.some(x => String(x).includes('también la recuperación')), 'Debe advertir si falla también el rollback');
 }
 
