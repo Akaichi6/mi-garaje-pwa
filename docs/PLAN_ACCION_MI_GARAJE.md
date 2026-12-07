@@ -661,3 +661,10 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se mantiene Google Fonts como recurso externo de presentación. La app no muestra llamadas directas `fetch`/XHR a servicios externos en las rutas previamente revisadas; esto no sustituye una auditoría completa de dependencias/red.
 - Próxima tarea: migrar manejadores inline a delegación de eventos y estilos inline a clases/hojas CSS; después valorar CSP con `default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors` mediante cabecera HTTP del hosting y allowlist mínima para fuentes. GitHub Pages no permite configurar cabeceras HTTP personalizadas desde los archivos estáticos del repositorio; una meta CSP no puede aplicar todas las directivas de seguridad.
 - Estado de validación: revisión estática únicamente. No se han ejecutado pruebas dinámicas ni se ha probado CSP en navegador.
+
+
+## Build 64 — sincronización completada y verificada
+
+- La revisión de los archivos remotos confirma que `app.js` declara 4.7.40 / compilación 64; `index.html` muestra 4.7.40 / compilación 64 y carga `app.js?v=64`; `sw.js` utiliza `mi-garaje-shell-v64` y referencia `app.js?v=64`; `manifest.json` declara la versión 4.7.40.
+- Se completa la anotación documental de la sincronización. No se ha modificado el código de negocio, el esquema IndexedDB ni los datos locales.
+- Verificación realizada mediante lectura remota de los cinco archivos principales, incluidos sus SHA. Esto confirma coherencia en GitHub, pero no sustituye pruebas de instalación, activación del Service Worker ni ejecución real en navegador.
