@@ -3,18 +3,44 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
 const app = await readFile(new URL('../app.js', import.meta.url), 'utf8');
-const start = app.indexOf('async function restoreBackup(');
-const end = app.indexOf('\nfunction impB()', start);
-assert.ok(start >= 0 && end > start, 'Debe localizarse restoreBackup de producción');
-const source = app.slice(start, end);
+const restoreStart = app.indexOf('async function restoreBackup(');
+const restoreEnd = app.indexOf('\nfunction impB()', restoreStart);
+const helperStart = app.indexOf('function activateDataRecoveryProtection(');
+const helperEnd = app.indexOf('\n// Archivos adjuntos', helperStart);
+assert.ok(restoreStart >= 0 && restoreEnd > restoreStart, 'Debe localizarse restoreBackup de producción');
+assert.ok(helperStart >= 0 && helperEnd > helperStart, 'Debe localizarse el bloqueo de recuperación de producción');
+const source = app.slice(helperStart, helperEnd) + '\n' + app.slice(restoreStart, restoreEnd);
 
-async function scenario({ setFails = false, rollbackSetFails = false, removeFails = false, replaceFails = false, backupFails = false, initialNull = false } = {}) {
+async function scenario({
+  setFails = false, rollbackSetFails = false, removeFails = false,
+  replaceFails = false, backupFails = false, initialNull = false,
+  lockSetFails = false, lockRemoveFails = false
+} = {}) {
   const events = [];
   const original = initialNull ? null : JSON.stringify({ v: [{ id: 'old' }], r: [], k: [], m: [] });
-  let writes = 0;
-  const storage = { value: original, getItem() { return this.value; }, setItem(_key, value) { writes++; if (setFails || (rollbackSetFails && writes > 1)) throw new Error('localStorage lleno'); this.value = value; }, removeItem() { if (removeFails) throw new Error('no se puede borrar'); this.value = null; } };
+  const values = new Map();
+  if (original !== null) values.set('garage', original);
+  let garageWrites = 0;
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) {
+      if (key === 'garage') {
+        garageWrites++;
+        if (setFails || (rollbackSetFails && garageWrites > 1)) throw new Error('localStorage lleno');
+      }
+      if (key === 'garage-recovery-lock' && lockSetFails) throw new Error('no se puede activar el bloqueo');
+      values.set(key, String(value));
+    },
+    removeItem(key) {
+      if (key === 'garage' && removeFails) throw new Error('no se puede borrar');
+      if (key === 'garage-recovery-lock' && lockRemoveFails) throw new Error('no se puede retirar el bloqueo');
+      values.delete(key);
+    }
+  };
   const context = {
-    Promise, Error, JSON, navigator: { storage: backupFails ? { getDirectory: () => true } : undefined }, dataRecoveryBlocked: false,
+    Promise, Error, JSON, Date, String, navigator: { storage: backupFails ? { getDirectory: () => true } : undefined },
+    RECOVERY_LOCK_KEY: 'garage-recovery-lock',
+    dataRecoveryBlocked: false, dataRecoveryReason: '',
     S: { v: [{ id: 'old' }], r: [], k: [], m: [] },
     localStorage: storage,
     validBackup: () => true,
@@ -30,38 +56,68 @@ async function scenario({ setFails = false, rollbackSetFails = false, removeFail
   };
   vm.runInNewContext(source + '\nglobalThis.runRestore = restoreBackup;', context);
   await context.runRestore(JSON.stringify({ v: [{ id: 'new' }], r: [], k: [], m: [], attachments: [] }), true);
-  return { events, storage, state: context.S };
+  return {
+    events, values, state: context.S, blocked: context.dataRecoveryBlocked,
+    reason: context.dataRecoveryReason, garage: storage.getItem('garage'),
+    lock: storage.getItem('garage-recovery-lock'), garageWrites
+  };
 }
 
+const old = JSON.stringify({ v: [{ id: 'old' }], r: [], k: [], m: [] });
+
+{
+  const result = await scenario();
+  assert.equal(result.state.v[0].id, 'new', 'Solo debe cambiar memoria tras completar ambos almacenes');
+  assert.equal(result.lock, null, 'El bloqueo temporal se retira al completar la restauración');
+  assert.ok(result.events.includes('Copia restaurada correctamente'));
+}
 {
   const result = await scenario({ replaceFails: true });
-  assert.equal(result.storage.value, JSON.stringify({ v: [{ id: 'old' }], r: [], k: [], m: [] }), 'Si falla IndexedDB, localStorage debe volver al estado anterior');
-  assert.equal(result.state.v[0].id, 'old', 'El estado en memoria no debe cambiar si falla IndexedDB');
-  assert.ok(result.events.some(x => String(x).includes('datos principales se han recuperado')), 'Debe informar que el rollback sí se completó');
+  assert.equal(result.garage, old, 'Si falla IndexedDB, localStorage vuelve al estado anterior');
+  assert.equal(result.state.v[0].id, 'old');
+  assert.equal(result.lock, null, 'El bloqueo se retira tras un rollback confirmado');
+  assert.ok(result.events.some(x => String(x).includes('datos principales se han recuperado')));
+  assert.equal(result.blocked, false);
 }
 {
   const result = await scenario({ setFails: true });
   assert.equal(result.events.includes('replace'), false, 'No debe tocar IndexedDB si falla localStorage');
   assert.equal(result.state.v[0].id, 'old');
-}
-{
-  const result = await scenario();
-  assert.equal(result.state.v[0].id, 'new', 'Solo debe cambiar el estado en memoria tras completar ambos almacenes');
-  assert.ok(result.events.includes('Copia restaurada correctamente'));
+  assert.equal(result.lock, null);
 }
 {
   const result = await scenario({ replaceFails: true, rollbackSetFails: true });
-  assert.ok(result.events.some(x => String(x).includes('también la recuperación')), 'Debe advertir si falla también el rollback');
-}
-{
-  const result = await scenario({ backupFails: true });
-  assert.equal(result.storage.value, JSON.stringify({ v: [{ id: 'old' }], r: [], k: [], m: [] }), 'Si falla la copia preventiva no debe modificar localStorage');
-  assert.equal(result.events.includes('replace'), false, 'Si falla la copia preventiva no debe sustituir documentos');
+  assert.equal(result.blocked, true, 'Si también falla el rollback, debe activar el modo protegido');
+  assert.ok(result.lock, 'El marcador persistente debe quedar guardado');
+  assert.ok(result.events.some(x => String(x).includes('Protección de datos activada')));
+  assert.ok(result.events.some(x => String(x).includes('no se ha podido garantizar la recuperación')));
 }
 {
   const result = await scenario({ initialNull: true, replaceFails: true, removeFails: true });
-  assert.ok(result.events.some(x => String(x).includes('también la recuperación')), 'Debe advertir si no puede eliminar la clave creada durante el rollback');
+  assert.equal(result.blocked, true, 'Si no se puede retirar la clave creada durante el rollback, debe bloquearse');
+  assert.ok(result.lock);
+}
+{
+  const result = await scenario({ backupFails: true });
+  assert.equal(result.garage, null, 'Si falla la copia preventiva no debe modificar localStorage');
+  assert.equal(result.events.includes('replace'), false);
+  assert.equal(result.lock, null);
+}
+{
+  const result = await scenario({ lockSetFails: true });
+  assert.equal(result.garage, old, 'Si no puede activarse el bloqueo preventivo no debe tocar los datos');
+  assert.equal(result.events.includes('replace'), false);
+}
+{
+  const result = await scenario({ lockRemoveFails: true });
+  assert.equal(result.blocked, true, 'Si no puede retirarse el bloqueo tras restaurar, la app queda protegida');
+  assert.ok(result.lock);
+  assert.equal(result.state.v[0].id, 'new', 'Los datos restaurados no se revierten por un fallo al limpiar el marcador');
+}
+{
+  const bootGuard = app.slice(app.indexOf("const RECOVERY_LOCK_KEY="), app.indexOf("S.k=S.k||[];"));
+  assert.ok(bootGuard.includes("localStorage.getItem('garage-recovery-lock')"), 'Una recarga debe detectar el marcador y entrar en protección');
 }
 
-console.log('OK: restauración con éxito, fallo localStorage, fallo IndexedDB y fallo de rollback.');
-console.log('Alcance: funciones reales de restoreBackup con almacenamiento simulado; no se usa el perfil ni los datos del usuario.');
+console.log('OK: restauración, copia preventiva, rollback confirmado/fallido y bloqueo persistente.');
+console.log('Alcance: funciones reales de producción con localStorage/IndexedDB simulados; no se usa el perfil ni los datos del usuario.');
