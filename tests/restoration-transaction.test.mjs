@@ -226,7 +226,7 @@ console.log('Alcance: funciones reales de producción con localStorage/IndexedDB
       renderLocalBackups: async () => { events.push('render'); },
       toast: message => events.push(message)
     };
-    vm.runInNewContext(implementation + '\\nglobalThis.runDelete = deleteLocalBackup;', context);
+    vm.runInNewContext(implementation + '\nglobalThis.runDelete = deleteLocalBackup;', context);
     await context.runDelete('test-id');
     return events;
   }
