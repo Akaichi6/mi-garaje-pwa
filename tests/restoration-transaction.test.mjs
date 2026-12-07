@@ -54,9 +54,13 @@ async function scenario({
       return true;
     },
     clearRecoveryLockStores: async () => {
-      storage.removeItem('garage-recovery-lock');
-      recoveryLocks.delete('recovery');
-      return true;
+      let localCleared = false, dbCleared = false;
+      try { storage.removeItem('garage-recovery-lock'); localCleared = true; } catch (error) {}
+      try {
+        if (lockRemoveFails) throw new Error('No se puede retirar el marcador IndexedDB');
+        recoveryLocks.delete('recovery'); dbCleared = true;
+      } catch (error) {}
+      return localCleared && dbCleared;
     },
     validBackup: () => true,
     safeImage: value => value,
