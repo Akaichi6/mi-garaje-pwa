@@ -642,3 +642,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Cambio local en el lector de importación; no transmite archivos a servidores y no toca los registros existentes.
 - Sincronización 4.7.38 / compilación 62: HTML, JavaScript, manifiesto y Service Worker; caché `mi-garaje-shell-v62`, script `app.js?v=62`.
 - Validación realizada: comprobación estática de las condiciones de tamaño y límites de offsets. Pendiente prueba sintáctica, pruebas con archivos ZIP/DOCX/XLSX válidos y malformados y comprobación en navegador.
+
+
+## Build 63 — descompresión acotada y ficha imprimible (4.7.39)
+
+- La descompresión ZIP de DOCX/XLSX ahora consume el flujo por bloques y cancela la lectura tan pronto supera el límite de 30 MiB o el tamaño declarado, en vez de acumular primero el resultado completo en memoria.
+- Se comprueba que los XML de sharedStrings y de la hoja de Excel se puedan parsear antes de extraer celdas.
+- Se elimina la alternativa `document.write()` de la ficha imprimible. Si la descarga HTML falla, se informa al usuario sin abrir una ventana que escriba contenido HTML.
+- No se cambia el contenido de los historiales, vehículos, documentos ni copias. No se altera el formato de copia de seguridad.
+- Sincronización 4.7.39 / compilación 63 en HTML, JS, manifiesto y Service Worker; caché `mi-garaje-shell-v63`, script `app.js?v=63`.
+- Validación realizada: comprobación estática de los nuevos límites y ausencia de `document.write()` en app.js. Pendiente pruebas automatizadas con DOCX/XLSX reales y malformados, comprobación sintáctica y prueba en navegador.
