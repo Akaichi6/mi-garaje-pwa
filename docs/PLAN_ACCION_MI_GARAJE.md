@@ -678,3 +678,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - El borrado no se ejecuta si no se puede leer previamente el archivo. No se cambia el esquema IndexedDB ni el formato de copias.
 - Sincronización 4.7.41 / compilación 65: HTML, JS, manifiesto y Service Worker; caché `mi-garaje-shell-v65`, script `app.js?v=65`.
 - Validación: revisión estática del flujo y lectura posterior de los archivos remotos. Pendientes pruebas automatizadas de fallo IndexedDB/localStorage y prueba real en navegador.
+
+
+## Automatización de validaciones — build funcional 4.7.41 / compilación 65
+
+- Se añade `tests/static-regression.test.mjs` para comprobar coherencia de versión/caché PWA, gestión de bloqueo y cambio de versión de IndexedDB, transacciones de adjuntos, orden y recuperación del borrado de documentos, ausencia de `document.write()` y límites del lector ZIP.
+- Se añade `.github/workflows/validate.yml` para ejecutar `node --check app.js`, `node --check sw.js` y la batería de regresión en cada push a main, pull request y ejecución manual.
+- Primer intento detectó una aserción demasiado estricta en el HTML de cabecera; se corrigió la prueba para contemplar el elemento `small` anidado.
+- Ejecución GitHub Actions para commit `a98e588ca93f31fe96f512dcf6f105fe10222513`: **success**. Se han superado sintaxis JavaScript y todas las comprobaciones estáticas añadidas.
+- El despliegue de GitHub Pages estaba todavía en curso al documentar este resultado. Estas pruebas no simulan IndexedDB real, fallos de almacenamiento del navegador, ni validan la interfaz en Android; siguen pendientes pruebas dinámicas aisladas y en navegador.
+- Los tests usan únicamente archivos del repositorio y no acceden a datos locales de usuarios.
