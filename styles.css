@@ -283,3 +283,7 @@ select option{background:var(--cd);color:var(--tx)}
 
 /* El organizador no añade barras ni botones a las vistas: sus controles viven en Ajustes */
 .order-toolbar{display:none!important}
+
+
+/* Versión visible de la aplicación */
+.build-version{font:500 12px Barlow,sans-serif;color:var(--mu)}
