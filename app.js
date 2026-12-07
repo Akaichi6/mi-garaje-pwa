@@ -1090,7 +1090,7 @@ async function restoreBackup(txt,confirmed=false){
   }
   S=nextS;
   if(!await clearRecoveryLock()){
-   protect('La restauración terminó, pero no se pudo retirar el bloqueo preventivo. La aplicación permanecerá protegida para evitar escrituras posteriores.');
+   await protect('La restauración terminó, pero no se pudo retirar el bloqueo preventivo. La aplicación permanecerá protegida para evitar escrituras posteriores.');
    toast('Restauración completada, pero el bloqueo de seguridad no pudo retirarse. Protección de datos activada.');
    return;
   }
