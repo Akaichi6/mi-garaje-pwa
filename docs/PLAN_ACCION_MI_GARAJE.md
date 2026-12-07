@@ -756,3 +756,15 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se incrementa la versión a 4.7.45 / compilación 69 y se sincronizan index.html, app.js, sw.js y manifest.json.
 - Se mantienen los límites actuales de 10 MB por adjunto y la lista de MIME permitidos. No se cambia el formato de datos ni de copias.
 - Pendiente: validación funcional en Chrome Android/Firefox de previsualización, descarga, cierre del modal y navegación repetida; las pruebas Node simulan la API URL y no prueban el ciclo de vida del navegador real.
+
+
+## Integridad de adjuntos en copias — compilación 70 (4.7.46)
+
+- La validación de copias exige que el MIME de cada adjunto pertenezca a la lista admitida y coincida con la extensión: PNG/JPEG/WebP/GIF, PDF, DOC/DOCX, XLS/XLSX o TXT.
+- Se rechazan HTML/SVG, MIME no admitidos y discrepancias de extensión y MIME.
+- La lectura de Blob al crear copias comprueba que sea un Blob legible, no vacío, no superior a 10 MiB y con MIME permitido.
+- La creación de copia comprueba el máximo de 100 adjuntos y el máximo agregado de 40 MiB antes de serializarlos.
+- Se propagan los errores de lectura/aborto de FileReader; una copia incompleta no se considera creada.
+- Se corrige el campo appVersion del payload de copia a 4.7.46.
+- Se sincronizan app.js, index.html, sw.js y manifest.json. No se modifican registros ni adjuntos ya guardados.
+- Las pruebas de validBackup comprueban MIME y extensión; las guardas de Blob se comprueban mediante regresión de código. Queda pendiente simular FileReader/Blob y probar en navegador real.
