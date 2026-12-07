@@ -652,3 +652,12 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - No se cambia el contenido de los historiales, vehículos, documentos ni copias. No se altera el formato de copia de seguridad.
 - Sincronización 4.7.39 / compilación 63 en HTML, JS, manifiesto y Service Worker; caché `mi-garaje-shell-v63`, script `app.js?v=63`.
 - Validación realizada: comprobación estática de los nuevos límites y ausencia de `document.write()` en app.js. Pendiente pruebas automatizadas con DOCX/XLSX reales y malformados, comprobación sintáctica y prueba en navegador.
+
+
+## Revisión de CSP y coherencia de compilación — build 63
+
+- Se detectó y corrigió en `index.html` una etiqueta de cabecera que mostraba `4.7.39 · 59` mientras Ajustes, el JavaScript, el manifiesto y el Service Worker indicaban compilación 63. Se deja como `4.7.39 · compilación 63`. Corrección solo visual, sin cambio de versión ni de almacenamiento.
+- Revisión estática de `index.html` y `app.js`: no se encontraron `eval()`, `new Function`, URLs `javascript:` ni manejadores inline en el HTML estático. El HTML generado dinámicamente sí utiliza atributos inline como `onerror`, `onload` y `onclick`, además de estilos inline. Por ello, imponer ahora una CSP estricta mediante meta etiqueta rompería funcionalidades; no se añade una política incompleta o engañosa.
+- Se mantiene Google Fonts como recurso externo de presentación. La app no muestra llamadas directas `fetch`/XHR a servicios externos en las rutas previamente revisadas; esto no sustituye una auditoría completa de dependencias/red.
+- Próxima tarea: migrar manejadores inline a delegación de eventos y estilos inline a clases/hojas CSS; después valorar CSP con `default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors` mediante cabecera HTTP del hosting y allowlist mínima para fuentes. GitHub Pages no permite configurar cabeceras HTTP personalizadas desde los archivos estáticos del repositorio; una meta CSP no puede aplicar todas las directivas de seguridad.
+- Estado de validación: revisión estática únicamente. No se han ejecutado pruebas dinámicas ni se ha probado CSP en navegador.
