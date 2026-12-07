@@ -21,3 +21,5 @@ jobs:
         run: node tests/static-regression.test.mjs
       - name: Simular transacciones IndexedDB
         run: node tests/indexeddb-transaction.test.mjs
+      - name: Probar restauración y recuperación
+        run: node tests/restoration-transaction.test.mjs
