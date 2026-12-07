@@ -18,7 +18,7 @@ assert.equal(manifest.name, `Mi Garaje ${appVersion}`, 'El manifiesto debe coinc
 assert.ok(sw.includes(`mi-garaje-shell-v${build}`), 'El Service Worker debe tener caché de la compilación actual');
 assert.ok(sw.includes(`app.js?v=${build}`), 'El Service Worker debe cachear el JS actual');
 assert.ok(app.includes("const RECOVERY_LOCK_KEY='garage-recovery-lock'"), 'Debe existir un marcador persistente de recuperación');
-assert.ok(app.includes("localStorage.getItem('garage-recovery-lock')"), 'El arranque debe detectar un bloqueo de recuperación pendiente');
+assert.ok(app.includes('localStorage.getItem(RECOVERY_LOCK_KEY)'), 'El arranque debe detectar un bloqueo de recuperación pendiente');
 assert.ok(app.includes('function activateDataRecoveryProtection(reason)'), 'Debe existir el bloqueo global ante recuperación fallida');
 
 const dbOpen = app.slice(app.indexOf('function dbFiles()'), app.indexOf('function fileReq'));
