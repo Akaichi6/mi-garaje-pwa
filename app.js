@@ -1093,7 +1093,7 @@ function rS(){
  const dm=sm!=null?mc[sm]:null,dts=dm?TT.filter(t=>dm.p[t]>0):[];
  const detail=dm?'<div class="card"><div class="row"><b>'+MN[sm]+' '+yr+'</b><b>'+eur(dm.tot)+'</b></div>'+(dm.tot?'<div class="sb">'+dts.map(t=>'<i style="width:'+(dm.p[t]/dm.tot*100)+'%;background:'+tc(t)+'"></i>').join('')+'</div>'+dts.map(t=>'<div class="row" style="margin-top:6px"><span><i class="sw" style="background:'+tc(t)+'"></i>'+esc(t)+'</span><b>'+eur(dm.p[t])+'</b></div>').join(''):'<p class="mu" style="margin:6px 0 0">Sin gastos este mes</p>')+'</div>':'';
  const tp=grp(r=>r.t).map(x=>({...x,c:tc(x.l)})),tt=sum(l);
- const lt=l.filter(r=>+r.l>0).reduce((s,r)=>s+(+r.l),0),H=t=>'<h2 class="sec">'+t+'</h2>';
+ const lt=l.filter(r=>+r.l>0).reduce((s,r)=>s+(+r.l),0),H=t=>'<h2 class="sec">'+esc(t)+'</h2>';
  return vehicleFilterBar()+'<select data-ch="yr" style="margin-bottom:12px">'+ys.map(y=>'<option'+(y==yr?' selected':'')+'>'+esc(y)+'</option>').join('')+'</select>'
    +(gv?'':H('Gasto por vehículo · '+yr)+'<div class="card">'+bars(S.v.map(v=>({l:v.brand+' '+v.model,n:S.r.filter(r=>r.v==v.id&&r.d.slice(0,4)==yr).reduce((a,r)=>a+(+r.c||0),0)})).sort((a,b)=>b.n-a.n),(x,i)=>PAL[i%PAL.length])+'</div>')
   +'<div class="st"><div class="card"><b>'+eur(tt)+'</b><span class="mu">Total '+yr+'</span></div><div class="card"><b>'+eur(tt/12)+'</b><span class="mu">Media al mes</span></div></div>'
