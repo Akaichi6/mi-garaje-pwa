@@ -19,6 +19,12 @@ assert.ok(sw.includes(`mi-garaje-shell-v${build}`), 'El Service Worker debe tene
 assert.ok(sw.includes(`app.js?v=${build}`), 'El Service Worker debe cachear el JS actual');
 assert.ok(app.includes("const RECOVERY_LOCK_KEY='garage-recovery-lock'"), 'Debe existir un marcador persistente de recuperación');
 assert.ok(app.includes('localStorage.getItem(RECOVERY_LOCK_KEY)'), 'El arranque debe detectar un bloqueo de recuperación pendiente');
+assert.ok(app.includes("const RECOVERY_DB_NAME='MiGarajeRecovery1'"), 'El bloqueo debe tener un almacén IndexedDB independiente');
+assert.ok(app.includes("createObjectStore('locks',{keyPath:'id'})"), 'El almacén independiente debe guardar marcadores por ID');
+assert.ok(app.includes('async function verifyRecoveryLockAtStartup()'), 'El arranque debe verificar el bloqueo persistente antes de renderizar');
+assert.ok(app.includes('await verifyRecoveryLockAtStartup()'), 'La interfaz debe esperar la comprobación de recuperación');
+assert.ok(app.includes('await setRecoveryLock('), 'La restauración debe guardar el bloqueo redundante antes de modificar datos');
+assert.ok(app.includes('await clearRecoveryLockStores()'), 'La restauración debe retirar el bloqueo de ambos almacenes');
 assert.ok(app.includes('function activateDataRecoveryProtection(reason)'), 'Debe existir el bloqueo global ante recuperación fallida');
 assert.ok(app.includes('const verifiedText=await readLocalBackup(handle)'), 'La copia interna debe releerse y descifrarse antes de considerarse válida');
 assert.ok(app.includes('let protectedCopy=false;'), 'La restauración debe exigir una copia preventiva');
