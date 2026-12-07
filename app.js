@@ -29,7 +29,7 @@ const T=['Reparación','Mantenimiento','ITV','Seguro','Factura','Repostaje','Otr
 // Modelo de recordatorio independiente del historial. Mantener campos simples/serializables facilita su migración a Android.
 function normalizeReminder(x){return {id:String(x.id),v:String(x.v||''),type:String(x.type||'custom'),title:String(x.title||x.t||'Recordatorio'),dueDate:String(x.dueDate||x.date||''),dueKm:x.dueKm==null?'':String(x.dueKm),repeatUnit:String(x.repeatUnit||'none'),repeatEvery:Math.max(1,parseInt(x.repeatEvery,10)||1),leadDays:Math.max(0,parseInt(x.leadDays==null?30:x.leadDays,10)||0),leadKm:Math.max(0,parseInt(x.leadKm==null?1000:x.leadKm,10)||0),enabled:x.enabled!==false,notes:String(x.notes||''),createdAt:String(x.createdAt||new Date().toISOString()),updatedAt:String(x.updatedAt||new Date().toISOString()),lastCompletedAt:String(x.lastCompletedAt||''),sourceDocId:String(x.sourceDocId||'')}}
 let S={v:[],r:[],k:[],m:[]},view='i',cm=new Date(),sel='',fv='',fq='',ft='',vehiclePhotoDraft='';
-let dataRecoveryBlocked=false,dataRecoveryReason='';
+let dataRecoveryBlocked=true,dataRecoveryReason='Comprobando el estado de recuperación antes de habilitar la aplicación.',dataRecoveryLoadValid=false;
 const RECOVERY_LOCK_KEY='garage-recovery-lock';
 const RECOVERY_DB_NAME='MiGarajeRecovery1';
 let recoveryDB=null;
@@ -64,12 +64,12 @@ function recoveryLockWrite(record){
 }
 function recoveryLockRead(){
  return openRecoveryDB().then(db=>new Promise((resolve,reject)=>{
-  let tx,req;
+  let tx,req,value=null;
   try{tx=db.transaction('locks','readonly');req=tx.objectStore('locks').get('recovery')}
   catch(e){reject(e);return}
-  req.onsuccess=()=>{tx.__recoveryValue=req.result||null};
+  req.onsuccess=()=>{value=req.result||null};
   req.onerror=()=>{try{tx.abort()}catch(e){}};
-  tx.oncomplete=()=>resolve(tx.__recoveryValue||null);
+  tx.oncomplete=()=>resolve(value);
   tx.onerror=()=>reject(tx.error||new Error('No se pudo leer el registro de recuperación'));
   tx.onabort=()=>reject(tx.error||new Error('Se canceló la lectura del registro de recuperación'));
  }));
@@ -102,10 +102,20 @@ async function clearRecoveryLockStores(){
 }
 async function verifyRecoveryLockAtStartup(){
  const record=await recoveryLockRead();
- if(record){
+ let localRecord=null;
+ try{localRecord=localStorage.getItem(RECOVERY_LOCK_KEY)}catch(e){throw new Error('No se pudo consultar el bloqueo local')}
+ if(record||localRecord){
   dataRecoveryBlocked=true;
-  dataRecoveryReason='Se detectó una recuperación pendiente en el registro independiente de seguridad.';
+  dataRecoveryReason='Se detectó una recuperación pendiente en uno de los registros de seguridad.';
+  return;
  }
+ if(!dataRecoveryLoadValid){
+  dataRecoveryBlocked=true;
+  dataRecoveryReason='Los datos principales no han superado la validación inicial.';
+  return;
+ }
+ dataRecoveryBlocked=false;
+ dataRecoveryReason='';
 }
 const validStoredRecords=value=>Array.isArray(value)&&value.every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.id!=null&&String(x.id).length>0);
 try{
@@ -120,6 +130,7 @@ try{
    if(!raw||typeof raw!=='object'||Array.isArray(raw)||!validStoredRecords(raw.v)||!validStoredRecords(raw.r)||(raw.k!=null&&!validStoredRecords(raw.k))||(raw.m!=null&&!validStoredRecords(raw.m)))throw new Error('La estructura de los datos guardados no es válida');
    S={v:raw.v,r:raw.r,k:raw.k||[],m:(raw.m||[]).map(normalizeReminder)};
   }
+  dataRecoveryLoadValid=true;
  }
 }catch(e){
  dataRecoveryBlocked=true;
