@@ -13,7 +13,7 @@ const source = app.slice(helperStart, helperEnd) + '\n' + app.slice(restoreStart
 
 async function scenario({
   setFails = false, rollbackSetFails = false, removeFails = false,
-  replaceFails = false, backupFails = false, initialNull = false,
+  replaceFails = false, backupFails = false, storageUnavailable = false, initialNull = false,
   lockSetFails = false, lockRemoveFails = false
 } = {}) {
   const events = [];
@@ -38,7 +38,7 @@ async function scenario({
     }
   };
   const context = {
-    Promise, Error, JSON, Date, String, navigator: { storage: backupFails ? { getDirectory: () => true } : undefined },
+    Promise, Error, JSON, Date, String, navigator: { storage: storageUnavailable ? undefined : { getDirectory: () => true } },
     RECOVERY_LOCK_KEY: 'garage-recovery-lock',
     dataRecoveryBlocked: false, dataRecoveryReason: '',
     S: { v: [{ id: 'old' }], r: [], k: [], m: [] },
@@ -48,7 +48,7 @@ async function scenario({
     normalizeReminder: value => value,
     dataToBlob: async value => ({ blobData: value }),
     replaceFilesAtomically: async () => { events.push('replace'); if (replaceFails) throw new Error('IndexedDB no disponible'); },
-    createLocalBackup: async () => !backupFails,
+    createLocalBackup: async () => !backupFails && !storageUnavailable,
     notifyReminderChange: () => events.push('notify'),
     closeM: () => events.push('close'),
     render: () => events.push('render'),
@@ -100,6 +100,12 @@ const old = JSON.stringify({ v: [{ id: 'old' }], r: [], k: [], m: [] });
 {
   const result = await scenario({ backupFails: true });
   assert.equal(result.garage, old, 'Si falla la copia preventiva no debe modificar localStorage');
+  assert.equal(result.events.includes('replace'), false);
+  assert.equal(result.lock, null);
+}
+{
+  const result = await scenario({ storageUnavailable: true });
+  assert.equal(result.garage, old, 'Sin OPFS no se debe restaurar sin copia preventiva');
   assert.equal(result.events.includes('replace'), false);
   assert.equal(result.lock, null);
 }
