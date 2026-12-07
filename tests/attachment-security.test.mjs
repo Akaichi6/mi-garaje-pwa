@@ -140,3 +140,46 @@ assert.ok(app.includes('totalBytes>BACKUP_LIMITS.totalAttachmentBytes'), 'La cop
  assert.ok(!events.includes('view'),'No debe refrescar la vista como si el borrado hubiese terminado');
  console.log('OK: delD real restaura recordatorios en memoria y activa protección si falla el rollback.');
 }
+
+
+// delV de producción: si falla el rollback de documentos, los registros en memoria vuelven al estado previo.
+{
+ const source=await readFile(new URL('../app.js',import.meta.url),'utf8');
+ const start=source.indexOf('async function delV(id){');
+ const end=source.indexOf('\n// Importador local de historiales',start);
+ assert.ok(start>=0&&end>start,'Debe localizarse delV de producción');
+ const implementation=source.slice(start,end);
+ const events=[];
+ const vehicle={id:'vehicle-1',brand:'Ford',model:'Fusion'};
+ const movement={id:'movement-1',v:'vehicle-1'};
+ const reminder={id:'reminder-1',v:'vehicle-1'};
+ const file={id:'doc-1',v:'vehicle-1',blob:new Blob(['PDF'],{type:'application/pdf'})};
+ const context=vm.createContext({
+  Blob,Array,Date,String,Number,Math,
+  sure:()=>true,
+  allFiles:async()=>[file],
+  S:{v:[vehicle],r:[movement],k:[],m:[reminder]},
+  writeFilesAtomically:async operation=>{
+   events.push(operation);
+   if(operation.deleteIds)return;
+   throw new Error('Fallo simulado al recuperar documentos del vehículo');
+  },
+  save:()=>false,
+  activateDataRecoveryProtection:reason=>events.push({protected:reason}),
+  toast:message=>events.push(message),
+  gv:'',fv:'',
+  localStorage:{removeItem(){}},
+  closeM:()=>events.push('close'),
+  render:()=>events.push('render')
+ });
+ vm.runInContext(implementation+'\nglobalThis.runDeleteVehicle=delV;',context);
+ await context.runDeleteVehicle('vehicle-1');
+ assert.equal(context.S.v.length,1,'El vehículo debe restaurarse en memoria');
+ assert.equal(context.S.r.length,1,'Los movimientos deben restaurarse en memoria');
+ assert.equal(context.S.m.length,1,'Los recordatorios deben restaurarse en memoria');
+ assert.ok(events.some(x=>x&&x.deleteIds),'Debe intentar retirar los adjuntos antes de eliminar el vehículo');
+ assert.ok(events.some(x=>x&&x.put),'Debe intentar recuperar los adjuntos al fallar save');
+ assert.ok(events.some(x=>x&&x.protected),'Si falla la recuperación debe activar protección');
+ assert.ok(!events.includes('render'),'No debe redibujar como si el borrado hubiese concluido');
+ console.log('OK: delV real restaura registros en memoria y activa protección si falla el rollback de adjuntos.');
+}
