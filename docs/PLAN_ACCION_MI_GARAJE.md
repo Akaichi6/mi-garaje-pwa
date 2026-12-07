@@ -744,3 +744,15 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se añade comprobación automatizada para la presencia y directivas esenciales de la CSP, la ausencia de scripts inline y la ausencia de manejadores inline en index.html.
 - Alcance de validación: las pruebas de CI son estáticas y no sustituyen una prueba de navegación real con CSP activa en Chrome Android/Firefox. Queda pendiente comprobar impresión, imágenes, importación/exportación, OPFS, IndexedDB y navegación en navegador.
 - No se cambia el esquema de datos, localStorage, IndexedDB ni el formato de las copias.
+
+
+## Gestión de URL temporales de adjuntos — compilación 69 (4.7.45)
+
+- Se ha detectado que la vista de documentos creaba URL mediante URL.createObjectURL() sin conservar sus identificadores para revocarlas posteriormente.
+- Se añade un registro en memoria de las URL temporales creadas para las previsualizaciones y descargas de adjuntos.
+- Al reconstruir la lista de documentos y al cerrar el modal que contiene esa lista, se revocan las URL registradas mediante URL.revokeObjectURL() y se vacía el registro.
+- La revocación afecta únicamente a referencias temporales del navegador; no elimina ni modifica los Blob almacenados en IndexedDB.
+- Se añade una prueba aislada para comprobar registro, revocación de todas las URL y liberación idempotente.
+- Se incrementa la versión a 4.7.45 / compilación 69 y se sincronizan index.html, app.js, sw.js y manifest.json.
+- Se mantienen los límites actuales de 10 MB por adjunto y la lista de MIME permitidos. No se cambia el formato de datos ni de copias.
+- Pendiente: validación funcional en Chrome Android/Firefox de previsualización, descarga, cierre del modal y navegación repetida; las pruebas Node simulan la API URL y no prueban el ciclo de vida del navegador real.
