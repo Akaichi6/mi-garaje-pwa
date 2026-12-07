@@ -857,3 +857,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - GitHub Actions run `47947609757`: todos los pasos del job `static-regression` finalizaron correctamente, incluida la prueba de restauración y recuperación.
 - Alcance de las pruebas: funciones reales de producción ejecutadas con dobles simulados de almacenamiento. No equivale todavía a una prueba en Chrome/Firefox reales ni confirma el comportamiento ante todos los fallos físicos del dispositivo.
 - La PWA no debe actualizarse hasta completar una última ejecución de CI tras estas comprobaciones y la revisión final de los archivos sincronizados.
+
+
+### Prueba específica del almacén de recuperación — compilación 79
+
+- Se añade `tests/recovery-lock.test.mjs`, que extrae y ejecuta los helpers reales de producción para abrir, escribir, leer y borrar el marcador `MiGarajeRecovery1`.
+- El doble de IndexedDB permite probar persistencia entre dos instancias y fallos simulados de apertura, escritura y borrado.
+- Casos cubiertos: detección del marcador tras recrear la instancia; desbloqueo solo tras retirar ambos marcadores; fallos de escritura local/IndexedDB; fallos de borrado conservando el marcador residual; e imposibilidad de abrir IndexedDB manteniendo el bloqueo.
+- El nuevo test está incorporado al workflow de GitHub Actions y ha superado la ejecución `47948371857`.
+- La simulación no equivale a una prueba en Chrome o Firefox reales; esa validación sigue pendiente.
+- Se sincroniza el comentario de versión del Service Worker con la compilación 79. No cambia su lógica de caché ni el comportamiento de los datos.
