@@ -18,6 +18,7 @@ async function scenario({
   lockSetFails = false, lockRemoveFails = false
 } = {}) {
   const events = [];
+  const recoveryLocks = new Map();
   const original = initialNull ? null : JSON.stringify({ v: [{ id: 'old' }], r: [], k: [], m: [] });
   const values = new Map();
   if (original !== null) values.set('garage', original);
@@ -44,6 +45,19 @@ async function scenario({
     dataRecoveryBlocked: false, dataRecoveryReason: '',
     S: { v: [{ id: 'old' }], r: [], k: [], m: [] },
     localStorage: storage,
+    recoveryLockWrite: async record => { recoveryLocks.set(record.id, record); },
+    recoveryLockDelete: async () => { recoveryLocks.delete('recovery'); },
+    setRecoveryLock: async (reason, state) => {
+      const record = { id: 'recovery', state, reason, createdAt: new Date().toISOString() };
+      storage.setItem('garage-recovery-lock', JSON.stringify(record));
+      recoveryLocks.set('recovery', record);
+      return true;
+    },
+    clearRecoveryLockStores: async () => {
+      storage.removeItem('garage-recovery-lock');
+      recoveryLocks.delete('recovery');
+      return true;
+    },
     validBackup: () => true,
     safeImage: value => value,
     normalizeReminder: value => value,
@@ -60,7 +74,7 @@ async function scenario({
   return {
     events, values, state: context.S, blocked: context.dataRecoveryBlocked,
     reason: context.dataRecoveryReason, garage: storage.getItem('garage'),
-    lock: storage.getItem('garage-recovery-lock'), garageWrites
+    lock: storage.getItem('garage-recovery-lock'), recoveryLock: recoveryLocks.get('recovery')||null, garageWrites
   };
 }
 
@@ -70,6 +84,7 @@ const old = JSON.stringify({ v: [{ id: 'old' }], r: [], k: [], m: [] });
   const result = await scenario();
   assert.equal(result.state.v[0].id, 'new', 'Solo debe cambiar memoria tras completar ambos almacenes');
   assert.equal(result.lock, null, 'El bloqueo temporal se retira al completar la restauración');
+  assert.equal(result.recoveryLock, null, 'El marcador IndexedDB también se retira tras restaurar');
   assert.ok(result.events.includes('Copia restaurada correctamente'));
 }
 {
@@ -77,6 +92,7 @@ const old = JSON.stringify({ v: [{ id: 'old' }], r: [], k: [], m: [] });
   assert.equal(result.garage, old, 'Si falla IndexedDB, localStorage vuelve al estado anterior');
   assert.equal(result.state.v[0].id, 'old');
   assert.equal(result.lock, null, 'El bloqueo se retira tras un rollback confirmado');
+  assert.equal(result.recoveryLock, null, 'El marcador IndexedDB se retira tras un rollback confirmado');
   assert.ok(result.events.some(x => String(x).includes('datos principales se han recuperado')));
   assert.equal(result.blocked, false);
 }
@@ -97,6 +113,7 @@ const old = JSON.stringify({ v: [{ id: 'old' }], r: [], k: [], m: [] });
   const result = await scenario({ initialNull: true, replaceFails: true, removeFails: true });
   assert.equal(result.blocked, true, 'Si no se puede retirar la clave creada durante el rollback, debe bloquearse');
   assert.ok(result.lock);
+  assert.ok(result.recoveryLock, 'El marcador de IndexedDB debe permanecer al fallar la limpieza');
 }
 {
   const result = await scenario({ backupFails: true });
