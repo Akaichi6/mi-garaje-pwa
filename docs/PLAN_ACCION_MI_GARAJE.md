@@ -917,3 +917,17 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - GitHub Actions run `48025439105`: todos los pasos del job `static-regression` finalizaron correctamente. Chromium y Firefox superaron las pruebas con IndexedDB real.
 - Los perfiles de ambos navegadores son temporales y aislados. No se usan los datos ni el perfil del navegador del usuario.
 - Alcance pendiente: validación funcional en Chrome Android del dispositivo del usuario, y comprobación manual de operaciones habituales con una copia aislada. No declarar la compilación validada en dispositivo ni pedir actualización todavía.
+
+
+
+### Restauración interrumpida — pruebas de compilación 80
+
+- Se añade `tests/recovery-interruption.test.mjs`, que ejecuta la función real `restoreBackup` y la comprobación real `verifyRecoveryLockAtStartup` con almacenes aislados.
+- El escenario interrumpe la restauración después de escribir el nuevo estado principal y antes de terminar la sustitución de adjuntos. Simula un cierre abrupto sin ejecutar rollback ni limpieza.
+- Resultado: los marcadores de protección local e IndexedDB permanecen; una nueva instancia detecta el bloqueo y no habilita la aplicación ni modifica el estado intermedio.
+- Se integra la prueba en `.github/workflows/validate.yml`.
+- GitHub Actions run `48026053376`: 14 pasos completados correctamente, incluyendo la prueba nueva, Chromium headless e IndexedDB nativo y Firefox headless e IndexedDB nativo.
+- Alcance: se demuestra el cierre seguro tras una interrupción; **no** se demuestra recuperación automática del estado anterior.
+- Hallazgo pendiente: `createLocalBackup(true)` devuelve únicamente un booleano y el marcador de recuperación no registra el identificador de la copia preventiva. Por tanto, al reiniciar no existe una asociación inequívoca entre una restauración interrumpida y su copia preventiva.
+- Próximo trabajo: diseñar un diario transaccional persistente que vincule la operación con la copia preventiva verificada y permita una recuperación explícita, validada e idempotente. No ejecutar recuperación automática ni retirar marcadores si no se puede demostrar la integridad de la copia y la coherencia de los dos almacenes.
+- No se incrementa la versión de la PWA en esta fase y no se solicita actualizar el dispositivo. Las pruebas utilizan perfiles y almacenes aislados.
