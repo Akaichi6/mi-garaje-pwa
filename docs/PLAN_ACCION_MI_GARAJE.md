@@ -1039,3 +1039,10 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - El commit de este cambio es `9b90850a3794ea8af98d26055af8a389da3bdcf8`. Pendiente confirmar la ejecución CI disparada por este commit.
 - Esta fijación mejora reproducibilidad, pero no equivale a verificar criptográficamente cada dependencia transitiva de npm ni a una auditoría completa de la cadena de suministro. Se mantiene como trabajo futuro evaluar lockfile dedicado para herramientas de CI y revisión de permisos/acciones de Pages.
 - No se modificó app.js, no se cambió la versión de la PWA y no se tocaron datos reales.
+
+#### Aclaración de verificación del pin de checkout
+
+- La primera ejecución tras fijar checkout quedó sin jobs por un problema de formato en el comentario YAML que acompañaba la referencia; no fue un fallo de la acción ni de las pruebas de la aplicación.
+- Corregido el formato, la ejecución `48046167675` reconoció el job y superó todos los pasos hasta la instalación de Firefox. La referencia SHA de checkout fue aceptada por GitHub Actions.
+- La referencia SHA se mantiene fijada en el workflow. Playwright permanece fijado a `1.65.2`.
+- No se considera completada la validación final de este cambio hasta que termine la ejecución asociada al commit `81900adc82e7e61d035a7d0422e5bca6fa4ff03f`.
