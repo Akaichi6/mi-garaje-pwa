@@ -26,10 +26,10 @@ const url = `http://127.0.0.1:${address.port}/tests/recovery-lock-browser.html`;
 try {
   const result = spawnSync(chrome, [
     '--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage',
-    '--disable-background-networking','--disable-default-apps','--no-first-run',
+    '--disable-background-networking','--disable-default-apps','--disable-extensions','--disable-sync','--no-first-run',
     '--user-data-dir=/tmp/mi-garaje-recovery-browser-test',
-    '--virtual-time-budget=20000','--dump-dom',url
-  ], { encoding:'utf8', timeout:45000, maxBuffer:12*1024*1024 });
+    '--timeout=15000','--dump-dom',url
+  ], { encoding:'utf8', timeout:35000, maxBuffer:12*1024*1024 });
   assert.equal(result.error, undefined, result.error?.message);
   assert.equal(result.status, 0, (result.stderr || result.stdout || 'Chromium terminó con error').slice(-5000));
   assert.match(result.stdout, /BROWSER_TEST_PASS/, 'La prueba real de navegador no terminó correctamente. Salida: ' + result.stdout.slice(-6000));
