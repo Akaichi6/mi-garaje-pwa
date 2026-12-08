@@ -1008,3 +1008,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - No se ha confirmado una ruta XSS explotable en los puntos revisados. Esto es una revisión estática focalizada, no una auditoría exhaustiva de todos los flujos ni una prueba dinámica con payloads en navegador.
 - Próximo trabajo: ampliar la revisión a todas las funciones que generan fragmentos HTML (incluidas rec(), kr(), row(), backupPreview() y plantillas de impresión), añadir payloads de prueba para comillas, etiquetas, atributos y esquemas URL, y revisar las fuentes de datos importadas.
 - No se ha modificado la lógica de negocio ni los datos del usuario durante esta revisión.
+
+### Pruebas XSS sobre copias externas — 8 diciembre 2026
+
+- Se añade tests/security-backup-xss.test.mjs, que ejecuta las funciones reales validBackup() y backupPreview() en un contexto VM aislado.
+- La prueba utiliza payloads de marcado/SVG en marca, notas, recordatorios y metadatos de adjuntos. Confirma que el validador los trata como texto sujeto a límites y que el resumen de importación no refleja esos campos.
+- Se comprueba también que un adjunto HTML con MIME text/html no puede entrar como documento permitido; el validador exige una combinación MIME/extensión de la lista admitida.
+- La prueba queda integrada en .github/workflows/validate.yml como paso independiente.
+- En la ejecución 48044719610, la prueba XSS del renderizado y la prueba XSS de copias importadas pasaron, junto con las pruebas anteriores. En el momento de registrar esta nota, Chromium había terminado correctamente y Firefox seguía instalándose/pendiente; no se declara cerrada la batería completa hasta que termine.
+- Alcance: pruebas unitarias de funciones reales en VM, no análisis antivirus ni prueba dinámica de todos los flujos de importación en navegador. Los formatos permitidos pueden contener documentos con contenido activo propio; la política de MIME no sustituye un análisis antimalware.
+- No se modificaron datos reales ni se incrementó la versión de la PWA.
