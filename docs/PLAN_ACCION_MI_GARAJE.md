@@ -1155,3 +1155,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Las previsualizaciones de importación escapan nombre de archivo, tipo, fecha, kilometraje y descripción. Los resúmenes de copias se generan desde `backupPreview()` tras validación y descifrado; los campos libres del backup no se muestran como HTML.
 - Los usos de `innerHTML` para limpiar contenedores, insertar controles internos y renderizar plantillas siguen requiriendo pruebas de regresión cuando se añadan nuevas vistas. La revisión es estática y focalizada; no demuestra ausencia universal de XSS ni sustituye pruebas dinámicas en todos los navegadores.
 - No se modificó código funcional ni datos del usuario en esta revisión.
+
+
+### Reproducibilidad del entorno de CI — 8 diciembre 2026
+
+- Se actualizó `.github/workflows/validate.yml` para usar el runner fijo `ubuntu-24.04` en lugar de `ubuntu-latest`, evitando que el alias móvil cambie silenciosamente de versión de Ubuntu.
+- Se añadió `actions/setup-node` fijado al SHA completo verificado de la etiqueta v4.4.0 (`49933ea5288caeca8642d1e84afbd3f7d6820020`) y se fijó Node.js `22.16.0`.
+- `actions/checkout` continúa fijado a SHA completo y Playwright continúa fijado a `1.65.2`; la instalación sigue siendo temporal y no añade dependencias a la PWA.
+- El cambio se registró en el commit `6f9c558eb59f8b47d31b8bc65b81df7d3a1dca8a`. En el momento de esta anotación, los workflows de validación y Pages estaban en ejecución; no se da por superada la comprobación hasta que GitHub informe de su conclusión.
+- La cadena todavía no es completamente reproducible: no existe lockfile dedicado para Playwright y sus dependencias transitivas, ni se ha fijado explícitamente la versión descargada de Firefox/Chromium ni las versiones de paquetes del sistema instalados por `--with-deps`. No se añade un lockfile improvisado ni se cambia el mecanismo de publicación sin verificar primero la solución completa.
+- El cambio afecta al entorno CI, no al código funcional, la compilación, el esquema de datos ni el almacenamiento local de los usuarios.
