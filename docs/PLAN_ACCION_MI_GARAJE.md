@@ -1083,3 +1083,16 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Validación completa del commit `92e393473f0686ac32250e9e5ca14ae92ec04ecd`: run `48049186696`, éxito. Incluye nueva prueba offline, prueba multi-pestaña, prueba de actualización del worker, regresiones existentes y pruebas IndexedDB nativo en Chromium y Firefox.
 - Publicación GitHub Pages del mismo commit: run `48049185965`, éxito.
 - Estas son pruebas automatizadas simuladas del Service Worker, no una prueba de desconexión física en Chrome/Android. No se ha modificado el número de compilación ni se ha pedido actualizar la PWA.
+
+
+### Revisión adicional de renderizado, enlaces y recursos externos — 8 diciembre 2026
+
+- Revisión estática adicional de los puntos de inserción HTML de `app.js`, incluidos `modal()`, renderizado de registros, vistas de vehículos, adjuntos, previsualización de importaciones, diagnóstico de documentos, listado de copias locales, resumen de restauración y ficha imprimible.
+- Los datos de usuario que aparecen en las vistas revisadas se insertan mediante `esc()` o se limitan a valores generados internamente. La previsualización de una copia muestra únicamente recuentos y tamaño agregado; no refleja directamente nombres, notas ni otros campos importados.
+- `safeImage()` acepta exclusivamente imágenes rasterizadas PNG/JPEG/WebP/GIF en formato Base64 `data:image`. Los adjuntos se convierten en URLs `blob:` después de filtrar su MIME y las URLs temporales se revocan al liberar la vista.
+- Los enlaces de descarga de adjuntos apuntan a URLs `blob:` creadas localmente y usan el atributo `download`; no se localizaron enlaces de navegación externa `target="_blank"` en los puntos revisados. La ficha exportada como HTML escapa los campos de vehículo e historial antes de construir el documento.
+- La política CSP en `index.html` limita scripts a `self`, conexiones a `self`, bloquea objetos y frames, y limita imágenes a `self`, `data:` y `blob:`. Las fuentes tipográficas siguen cargándose desde Google Fonts: la solicitud externa puede revelar IP y metadatos técnicos de conexión, aunque no se ha observado envío de datos del garaje. Alojar las fuentes localmente queda como mejora opcional, condicionada a preservar tipografía y diseño.
+- El workflow de validación declara `permissions: contents: read`, fija `actions/checkout` a un SHA completo y fija Playwright a `1.65.2`. La instalación temporal de Playwright no usa un lockfile dedicado; las dependencias transitivas y la instalación del navegador aún no quedan fijadas mediante un manifiesto de CI reproducible. Se mantiene como mejora de cadena de suministro.
+- No se ha podido confirmar desde la configuración versionada la política de permisos de despliegue de GitHub Pages; el despliegue se ha verificado mediante las ejecuciones de Pages ya registradas, pero no se presume una configuración de permisos que no está en el repositorio.
+- Alcance: revisión estática del código y configuración versionados. No equivale a captura de tráfico en un dispositivo real, análisis de documentos potencialmente maliciosos, auditoría de extensiones del navegador ni prueba dinámica exhaustiva.
+- No se modificó `app.js`, `sw.js`, la versión de la PWA ni ningún dato del usuario. No se ha solicitado actualizar la aplicación.
