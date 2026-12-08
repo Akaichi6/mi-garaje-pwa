@@ -223,7 +223,9 @@ async function activateDataRecoveryProtection(reason){
  let localPrevious=null,dbPrevious=null;
  try{const raw=localStorage.getItem(RECOVERY_LOCK_KEY);if(raw)localPrevious=JSON.parse(raw)}catch(e){}
  try{dbPrevious=await recoveryLockRead()}catch(e){}
- const candidates=[localPrevious&&localPrevious.backupId,dbPrevious&&dbPrevious.backupId,...(Array.isArray(localPrevious&&localPrevious.backupIds)?localPrevious.backupIds:[]),...(Array.isArray(dbPrevious&&dbPrevious.backupIds)?dbPrevious.backupIds:[])].filter(id=>typeof id==='string'&&id);
+ let journalPrevious=null;
+ try{journalPrevious=await recoveryJournalRead()}catch(e){}
+ const candidates=[localPrevious&&localPrevious.backupId,dbPrevious&&dbPrevious.backupId,journalPrevious&&journalPrevious.backupId,...(Array.isArray(localPrevious&&localPrevious.backupIds)?localPrevious.backupIds:[]),...(Array.isArray(dbPrevious&&dbPrevious.backupIds)?dbPrevious.backupIds:[])].filter(id=>typeof id==='string'&&id);
  const backupIds=[...new Set(candidates)];
  const backupId=backupIds.length===1?backupIds[0]:'';
  const record={id:'recovery',state:'recovery-required',reason:recoveryReason,createdAt:new Date().toISOString(),backupId,backupIds};
@@ -1156,8 +1158,11 @@ async function restoreBackup(txt,confirmed=false){
   }
   try{localStorage.setItem('garage',JSON.stringify(nextS));storageChanged=true;await writeRecoveryJournal(protectedCopy.id,'main-written',{attachmentCount:attachments.length})}
   catch(storageError){
-   if(!await clearRecoveryLock())await protect('No se pudo iniciar la restauración ni retirar el bloqueo preventivo. Conserva este dispositivo y las copias de seguridad.');
-   toast('No se pudo preparar el almacenamiento principal. No se ha restaurado nada.');
+   const rolledBack=storageChanged?rollbackMainStorage():true;
+   const lockCleared=rolledBack?await clearRecoveryLock():false;
+   if(!rolledBack)await protect('Falló la escritura del diario y no se pudo recuperar el almacenamiento principal. Conserva la copia preventiva y no borres los datos.');
+   else if(!lockCleared)await protect('No se pudo retirar el diario o el bloqueo tras cancelar la restauración. La aplicación permanecerá protegida.');
+   toast(rolledBack&&lockCleared?'No se pudo preparar el almacenamiento principal. Los datos anteriores se han conservado.':'ATENCIÓN: la restauración se ha interrumpido y la aplicación permanece protegida. Conserva tus copias.');
    return;
   }
   try{await replaceFilesAtomically(attachments);await writeRecoveryJournal(protectedCopy.id,'attachments-written',{attachmentCount:attachments.length})}
