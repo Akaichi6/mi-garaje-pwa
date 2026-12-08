@@ -61,15 +61,15 @@ try {
       else item.resolve(message.result);
     }
   });
-  const send=(method,params={})=>new Promise((resolveCommand,rejectCommand)=>{
+  const send=(method,params={},sessionId)=>new Promise((resolveCommand,rejectCommand)=>{
     const id=++nextId;pending.set(id,{resolve:resolveCommand,reject:rejectCommand});
-    socket.send(JSON.stringify({id,method,params}));
+    socket.send(JSON.stringify({id,method,params,...(sessionId?{sessionId}:{})}));
   });
   const target=await send('Target.createTarget',{url});
   const attached=await send('Target.attachToTarget',{targetId:target.targetId,flatten:true});
   const sessionId=attached.sessionId;
   const evaluate=async expression=>{
-    const result=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true},{sessionId});
+    const result=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true},sessionId);
     if(result.exceptionDetails)throw new Error(result.exceptionDetails.text||'Error JavaScript en Chromium');
     return result.result?.value;
   };
