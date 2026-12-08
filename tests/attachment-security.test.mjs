@@ -105,6 +105,38 @@ assert.ok(app.includes('totalBytes>BACKUP_LIMITS.totalAttachmentBytes'), 'La cop
 }
 
 
+// loadVehiclePhoto de producción: solo formatos rasterizados admitidos y tamaño acotado.
+{
+ const source=await readFile(new URL('../app.js',import.meta.url),'utf8');
+ const start=source.indexOf('function loadVehiclePhoto(file){');
+ const end=source.indexOf('\\nfunction saveV',start);
+ assert.ok(start>=0&&end>start,'Debe localizarse loadVehiclePhoto');
+ const implementation=source.slice(start,end);
+ const events=[];
+ const context=vm.createContext({
+  String,Number,Math,
+  toast:message=>events.push(message),
+  FileReader:function(){events.push('reader-created')}
+ });
+ vm.runInContext(implementation+String.fromCharCode(10)+'globalThis.loadPhoto=loadVehiclePhoto;',context);
+ context.loadPhoto({type:'image/svg+xml',size:128});
+ assert.equal(events.length,1,'SVG debe rechazarse antes de leer el archivo');
+ assert.match(String(events[0]),/Formato de imagen no permitido/i);
+ events.length=0;
+ context.loadPhoto({type:'image/png',size:0});
+ assert.equal(events.length,1,'Una imagen vacía debe rechazarse antes de leerla');
+ assert.match(String(events[0]),/más de 0 bytes/i);
+ events.length=0;
+ context.loadPhoto({type:'image/png',size:10*1024*1024+1});
+ assert.equal(events.length,1,'Una imagen superior al límite debe rechazarse');
+ assert.match(String(events[0]),/10 MB/i);
+ events.length=0;
+ context.loadPhoto({type:'image/jpeg',size:128});
+ assert.deepEqual(events,['reader-created'],'Una imagen JPEG válida debe iniciar la lectura');
+ console.log('OK: loadVehiclePhoto real limita formatos, rechaza SVG/archivos vacíos y aplica máximo de 10 MB.');
+}
+
+
 // saveD de producción: rechaza archivos vacíos antes de escribir en IndexedDB.
 {
  const source=await readFile(new URL('../app.js',import.meta.url),'utf8');
