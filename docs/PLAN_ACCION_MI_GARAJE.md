@@ -1046,3 +1046,14 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Corregido el formato, la ejecución `48046167675` reconoció el job y superó todos los pasos hasta la instalación de Firefox. La referencia SHA de checkout fue aceptada por GitHub Actions.
 - La referencia SHA se mantiene fijada en el workflow. Playwright permanece fijado a `1.65.2`.
 - No se considera completada la validación final de este cambio hasta que termine la ejecución asociada al commit `81900adc82e7e61d035a7d0422e5bca6fa4ff03f`.
+
+### Actualización de PWA bajo confirmación del usuario — 8 diciembre 2026
+
+- Hallazgo: `sw.js` ejecutaba `self.skipWaiting()` al terminar cada instalación. Esto activaba una versión nueva sin esperar al botón «Actualizar ahora» de la interfaz y podía provocar un cambio de controlador y recarga mientras el usuario trabajaba.
+- Corrección: se elimina la activación automática durante `install`. El Service Worker nuevo permanece en espera cuando ya existe una versión controladora.
+- Se añade un listener de mensajes que acepta únicamente `{type: 'SKIP_WAITING'}`; la interfaz ya envía ese mensaje desde la acción explícita «Actualizar ahora».
+- Se añade `tests/service-worker-update.test.mjs`: simula el ciclo install/message/activate, comprueba que la instalación no llama a `skipWaiting`, que los mensajes distintos no activan la versión y que la confirmación sí lo hace. También verifica que la limpieza de caché se limita a versiones antiguas con el prefijo de Mi Garaje y que no se llama a borrado de almacenamiento de usuario.
+- La prueba se integra en `.github/workflows/validate.yml`.
+- El cambio no toca `app.js`, el esquema de datos, localStorage, IndexedDB, OPFS, copias ni documentos.
+- Pendiente: confirmar CI completo y despliegue de Pages. La prueba automatizada no sustituye la comprobación real en Chrome Android de que el aviso aparece y la recarga solo sucede tras pulsar el botón.
+- No se incrementa el número de compilación de la PWA ni se solicita actualizar el dispositivo hasta cerrar las validaciones.
