@@ -19,7 +19,9 @@ jobs:
       - name: Comprobar sintaxis JavaScript
         run: node --check app.js && node --check sw.js
       - name: Comprobar sintaxis de pruebas
-        run: node --check tests/indexeddb-transaction.test.mjs && node --check tests/restoration-transaction.test.mjs && node --check tests/recovery-guided.test.mjs && node --check tests/recovery-cross-tab.test.mjs && node --check tests/security-xss-rendering.test.mjs && node --check tests/security-backup-xss.test.mjs
+        run: node --check tests/indexeddb-transaction.test.mjs && node --check tests/restoration-transaction.test.mjs && node --check tests/recovery-guided.test.mjs && node --check tests/recovery-cross-tab.test.mjs && node --check tests/security-xss-rendering.test.mjs && node --check tests/security-backup-xss.test.mjs && node --check tests/service-worker-update.test.mjs
+      - name: Probar actualización segura del Service Worker
+        run: node tests/service-worker-update.test.mjs
       - name: Probar validación de identificadores en copias
         run: node --check tests/backup-id-validation.test.mjs && node tests/backup-id-validation.test.mjs
       - name: Probar seguridad de adjuntos y MIME
