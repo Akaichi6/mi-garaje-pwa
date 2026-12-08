@@ -222,7 +222,22 @@ S.k=S.k||[];
 let persistedStateSnapshot=dataRecoveryBlocked?'':JSON.stringify(S);
 const $=s=>document.querySelector(s);
 const safeImage=value=>{const v=String(value||'');return /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(v)?v:'';};
-const save=()=>{if(dataRecoveryBlocked){toast('Protección de datos activa: no se permite sobrescribir el almacenamiento.');return false}try{const serialized=JSON.stringify(S);localStorage.setItem('garage',serialized);persistedStateSnapshot=serialized;return true}catch(e){try{if(persistedStateSnapshot)S=JSON.parse(persistedStateSnapshot)}catch(rollbackError){dataRecoveryBlocked=true;dataRecoveryReason='Ha fallado el guardado y no se ha podido recuperar el último estado confirmado en memoria.'}toast('No se pudieron guardar los datos. Se ha conservado el último estado guardado; libera espacio o revisa el almacenamiento antes de volver a intentarlo.');return false}};
+const save=()=>{
+ if(!dataRecoveryBlocked){
+  try{
+   if(localStorage.getItem(RECOVERY_LOCK_KEY)!==null)blockForConcurrentRecovery();
+  }catch(storageCheckError){
+   dataRecoveryBlocked=true;
+   dataRecoveryReason='No se ha podido comprobar el bloqueo de recuperación. Esta sesión permanecerá protegida hasta volver a abrir Mi Garaje.';
+  }
+ }
+ if(dataRecoveryBlocked){
+  try{render()}catch(e){}
+  toast('Protección de datos activa: no se permite sobrescribir el almacenamiento.');
+  return false
+ }
+ try{const serialized=JSON.stringify(S);localStorage.setItem('garage',serialized);persistedStateSnapshot=serialized;return true}catch(e){try{if(persistedStateSnapshot)S=JSON.parse(persistedStateSnapshot)}catch(rollbackError){dataRecoveryBlocked=true;dataRecoveryReason='Ha fallado el guardado y no se ha podido recuperar el último estado confirmado en memoria.'}toast('No se pudieron guardar los datos. Se ha conservado el último estado guardado; libera espacio o revisa el almacenamiento antes de volver a intentarlo.');return false}
+};
 async function activateDataRecoveryProtection(reason){
  dataRecoveryBlocked=true;
  dataRecoveryReason=String(reason||'No se ha podido garantizar la recuperación de los datos.');
@@ -514,6 +529,18 @@ function render(){
  const back=$('#backApp');if(back)back.hidden=view==='i';
  initBlockOrdering();
 }
+// Una pestaña que detecta una restauración iniciada en otra sesión queda bloqueada hasta recargar.
+function blockForConcurrentRecovery(){
+ if(dataRecoveryBlocked)return;
+ dataRecoveryBlocked=true;
+ dataRecoveryReason='Otra pestaña ha iniciado una operación de recuperación. Esta sesión se ha bloqueado para evitar sobrescribir los datos. Cuando termine, cierra y vuelve a abrir Mi Garaje para cargar el estado verificado.';
+ recoveryPreviewReady=false;
+ try{render()}catch(e){}
+}
+window.addEventListener('storage',event=>{
+ if(event.key===RECOVERY_LOCK_KEY&&event.newValue!==null)blockForConcurrentRecovery();
+});
+
 function dateDues(v){
  const by={},now=today();
  S.r.filter(r=>r.v==v.id&&r.n&&/^\d{4}-\d{2}-\d{2}$/.test(r.n)).forEach(r=>{(by[r.t]=by[r.t]||[]).push(r)});
@@ -946,7 +973,7 @@ function rA(){
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
  +'<div class="row" style="margin-top:10px"><span><b>Avisos por kilometraje</b><div class="mu">Avisar al acercarse al siguiente mantenimiento</div></span><button class="g" data-a="toggleKmAlerts">'+(appSettings.kmAlerts?'Activados':'Desactivados')+'</button></div></div>'
  +'<div class="card"><b>Datos y privacidad</b><p class="mu">Tus vehículos, repostajes, mantenimientos y ajustes se guardan en este dispositivo. No hay cuenta ni sincronización en la nube.</p><div class="row"><span>Almacenamiento</span><b>Local</b></div><button class="g" data-a="openB">Copia de seguridad e importación</button></div>'
- +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.56 · compilación 80</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
+ +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.57 · compilación 81</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
 }
 let backupConfirmReady=false,backupImportText='';
 function openB(){

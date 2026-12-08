@@ -18,7 +18,7 @@ jobs:
       - name: Comprobar sintaxis JavaScript
         run: node --check app.js && node --check sw.js
       - name: Comprobar sintaxis de pruebas
-        run: node --check tests/indexeddb-transaction.test.mjs && node --check tests/restoration-transaction.test.mjs && node --check tests/recovery-guided.test.mjs
+        run: node --check tests/indexeddb-transaction.test.mjs && node --check tests/restoration-transaction.test.mjs && node --check tests/recovery-guided.test.mjs && node --check tests/recovery-cross-tab.test.mjs
       - name: Probar validación de identificadores en copias
         run: node --check tests/backup-id-validation.test.mjs && node tests/backup-id-validation.test.mjs
       - name: Probar seguridad de adjuntos y MIME
@@ -31,6 +31,8 @@ jobs:
         run: node tests/restoration-transaction.test.mjs
       - name: Probar recuperación guiada y reanudación tras fallo
         run: node tests/recovery-guided.test.mjs
+      - name: Probar bloqueo de escrituras entre pestañas
+        run: node tests/recovery-cross-tab.test.mjs
       - name: Probar cierre seguro ante restauración interrumpida
         run: node --check tests/recovery-interruption.test.mjs && node tests/recovery-interruption.test.mjs
       - name: Probar persistencia del bloqueo de recuperación

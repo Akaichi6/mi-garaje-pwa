@@ -972,3 +972,15 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Run 48029521543: 14/14 pasos correctos, incluidos Chromium y Firefox con IndexedDB nativo. Run 48029599796 está ejecutando la regresión estática ampliada del diario; Chromium ya ha pasado y Firefox está en curso.
 - Límite importante: esta es la primera capa del diario, no la recuperación guiada completa. Aún no se implementa una rutina que lea la copia preventiva por ID, compruebe su integridad y restaure de forma idempotente los dos almacenes después de un cierre. No se debe quitar el bloqueo manualmente ni considerar recuperados los datos basándose solo en el diario.
 - No se incrementa versión de PWA ni se solicita actualización del dispositivo.
+
+
+## Coordinación segura entre pestañas — Mi Garaje 4.7.57 (compilación 81)
+
+- Hallazgo: una pestaña abierta antes de iniciar una restauración podía conservar `dataRecoveryBlocked=false` en memoria y no detectar por sí sola el bloqueo creado en otra pestaña.
+- Corrección: se escucha el evento `storage` para activar inmediatamente la pantalla de protección en las demás pestañas cuando aparece el marcador de recuperación.
+- Defensa adicional: cada llamada a `save()` consulta de forma síncrona el marcador local antes de escribir. Si el marcador existe o no se puede consultar el almacenamiento, el guardado falla de forma cerrada.
+- Una pestaña que haya detectado la operación permanece bloqueada incluso cuando desaparece el marcador; debe recargarse para volver a leer el estado ya verificado y evitar que datos antiguos en memoria sobrescriban la recuperación.
+- No se cambia el esquema de datos ni se alteran registros existentes.
+- Prueba añadida: sesión antigua con marcador activo, guardado normal sin marcador, fallo al consultar localStorage y evento storage entre pestañas.
+- Archivos: `app.js`, `index.html`, `sw.js`, `manifest.json`, `tests/recovery-cross-tab.test.mjs`, `.github/workflows/validate.yml`.
+- Criterio de aceptación: el guardado de una pestaña antigua no debe modificar `garage` durante una recuperación iniciada en otra pestaña.
