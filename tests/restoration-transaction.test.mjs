@@ -52,8 +52,8 @@ async function scenario({
     localStorage: storage,
     recoveryLockWrite: async record => { recoveryLocks.set(record.id, record); },
     recoveryLockDelete: async () => { recoveryLocks.delete('recovery'); },
-    setRecoveryLock: async (reason, state) => {
-      const record = { id: 'recovery', state, reason, createdAt: new Date().toISOString() };
+    setRecoveryLock: async (reason, state, metadata = {}) => {
+      const record = { id: 'recovery', state, reason, createdAt: new Date().toISOString(), backupId: metadata.backupId || '' };
       storage.setItem('garage-recovery-lock', JSON.stringify(record));
       recoveryLocks.set('recovery', record);
       return true;
@@ -73,7 +73,7 @@ async function scenario({
     normalizeReminder: value => value,
     dataToBlob: async value => ({ blobData: value }),
     replaceFilesAtomically: async () => { events.push('replace'); if (replaceFails) throw new Error('IndexedDB no disponible'); },
-    createLocalBackup: async () => !backupFails && !storageUnavailable,
+    createLocalBackup: async () => !backupFails && !storageUnavailable ? { id: 'verified-preventive-copy', verified: true } : false,
     notifyReminderChange: () => events.push('notify'),
     closeM: () => events.push('close'),
     render: () => events.push('render'),
@@ -95,6 +95,7 @@ const old = JSON.stringify({ v: [{ id: 'old' }], r: [], k: [], m: [] });
   assert.equal(result.state.v[0].id, 'new', 'Solo debe cambiar memoria tras completar ambos almacenes');
   assert.equal(result.lock, null, 'El bloqueo temporal se retira al completar la restauración');
   assert.equal(result.recoveryLock, null, 'El marcador IndexedDB también se retira tras restaurar');
+  assert.equal(result.events.some(x => String(x).includes('verified-preventive-copy')), false, 'El identificador de copia solo se conserva en el marcador durante la operación');
   assert.ok(result.events.includes('Copia restaurada correctamente'));
 }
 {
