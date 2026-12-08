@@ -75,7 +75,7 @@ function makeContext({marker=null,readFails=false}={}){
  const t=makeContext({readFails:true});
  assert.equal(t.context.runSave(),false);
  assert.equal(t.context.dataRecoveryBlocked,true);
- assert.match(t.context.dataRecoveryReason,/comprobar el bloqueo/i);
+ assert.match(t.context.dataRecoveryReason,/comprobar la integridad/i);
  assert.equal(t.writes.length,0);
 }
 
