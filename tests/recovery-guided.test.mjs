@@ -42,6 +42,7 @@ const context={
  writeRecoveryJournal:async(id,state,details={})=>{journal={id:'restore',schema:1,backupId:id,state,...details};return journal},
  setRecoveryLock:async(reason,state,meta={})=>{const record={id:'recovery',reason,state,backupId:meta.backupId};locks.set('recovery',record);storage.set('garage-recovery-lock',JSON.stringify(record));return true},
  loadRecoveryPayloadById:async id=>{assert.equal(id,'preventive-001');return recovered},
+ recoverySummary:payload=>'Vehículos: '+payload.v.length+' · Documentos: '+(payload.attachments||[]).length,
  recoveryDigestText:async value=>'sha256:'+String(value).length,
  replaceFilesAtomically:async records=>{if(failNextFiles){failNextFiles=false;throw new Error('simulated interruption during files replacement')}fileRecords=records},
  allFiles:async()=>fileRecords,
