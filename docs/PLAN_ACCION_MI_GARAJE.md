@@ -958,3 +958,17 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se añade una regresión estática para impedir que se elimine la lógica de acumulación de candidatos.
 - Esta lógica no realiza recuperación ni decide qué copia debe restaurarse. Una discrepancia se mantiene como ambigüedad bloqueada hasta que un procedimiento guiado valide las copias disponibles.
 - No se cambia la versión de la PWA ni se solicita actualización del dispositivo.
+
+### Diario persistente de restauración — implementación inicial, compilación 80 en desarrollo
+
+- Se ha añadido una base IndexedDB independiente MiGarajeRecoveryJournal1, con almacén operations, separada del almacén de bloqueos MiGarajeRecovery1.
+- El diario guarda un registro de operación con ID estable, versión de esquema, ID de copia preventiva, fase, marcas temporales y almacenes afectados.
+- Fases iniciales registradas: prepared antes de iniciar la sustitución, main-written después de escribir localStorage.garage y attachments-written después de sustituir los documentos.
+- El arranque consulta el diario además de los dos bloqueos. Si queda un diario pendiente, la aplicación permanece protegida.
+- El identificador de copia preventiva del diario se incorpora a los candidatos cuando se refuerza el bloqueo tras un fallo.
+- La retirada del bloqueo exige también retirar el diario. Si no puede confirmarse el borrado del diario, la operación permanece protegida.
+- Se ha corregido la ruta de error de escritura del diario tras modificar el almacén principal para intentar revertir el estado anterior y mantener el bloqueo si no se puede completar la limpieza.
+- tests/restoration-transaction.test.mjs se ha adaptado al diario; tests/recovery-interruption.test.mjs verifica que la fase main-written y la referencia a la copia sobreviven a una interrupción.
+- Run 48029521543: 14/14 pasos correctos, incluidos Chromium y Firefox con IndexedDB nativo. Run 48029599796 está ejecutando la regresión estática ampliada del diario; Chromium ya ha pasado y Firefox está en curso.
+- Límite importante: esta es la primera capa del diario, no la recuperación guiada completa. Aún no se implementa una rutina que lea la copia preventiva por ID, compruebe su integridad y restaure de forma idempotente los dos almacenes después de un cierre. No se debe quitar el bloqueo manualmente ni considerar recuperados los datos basándose solo en el diario.
+- No se incrementa versión de PWA ni se solicita actualización del dispositivo.
