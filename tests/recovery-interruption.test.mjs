@@ -83,7 +83,7 @@ const retainedContext={
  dataRecoveryBlocked:false,dataRecoveryReason:'',
  render:()=>{}
 };
-vm.runInNewContext(app.slice(helperStart,helperEnd)+'\\nglobalThis.protect=activateDataRecoveryProtection;',retainedContext);
+vm.runInNewContext(app.slice(helperStart,helperEnd)+'\nglobalThis.protect=activateDataRecoveryProtection;',retainedContext);
 await retainedContext.protect('Fallo al completar la restauración');
 assert.equal(JSON.parse(retainedStorage.get('garage-recovery-lock')).backupId,'verified-preventive-copy','La protección reforzada debe conservar el ID en localStorage');
 assert.equal(retainedLocks.get('recovery').backupId,'verified-preventive-copy','La protección reforzada debe conservar el ID en IndexedDB');
