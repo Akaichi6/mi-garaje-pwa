@@ -24,7 +24,7 @@ jobs:
       - name: Comprobar sintaxis JavaScript
         run: node --check app.js && node --check sw.js
       - name: Comprobar sintaxis de pruebas
-        run: node --check tests/indexeddb-transaction.test.mjs && node --check tests/restoration-transaction.test.mjs && node --check tests/recovery-guided.test.mjs && node --check tests/recovery-cross-tab.test.mjs && node --check tests/security-xss-rendering.test.mjs && node --check tests/security-backup-xss.test.mjs && node --check tests/service-worker-update.test.mjs && node --check tests/pwa-multitab-update.test.mjs && node --check tests/service-worker-offline.test.mjs && node --check tests/security-inputs.test.mjs && node --check tests/replace-files-atomic.test.mjs && node --check tests/history-import-limits.test.mjs && node --check tests/office-zip-security.test.mjs
+        run: node --check tests/indexeddb-transaction.test.mjs && node --check tests/restoration-transaction.test.mjs && node --check tests/recovery-guided.test.mjs && node --check tests/recovery-cross-tab.test.mjs && node --check tests/security-xss-rendering.test.mjs && node --check tests/security-backup-xss.test.mjs && node --check tests/service-worker-update.test.mjs && node --check tests/pwa-multitab-update.test.mjs && node --check tests/service-worker-offline.test.mjs && node --check tests/security-inputs.test.mjs && node --check tests/replace-files-atomic.test.mjs && node --check tests/history-import-limits.test.mjs && node --check tests/office-zip-security.test.mjs && node --check tests/pwa-smoke.browser.test.mjs
       - name: Probar actualización segura del Service Worker
         run: node tests/service-worker-update.test.mjs
       - name: Probar funcionamiento offline y límites de red del Service Worker
@@ -71,5 +71,10 @@ jobs:
         run: |
           npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.65.2
           npx playwright install --with-deps firefox
+      - name: Smoke test de interfaz y Service Worker en Chromium
+        run: |
+          CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$CHROME_BIN"
+          CHROME_BIN="$CHROME_BIN" node tests/pwa-smoke.browser.test.mjs
       - name: Probar recuperación con IndexedDB real en Firefox
         run: node --check tests/recovery-lock-firefox.test.mjs && node tests/recovery-lock-firefox.test.mjs
