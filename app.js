@@ -1018,7 +1018,7 @@ async function backupDirectory(){if(!navigator.storage||!navigator.storage.getDi
 async function buildBackupPayload(){const files=await allFiles(),attachments=[];if(files.length>BACKUP_LIMITS.attachments)throw new Error('Hay más de 100 documentos; no se puede crear una copia completa con seguridad');let totalBytes=0;for(const f of files){if(!f||typeof f!=='object'||!f.id||!f.v||typeof f.name!=='string')throw new Error('Se ha encontrado un registro de documento incompleto; no se ha creado la copia');if(!(f.blob instanceof Blob))throw new Error('Un documento no contiene un archivo legible; no se ha creado la copia');totalBytes+=f.blob.size;if(totalBytes>BACKUP_LIMITS.totalAttachmentBytes)throw new Error('Los documentos superan el límite total de 40 MB para una copia');attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name,kind:f.kind,date:f.date,expiryDate:f.expiryDate||'',note:f.note,data:await blobToData(f.blob)})}return {...S,attachments,appVersion:'4.7.55',backupSchema:1}}
 async function readLocalBackup(handle){const file=await handle.getFile();if(file.size>BACKUP_LIMITS.envelopeBytes)throw new Error('La copia interna supera el tamaño máximo admitido');const env=JSON.parse(await file.text());if(!env||env.format!=='MIGARAJE-LOCAL'||env.version!==1||typeof env.id!=='string'||!env.id||env.id.length>BACKUP_LIMITS.idChars||typeof env.iv!=='string'||env.iv.length!==16||typeof env.data!=='string'||env.data.length>BACKUP_LIMITS.jsonChars*1.4)throw new Error('Copia interna no válida');const key=await backupKeyGet(env.id);if(!key)throw new Error('No se encuentra la clave de esta copia en este dispositivo');const aad=new TextEncoder().encode('MIGARAJE-LOCAL|1|'+env.id),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(env.iv),additionalData:aad},key,b64ToBytes(env.data));return new TextDecoder().decode(plain)}
 async function loadRecoveryPayloadById(id){
- if(typeof id!=='string'||!id||id.length>BACKUP_LIMITS.idChars)throw new Error('El identificador de copia preventiva no es válido');
+ if(typeof id!=='string'||!/^[a-z0-9_-]{1,128}$/i.test(id))throw new Error('El identificador de copia preventiva no es válido');
  const dir=await backupDirectory();
  const handle=await dir.getFileHandle('backup-'+id+'.mgbak');
  const file=await handle.getFile();
@@ -1031,6 +1031,18 @@ async function loadRecoveryPayloadById(id){
  const attachments=[];
  for(const f of payload.attachments||[])attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name||'archivo',kind:f.kind||'Documento',date:f.date||'',expiryDate:f.expiryDate||'',note:f.note||'',blob:await dataToBlob(f.data)});
  return {payload,nextS,attachments,txt};
+}
+async function recoveryDigestText(value){
+ const bytes=new TextEncoder().encode(String(value));
+ const digest=await crypto.subtle.digest('SHA-256',bytes);
+ return [...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,'0')).join('');
+}
+async function recoveryBlobsMatch(expected,actual){
+ if(!(expected instanceof Blob)||!(actual instanceof Blob)||expected.size!==actual.size||expected.type!==actual.type)return false;
+ const [left,right]=await Promise.all([expected.arrayBuffer(),actual.arrayBuffer()]);
+ const [leftHash,rightHash]=await Promise.all([crypto.subtle.digest('SHA-256',left),crypto.subtle.digest('SHA-256',right)]);
+ const a=[...new Uint8Array(leftHash)],b=[...new Uint8Array(rightHash)];
+ return a.length===b.length&&a.every((byte,index)=>byte===b[index]);
 }
 function recoverySummary(payload){
  const attachments=payload.attachments||[];
@@ -1050,21 +1062,23 @@ async function recoveryAction(){
   }
   const id=recoveryCandidateId;
   const recovered=await loadRecoveryPayloadById(id);
-  await writeRecoveryJournal(id,'recovery-prepared',{attachmentCount:recovered.attachments.length});
+  const expectedMainRaw=JSON.stringify(recovered.nextS);
+  const targetDigest=await recoveryDigestText(expectedMainRaw);
+  const previousDigest=await recoveryDigestText(localStorage.getItem('garage')||'');
+  await writeRecoveryJournal(id,'recovery-prepared',{attachmentCount:recovered.attachments.length,targetDigest,previousDigest});
   await setRecoveryLock('Recuperación desde copia preventiva en curso.','recovery-in-progress',{backupId:id});
-  localStorage.setItem('garage',JSON.stringify(recovered.nextS));
+  localStorage.setItem('garage',expectedMainRaw);
   const mainRaw=localStorage.getItem('garage');
-  const mainCheck=JSON.parse(mainRaw);
-  if(JSON.stringify(mainCheck)!==JSON.stringify(recovered.nextS))throw new Error('Los datos principales no coinciden tras la escritura');
-  await writeRecoveryJournal(id,'recovery-main-written',{attachmentCount:recovered.attachments.length});
+  if(mainRaw!==expectedMainRaw||await recoveryDigestText(mainRaw)!==targetDigest)throw new Error('Los datos principales no coinciden con la copia preventiva');
+  await writeRecoveryJournal(id,'recovery-main-written',{attachmentCount:recovered.attachments.length,targetDigest,previousDigest});
   await replaceFilesAtomically(recovered.attachments);
-  await writeRecoveryJournal(id,'recovery-attachments-written',{attachmentCount:recovered.attachments.length});
+  await writeRecoveryJournal(id,'recovery-attachments-written',{attachmentCount:recovered.attachments.length,targetDigest,previousDigest});
   const storedFiles=await allFiles();
   if(storedFiles.length!==recovered.attachments.length)throw new Error('El número de documentos recuperados no coincide');
   const storedById=new Map(storedFiles.map(file=>[String(file.id),file]));
   for(const expected of recovered.attachments){
    const actual=storedById.get(String(expected.id));
-   if(!actual||actual.v!==expected.v||actual.blob.size!==expected.blob.size||actual.blob.type!==expected.blob.type)throw new Error('No se ha podido verificar el documento '+expected.name);
+   if(!actual||actual.v!==expected.v||actual.r!==expected.r||actual.name!==expected.name||actual.kind!==expected.kind||actual.date!==expected.date||actual.expiryDate!==expected.expiryDate||actual.note!==expected.note||!await recoveryBlobsMatch(expected.blob,actual.blob))throw new Error('No se ha podido verificar íntegramente el documento '+expected.name);
   }
   if(!await clearRecoveryLockStores())throw new Error('No se pudieron retirar los bloqueos después de verificar los dos almacenes');
   await recoveryJournalDelete();
