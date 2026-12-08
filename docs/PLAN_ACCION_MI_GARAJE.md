@@ -931,3 +931,18 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Hallazgo pendiente: `createLocalBackup(true)` devuelve únicamente un booleano y el marcador de recuperación no registra el identificador de la copia preventiva. Por tanto, al reiniciar no existe una asociación inequívoca entre una restauración interrumpida y su copia preventiva.
 - Próximo trabajo: diseñar un diario transaccional persistente que vincule la operación con la copia preventiva verificada y permita una recuperación explícita, validada e idempotente. No ejecutar recuperación automática ni retirar marcadores si no se puede demostrar la integridad de la copia y la coherencia de los dos almacenes.
 - No se incrementa la versión de la PWA en esta fase y no se solicita actualizar el dispositivo. Las pruebas utilizan perfiles y almacenes aislados.
+
+### Asociación de restauración con copia preventiva — fase de recuperación, compilación 80 en desarrollo
+
+- `createLocalBackup(silent, returnMetadata)` mantiene el retorno booleano para los llamadores existentes y permite que la restauración solicite metadatos de la copia creada.
+- En la ruta de restauración, la copia preventiva solo se acepta si la función devuelve un identificador no vacío y confirma que se ha releído y descifrado correctamente. La restauración se cancela antes de modificar los datos si esa verificación falla.
+- `setRecoveryLock` admite metadatos y guarda `backupId` en el marcador redundante de `localStorage` e IndexedDB antes de modificar el almacén principal.
+- `activateDataRecoveryProtection` intenta conservar el identificador de copia preventiva ya asociado al marcador cuando refuerza el bloqueo tras un fallo. La intención es evitar que el bloqueo de emergencia pierda la referencia a la copia de recuperación.
+- `tests/recovery-interruption.test.mjs` comprueba que ambos marcadores conservan el mismo ID cuando la restauración se interrumpe tras escribir el estado principal.
+- La regresión estática exige que la restauración requiera la copia preventiva verificada y asocie su ID al bloqueo.
+- GitHub Actions run `48027338258`: 14/14 pasos del job `static-regression` completados correctamente. Incluye restauración simulada, interrupción, persistencia del bloqueo y pruebas de IndexedDB nativo en Chromium y Firefox headless.
+- Durante la validación se detectó un fallo del lanzador de Chromium al no obtener `DevToolsActivePort`. Se mejoró el diagnóstico del proceso y el tiempo de espera; la siguiente ejecución superó Chromium y Firefox. El fallo inicial fue del arranque del entorno de prueba y no una regresión funcional confirmada de la PWA.
+- Estas pruebas usan perfiles, origen HTTP y almacenes temporales aislados. No acceden a los datos del usuario.
+- **Límite actual:** el identificador queda asociado al bloqueo, pero todavía no existe una interfaz ni un procedimiento de recuperación guiada que lea la copia, compruebe su integridad y restaure de forma idempotente ambos almacenes. No se debe retirar el bloqueo ni dar por recuperados los datos solo por conocer el ID.
+- Próximo trabajo: definir y probar el diario persistente de recuperación y el flujo de recuperación explícita, con verificación de la copia preventiva, coherencia entre `localStorage` e IndexedDB y pruebas de interrupción durante cada fase.
+- No se incrementa la versión de la PWA ni se solicita actualizar el dispositivo en esta fase.
