@@ -896,3 +896,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se actualiza el identificador de caché del shell a `mi-garaje-shell-v80` y la referencia del script a `app.js?v=80`.
 - GitHub Actions run `48013272562`: los 11 pasos del job `static-regression` han finalizado correctamente, incluida la comprobación de coherencia de versión, las pruebas de restauración y la prueba específica del bloqueo IndexedDB.
 - No se ha actualizado la PWA del dispositivo ni se ha probado sobre los datos reales del usuario.
+
+
+### Prueba de navegador real — compilación 80
+
+- Se añade `tests/recovery-lock-browser.html` y su lanzador `tests/recovery-lock-browser.test.mjs`.
+- GitHub Actions ejecuta Chromium headless real, con un perfil temporal aislado y servidor HTTP local; no utiliza el perfil del navegador del usuario.
+- La prueba ejecuta los helpers reales de producción contra IndexedDB nativo del navegador y comprueba persistencia entre instancias, detección del marcador solo en IndexedDB, pantalla protegida al arrancar, conservación exacta del valor centinela de `localStorage.garage` y arranque normal tras retirar el marcador.
+- Primera ejecución: detectó problemas en el propio lanzador/espera de Chromium; no se atribuyeron a la aplicación. Se corrigió el protocolo de espera y el cierre/limpieza del perfil temporal.
+- Ejecución final correcta: GitHub Actions `48024254865`, todos los pasos del job `static-regression` en éxito, incluida la prueba con IndexedDB real.
+- Alcance pendiente: Chrome Android y Firefox no se han probado en el dispositivo del usuario. La prueba CI usa un perfil desechable y no toca los datos reales.
