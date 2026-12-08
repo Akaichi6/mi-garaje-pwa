@@ -24,6 +24,7 @@ async function scenario({
 } = {}) {
   const events = [];
   const recoveryLocks = new Map();
+  let journalRecord = null;
   const original = initialNull ? null : JSON.stringify({ v: [{ id: 'old' }], r: [], k: [], m: [] });
   const values = new Map();
   if (original !== null) values.set('garage', original);
@@ -51,6 +52,9 @@ async function scenario({
     S: { v: [{ id: 'old' }], r: [], k: [], m: [] },
     localStorage: storage,
     recoveryLockWrite: async record => { recoveryLocks.set(record.id, record); },
+    recoveryJournalRead: async () => journalRecord,
+    recoveryJournalDelete: async () => { journalRecord = null; },
+    writeRecoveryJournal: async (backupId, state, details = {}) => { journalRecord = { id: 'restore', schema: 1, backupId, state, ...details }; return journalRecord; },
     recoveryLockDelete: async () => { recoveryLocks.delete('recovery'); },
     setRecoveryLock: async (reason, state, metadata = {}) => {
       const record = { id: 'recovery', state, reason, createdAt: new Date().toISOString(), backupId: metadata.backupId || '' };
