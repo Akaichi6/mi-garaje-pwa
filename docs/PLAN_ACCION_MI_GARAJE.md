@@ -1224,3 +1224,5 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
   - `actions/setup-node`: SHA `a0853c24544627f65ddf259abe73b1d18a591444`, coincide exactamente con la etiqueta oficial `v5.0.0`.
 - Los SHA estaban bien fijados; el defecto era únicamente el comentario, que los identificaba como checkout v4 y setup-node v4.4.0. Se corrigieron los comentarios para reflejar v5.0.0. No se cambiaron los SHA ni el comportamiento del workflow.
 - Pendiente confirmar la ejecución CI disparada por el commit de corrección.
+
+- Confirmación final de la corrección documental: commit `13e68c6d81aa91c9b9ced66ba2f3ff9bbf68d5d2`; validación `48139726811` y despliegue Pages `48139726789`, ambos `completed / success`. La prueba de IndexedDB real en Firefox también terminó correctamente. Los cambios de ese commit son documentales y no modifican la aplicación ni su compilación.
