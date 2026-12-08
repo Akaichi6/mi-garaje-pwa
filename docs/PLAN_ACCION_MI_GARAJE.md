@@ -1072,3 +1072,14 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Verificación estática de los recursos de `APP_SHELL`: index.html, styles.css, app.js, manifest.json e iconos referenciados existen en el árbol actual del repositorio.
 - No se ha modificado el almacenamiento de usuario, IndexedDB, OPFS, localStorage, copias ni documentos.
 - Pendiente: CI y publicación para el nuevo commit; posteriormente prueba real de dos pestañas en navegador. No aumentar compilación ni pedir actualización del dispositivo antes de validar.
+
+
+### Comportamiento sin conexión y límites de interceptación — 8 diciembre 2026
+
+- Se añadió `tests/service-worker-offline.test.mjs`, que ejecuta el listener real de `fetch` del Service Worker en un entorno aislado.
+- Casos comprobados: navegación sin red recupera `index.html` cacheado; fallo de red al pedir `app.js` permite recurrir al script cacheado; peticiones POST, recursos externos y rutas no declaradas no reciben `respondWith` del Service Worker.
+- La lista APP_SHELL se contrastó con el árbol actual del repositorio y todos los recursos declarados existen.
+- Prueba integrada en el workflow de validación.
+- Validación completa del commit `92e393473f0686ac32250e9e5ca14ae92ec04ecd`: run `48049186696`, éxito. Incluye nueva prueba offline, prueba multi-pestaña, prueba de actualización del worker, regresiones existentes y pruebas IndexedDB nativo en Chromium y Firefox.
+- Publicación GitHub Pages del mismo commit: run `48049185965`, éxito.
+- Estas son pruebas automatizadas simuladas del Service Worker, no una prueba de desconexión física en Chrome/Android. No se ha modificado el número de compilación ni se ha pedido actualizar la PWA.
