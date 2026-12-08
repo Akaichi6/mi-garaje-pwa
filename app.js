@@ -1438,7 +1438,7 @@ function finishOrderDrag(e){
  item.classList.remove('order-dragging');
  ['position','left','top','width','height','margin','zIndex','pointerEvents','transform','transition','boxSizing'].forEach(k=>item.style[k]='');
  customProps.forEach(name=>item.style.removeProperty(name));
- orderPointer=null;saveBlockOrder(group,container);refreshOrderControls(container);
+ orderPointer=null;if(!dataRecoveryBlocked)saveBlockOrder(group,container);refreshOrderControls(container);
 }
 document.addEventListener('pointerup',finishOrderDrag);
 document.addEventListener('pointercancel',finishOrderDrag);
