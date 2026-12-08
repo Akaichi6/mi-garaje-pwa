@@ -984,3 +984,16 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Prueba añadida: sesión antigua con marcador activo, guardado normal sin marcador, fallo al consultar localStorage y evento storage entre pestañas.
 - Archivos: `app.js`, `index.html`, `sw.js`, `manifest.json`, `tests/recovery-cross-tab.test.mjs`, `.github/workflows/validate.yml`.
 - Criterio de aceptación: el guardado de una pestaña antigua no debe modificar `garage` durante una recuperación iniciada en otra pestaña.
+
+
+### Protección frente a escrituras desde pestañas con estado obsoleto — 8 diciembre 2026
+
+- Se amplía la comprobación de cada guardado: además de consultar el marcador de recuperación, save() compara el valor actual de localStorage.garage con la instantánea exacta cargada por esa sesión.
+- Si otra pestaña ha guardado cambios y la sesión actual conserva un estado antiguo, el guardado se bloquea, se activa la protección y se exige recargar para volver a cargar el estado persistido.
+- Si no se puede consultar el almacenamiento, el guardado también falla de forma cerrada.
+- La instantánea inicial conserva el valor literal leído de garage, incluido el caso de que la clave no existiera al abrir una instalación nueva.
+- Pruebas de producción añadidas en tests/recovery-cross-tab.test.mjs: cambio externo de garage sin marcador, intento de sobrescritura por sesión antigua, bloqueo al fallar la lectura y conservación del guardado normal cuando no hay conflicto.
+- GitHub Actions run 48041309684: 17/17 pasos completados correctamente, incluyendo recuperación guiada, interrupciones, bloqueo entre pestañas, IndexedDB nativo en Chromium y Firefox.
+- GitHub Pages run 48041307950: despliegue completado correctamente para el mismo commit ff6aa5a4736da726890c32de5c66a0e7bc2460e5.
+- Límite técnico explícito: la comparación previa y el evento storage detectan conflictos secuenciales y sesiones obsoletas, pero localStorage no ofrece una operación atómica de comparar-y-escribir. Dos pestañas que intentasen guardar exactamente al mismo tiempo podrían superar ambas comprobaciones antes de que una escriba. Por tanto, esta mejora reduce el riesgo de sobrescritura, pero no garantiza exclusión mutua frente a escrituras simultáneas. Para garantizarla habría que migrar el guardado a una cola/operación asíncrona coordinada (por ejemplo Web Locks con estrategia de compatibilidad) o centralizar la persistencia en transacciones IndexedDB; requiere revisar los llamadores de save() y no se debe introducir sin pruebas de regresión específicas.
+- No se incrementa todavía la versión de la PWA ni se solicita actualizar el dispositivo.
