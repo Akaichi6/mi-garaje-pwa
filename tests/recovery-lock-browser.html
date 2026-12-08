@@ -123,9 +123,9 @@
   // Ejecutar la sustitución real de documentos de producción contra IndexedDB nativo.
   const fileDbStart=appSource.indexOf('let fileDB;');
   const dbStart=appSource.indexOf('function dbFiles()',fileDbStart);
-  const dbEnd=appSource.indexOf('\\nfunction fileReq(',dbStart);
+  const dbEnd=appSource.indexOf('function fileReq(',dbStart);
   const allStart=appSource.indexOf('function allFiles()',dbEnd);
-  const allEnd=appSource.indexOf('\\n// Todas las escrituras',allStart);
+  const allEnd=appSource.indexOf('// Todas las escrituras',allStart);
   const replaceStart=appSource.indexOf('async function replaceFilesAtomically(',allEnd);
   const replaceEnd=appSource.indexOf('\\nasync function restoreBackup',replaceStart);
   if(fileDbStart<0||dbStart<0||dbEnd<0||allStart<0||allEnd<0||replaceStart<0||replaceEnd<0)throw new Error('No se localizaron las funciones reales del almacén de documentos');
