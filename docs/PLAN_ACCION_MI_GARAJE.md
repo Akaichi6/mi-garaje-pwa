@@ -1133,3 +1133,15 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Validación del commit `f7e2ac68eda617dfc75fc26060e976b50a12fed0`: run `48074770552`, `completed / success`. Publicación GitHub Pages del mismo commit: run `48074769957`, `completed / success`.
 - Alcance: inspección estática de los patrones citados en el código versionado; no incluye pruebas de apertura de cada tipo de documento en todos los navegadores ni análisis dinámico del visor PDF o de aplicaciones externas.
 - No se modificó código ejecutable, la compilación 81, el almacenamiento, los documentos ni las copias del usuario. No se ha solicitado actualizar la PWA ni realizar pruebas con datos reales.
+
+
+
+### Revisión de recursos CSS y manifiesto PWA — 8 diciembre 2026
+
+- Se inspeccionó `styles.css`: no contiene `@import` ni recursos HTTP(S) externos. La única referencia `url()` es una imagen SVG codificada como `data:` para un icono de interfaz.
+- `manifest.json` declara identidad, alcance, modo de visualización, orientación, colores e iconos locales. No declara permisos ni capacidades adicionales del dispositivo.
+- En `index.html`, las únicas solicitudes externas de recursos detectadas siguen siendo Google Fonts (hoja de estilos y archivos tipográficos). Los iconos, CSS, JavaScript, manifiesto y shell del Service Worker son recursos del propio proyecto.
+- No se cambia CSP ni se retiran las fuentes remotas en esta fase: la tipografía actual forma parte de la interfaz y sustituirla sin disponer de los ficheros de fuente verificados podría alterar el diseño. Se mantiene como mejora opcional estudiar el autoalojamiento con licencias y archivos oficiales.
+- Se revisó el workflow de validación: las pruebas de MIME y ciclo de vida de Blob URLs, XSS, restauración, Service Worker y recuperación en IndexedDB real de Chromium y Firefox finalizaron correctamente en el commit `ad0fef01cffc134c7ea33f5cf95b888e42be25f9` (run `48079720839`). Los tres jobs de GitHub Pages (build, deploy y reporte) también finalizaron correctamente (run `48079720085`).
+- La cadena de CI todavía no es totalmente reproducible: Playwright tiene versión directa fijada, pero no existe lockfile dedicado ni versión explícita de Node/browser. Se mantiene pendiente preparar una configuración de herramientas de desarrollo con lockfile y versiones verificadas, sin introducir dependencias de ejecución en la PWA.
+- No se modificaron archivos ejecutables, configuración de permisos, compilación 81 ni almacenamiento del usuario. No se ha solicitado actualizar la aplicación.
