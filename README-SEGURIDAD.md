@@ -1,39 +1,81 @@
-# Mi Garaje 4.5 — versión reorganizada
+# Mi Garaje — seguridad, almacenamiento y límites
 
-## Archivos
-- `index.html`: estructura HTML y metadatos.
-- `styles.css`: estilos extraídos del documento original.
-- `app.js`: lógica JavaScript extraída y ajustes de seguridad/accesibilidad.
+## Modelo de funcionamiento
 
-Mantén los tres archivos en la misma carpeta y sirve `index.html` desde un servidor estático o abre el archivo localmente. La app conserva el almacenamiento del navegador (`localStorage` e IndexedDB) del origen/navegador donde ya se utilizaba; cambiar de origen (por ejemplo, de `file://` a un dominio) puede hacer que los datos anteriores no aparezcan. Exporta una copia JSON antes de migrar.
+Mi Garaje es una PWA cliente: no tiene un backend propio ni sincroniza los datos del garaje con un servidor. Los vehículos, movimientos, recordatorios y preferencias se almacenan en el navegador y quedan vinculados al origen y al perfil del navegador utilizados.
 
-## CSP recomendada para producción
+La aplicación usa:
+- `localStorage` para el estado principal.
+- IndexedDB para documentos, claves y diarios de recuperación.
+- OPFS para las copias internas cifradas.
 
-Configúrala como **cabecera HTTP** del servidor, no como etiqueta `meta`, especialmente porque `frame-ancestors` solo funciona como cabecera. La política siguiente es una base compatible con esta versión:
+Cambiar de navegador, perfil o dominio puede hacer que los datos locales anteriores no aparezcan. Borrar los datos del sitio o desinstalar el navegador puede eliminar tanto las copias internas como las claves que permiten descifrarlas. Mantén una copia externa protegida.
 
-```http
-Content-Security-Policy: default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; upgrade-insecure-requests
-Referrer-Policy: strict-origin-when-cross-origin
-X-Content-Type-Options: nosniff
-X-Frame-Options: DENY
-Permissions-Policy: camera=(), microphone=(), geolocation=()
-```
+**Conexiones externas:** el código de la aplicación no utiliza APIs de red para enviar los datos del garaje. La hoja de estilos de `index.html` sí carga Google Fonts desde `fonts.googleapis.com` y los archivos tipográficos desde `fonts.gstatic.com`. Esas solicitudes pueden revelar a Google datos técnicos de conexión, como la IP y metadatos de la petición; en la revisión estática no se encontró que transmitan registros, documentos ni copias del garaje. La política CSP limita `connect-src` al mismo origen.
 
-`style-src 'unsafe-inline'` se mantiene porque la aplicación genera estilos inline dinámicos (por ejemplo, estilos de gráficos, vistas y previsualizaciones). No se permite JavaScript inline: la lógica se carga desde `app.js`. Para endurecer más la CSP, habría que migrar progresivamente esos estilos dinámicos a clases CSS o propiedades controladas y retirar `unsafe-inline`.
+## Copias de seguridad y restauración
 
-## Límites y recomendaciones
-- La app es cliente puro: no tiene backend. `form-action 'self'` limita envíos de formularios, pero no sustituye validación de servidor si se añade una API.
-- Los datos del garaje y las fotos son información personal. Protege el dispositivo/cuenta del sistema y guarda copias cifradas en un lugar seguro. No publiques los JSON de respaldo.
-- Las fotos importadas desde una copia se aceptan únicamente como `data:image` raster en base64; se descartan otros esquemas para evitar URLs ejecutables.
-- Antes de publicar, prueba alta/edición/borrado, importación/exportación, documentos adjuntos, impresión y navegación móvil con una copia de los datos.
-- Se ha comprobado la sintaxis de `app.js` con Node.js. No equivale a una auditoría dinámica completa ni a una prueba en todos los navegadores.
+- Las copias internas se cifran con AES-256-GCM. Cada copia tiene una clave independiente que la aplicación conserva en IndexedDB.
+- La exportación externa genera un archivo cifrado `.mgbak` y un archivo de clave `.mgkey`. Ambos son necesarios para recuperar la copia en otro dispositivo.
+- Guarda el archivo de clave separado del archivo cifrado. Quien consiga ambos podrá descifrar la copia.
+- Antes de restaurar, la aplicación crea y verifica una copia preventiva. Si no puede verificarla, cancela la restauración.
+- La restauración registra sus fases y activa protección si no puede garantizar una recuperación coherente.
 
+Las copias cifradas protegen la confidencialidad del archivo, pero no son un antivirus ni garantizan que el dispositivo esté libre de malware.
 
-## Instalación como PWA
+## Documentos, fotografías e importaciones
+
+**Documentos adjuntos**
+- Formatos admitidos: PNG, JPEG, WebP, GIF, PDF, DOC, DOCX, XLS, XLSX y TXT.
+- Máximo de 10 MiB por archivo adjunto.
+- En las copias, máximo de 100 documentos y 40 MiB acumulados.
+- Los MIME y las extensiones se contrastan para evitar tipos no admitidos o inconsistentes. No se analiza el contenido con un motor antimalware: abre los documentos descargados con aplicaciones de confianza y actualizadas.
+
+**Fotografías de vehículos**
+- Formatos rasterizados admitidos: PNG, JPEG, WebP y GIF. SVG y otros formatos no se aceptan como fotografías.
+- Máximo de 10 MiB por archivo y 25 megapíxeles de resolución.
+- La comprobación de resolución se realiza después de que el navegador decodifique la imagen; limita la creación del canvas, pero no elimina toda la memoria que el decodificador pueda necesitar.
+
+**Importación de historiales**
+- Formatos: TXT, CSV, DOCX y XLSX.
+- Máximo de 15 MiB por archivo.
+- En archivos Office, el lector ZIP limita cada entrada descomprimida a 30 MiB y el archivo a 10.000 entradas.
+- Se admiten hasta 10.000 registros importados y 5.000 caracteres por descripción.
+- La importación se previsualiza antes de incorporarse al historial; no sustituye los registros existentes.
+
+## Política de seguridad del contenido (CSP)
+
+`index.html` incluye una CSP de metaetiqueta. Sus directivas principales son:
+- `default-src 'self'` y `script-src 'self'`: recursos por defecto y JavaScript del mismo origen.
+- `object-src 'none'` y `frame-src 'none'`: bloquean objetos y marcos embebidos.
+- `connect-src 'self'` y `form-action 'self'`: limitan conexiones y envíos de formularios al mismo origen.
+- `img-src 'self' data: blob:`: permite imágenes locales, previsualizaciones y documentos temporales.
+- `style-src` mantiene `'unsafe-inline'` por los estilos dinámicos actuales y permite Google Fonts; `font-src` permite las fuentes locales y Google Fonts.
+
+Una CSP declarada en metaetiqueta no puede aplicar `frame-ancestors`. Si el alojamiento permite configurar cabeceras HTTP, conviene añadir `Content-Security-Policy: frame-ancestors 'none'`, además de `X-Content-Type-Options: nosniff` y una política de permisos apropiada. GitHub Pages puede limitar las cabeceras personalizadas disponibles.
+
+## PWA y actualizaciones
+
+- El Service Worker almacena únicamente la interfaz local declarada en `sw.js`.
+- No intercepta solicitudes POST ni recursos externos, `blob:` o `data:`.
+- Una versión nueva espera a que el usuario pulse «Actualizar ahora»; la actualización no debe forzar la recarga de las demás pestañas.
+- Los datos locales no se sincronizan entre dispositivos. Para trasladarlos, utiliza la exportación cifrada y su clave correspondiente.
+
+## Verificación y alcance
+
+El repositorio incorpora pruebas automatizadas de:
+- Sintaxis, regresiones estáticas y política CSP.
+- Renderizado seguro frente a XSS y validación de copias importadas.
+- MIME, extensiones, ciclo de vida de URLs temporales y carga de fotografías.
+- Límites de importación de historiales y lector ZIP de Office.
+- Actualización/offline del Service Worker y coordinación entre pestañas.
+- Restauración, recuperación y transacciones de IndexedDB, incluidas pruebas con IndexedDB real en Chromium y Firefox.
+
+La validación de CI utiliza Ubuntu 24.04, Node.js 22.16.0 y Playwright 1.65.2. Estas pruebas no equivalen a una auditoría dinámica exhaustiva en todos los dispositivos, a fuzzing completo de formatos Office ni a análisis antimalware. Las pruebas automatizadas no utilizan los datos reales del usuario.
+
+## Instalación
+
 - Publica la carpeta completa en un alojamiento HTTPS (o prueba en `localhost`).
-- Mantén `index.html`, `styles.css`, `app.js`, `manifest.json`, `sw.js` y `icons/` juntos.
-- Android: abre la URL en Chrome y usa «Instalar aplicación» o «Añadir a pantalla de inicio».
+- Mantén `index.html`, `styles.css`, `app.js`, `manifest.json`, `sw.js` e `icons/` juntos.
+- Android: abre la URL en Chrome y utiliza «Instalar aplicación» o «Añadir a pantalla de inicio».
 - iPhone/iPad: abre la URL en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio».
-- El Service Worker almacena únicamente la interfaz local indicada en `sw.js`. No intercepta solicitudes POST ni URLs `blob:`/`data:`. La importación y exportación JSON continúan ejecutándose desde la lógica original.
-- Los datos locales no se sincronizan entre dispositivos. Exporta/importa la copia JSON para trasladarlos.
-- Para publicar una actualización de la interfaz, incrementa `CACHE_NAME` en `sw.js` (por ejemplo, `mi-garaje-shell-v2`).
