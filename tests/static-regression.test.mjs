@@ -20,6 +20,15 @@ assert.ok(sw.includes(`app.js?v=${build}`), 'El Service Worker debe cachear el J
 assert.ok(app.includes("const RECOVERY_LOCK_KEY='garage-recovery-lock'"), 'Debe existir un marcador persistente de recuperación');
 assert.ok(app.includes('localStorage.getItem(RECOVERY_LOCK_KEY)'), 'El arranque debe detectar un bloqueo de recuperación pendiente');
 assert.ok(app.includes("const RECOVERY_DB_NAME='MiGarajeRecovery1'"), 'El bloqueo debe tener un almacén IndexedDB independiente');
+assert.ok(app.includes("const RECOVERY_JOURNAL_DB_NAME='MiGarajeRecoveryJournal1'"), 'El diario debe residir en una base IndexedDB independiente');
+assert.ok(app.includes("createObjectStore('operations',{keyPath:'id'})"), 'El diario debe guardar operaciones identificables');
+assert.ok(app.includes('async function writeRecoveryJournal(') && app.includes('await recoveryJournalWrite(record)'), 'Las fases de restauración deben persistirse en el diario');
+assert.ok(app.includes('const journal=await recoveryJournalRead()') && app.includes('if(record||localRecord||journal)'), 'El arranque debe bloquearse también si existe un diario pendiente');
+assert.ok(app.includes("await writeRecoveryJournal(protectedCopy.id,'prepared'"), 'El diario debe escribirse antes de activar la restauración');
+assert.ok(app.includes("await writeRecoveryJournal(protectedCopy.id,'main-written'"), 'El diario debe registrar la escritura principal');
+assert.ok(app.includes("await writeRecoveryJournal(protectedCopy.id,'attachments-written'"), 'El diario debe registrar la sustitución de documentos');
+assert.ok(app.includes('try{await recoveryJournalDelete()}catch(journalError){return false}'), 'El bloqueo no debe considerarse retirado si el diario persiste');
+
 assert.ok(app.includes("createObjectStore('locks',{keyPath:'id'})"), 'El almacén independiente debe guardar marcadores por ID');
 assert.ok(app.includes('async function verifyRecoveryLockAtStartup()'), 'El arranque debe verificar el bloqueo persistente antes de renderizar');
 assert.ok(app.includes('await verifyRecoveryLockAtStartup()'), 'La interfaz debe esperar la comprobación de recuperación');
