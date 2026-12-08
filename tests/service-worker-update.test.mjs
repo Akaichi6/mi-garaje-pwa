@@ -45,7 +45,7 @@ await activationPromise;
 assert.deepEqual(deletedCaches, ['mi-garaje-shell-v80'], 'Solo debe eliminar cachés antiguas de la app');
 assert.equal(claimCalls, 1, 'Tras activar debe reclamar los clientes');
 
-assert.doesNotMatch(source, /indexedDB\\.deleteDatabase|localStorage\\.clear|caches\\.delete\\([^)]*garage/i,
+assert.doesNotMatch(source, /indexedDB\.deleteDatabase|localStorage\.clear|caches\.delete\([^)]*garage/i,
   'El Service Worker no debe borrar bases de datos ni almacenamiento de usuario');
 
 console.log('OK: actualización en espera, confirmación explícita y limpieza limitada de caché.');
