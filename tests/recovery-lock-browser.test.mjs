@@ -88,7 +88,12 @@ try {
   console.log('Alcance: navegador Chromium headless en CI; no sustituye la validación final en Chrome Android/Firefox del usuario.');
 } finally {
   try { socket?.close(); } catch {}
-  if (browser && browser.exitCode === null) browser.kill('SIGKILL');
-  await rm(profile,{recursive:true,force:true});
+  if (browser && browser.exitCode === null) {
+    await new Promise(resolveExit => {
+      browser.once('exit', resolveExit);
+      browser.kill('SIGKILL');
+    });
+  }
+  await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
   await new Promise(resolveClose=>server.close(resolveClose));
 }
