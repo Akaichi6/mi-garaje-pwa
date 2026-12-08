@@ -906,3 +906,14 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Primera ejecución: detectó problemas en el propio lanzador/espera de Chromium; no se atribuyeron a la aplicación. Se corrigió el protocolo de espera y el cierre/limpieza del perfil temporal.
 - Ejecución final correcta: GitHub Actions `48024254865`, todos los pasos del job `static-regression` en éxito, incluida la prueba con IndexedDB real.
 - Alcance pendiente: Chrome Android y Firefox no se han probado en el dispositivo del usuario. La prueba CI usa un perfil desechable y no toca los datos reales.
+
+
+
+### Prueba de navegador adicional — Firefox real (compilación 80)
+
+- Se añade `tests/recovery-lock-firefox.test.mjs`, ejecutada con Playwright y Firefox headless real.
+- La prueba reutiliza el caso de integración del bloqueo: helpers de producción, IndexedDB nativo, arranque protegido con marcador independiente y arranque normal tras retirarlo.
+- El workflow instala Playwright y Firefox durante la ejecución; no se añade dependencia de runtime a la PWA ni se modifica el manifiesto.
+- GitHub Actions run `48025439105`: todos los pasos del job `static-regression` finalizaron correctamente. Chromium y Firefox superaron las pruebas con IndexedDB real.
+- Los perfiles de ambos navegadores son temporales y aislados. No se usan los datos ni el perfil del navegador del usuario.
+- Alcance pendiente: validación funcional en Chrome Android del dispositivo del usuario, y comprobación manual de operaciones habituales con una copia aislada. No declarar la compilación validada en dispositivo ni pedir actualización todavía.
