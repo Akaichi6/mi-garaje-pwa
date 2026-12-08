@@ -137,6 +137,34 @@ assert.ok(app.includes('totalBytes>BACKUP_LIMITS.totalAttachmentBytes'), 'La cop
 }
 
 
+// La foto se rechaza si su resolución supera el límite antes de crear el canvas.
+{
+ const source=await readFile(new URL('../app.js',import.meta.url),'utf8');
+ const start=source.indexOf('function loadVehiclePhoto(file){');
+ const end=source.indexOf('\nfunction saveV',start);
+ const implementation=source.slice(start,end);
+ const events=[];
+ const context=vm.createContext({
+  String,Number,Math,
+  toast:message=>events.push(message),
+  FileReader:function(){
+   events.push('reader-created');
+   this.readAsDataURL=()=>{events.push('read');this.onload({target:{result:'data:image/jpeg;base64,AA=='}})};
+  },
+  Image:function(){
+   this.width=6000;this.height=5000;this.naturalWidth=6000;this.naturalHeight=5000;
+   Object.defineProperty(this,'src',{set:()=>{if(this.onload)this.onload()}});
+  },
+  document:{createElement:()=>{throw new Error('No debe crearse canvas para una imagen sobredimensionada')}}
+ });
+ vm.runInContext(implementation+String.fromCharCode(10)+'globalThis.loadPhoto=loadVehiclePhoto;',context);
+ context.loadPhoto({type:'image/jpeg',size:128});
+ assert.equal(events.length,3,'Debe leer la imagen y detenerse en la comprobación de resolución');
+ assert.match(String(events[2]),/25 megapíxeles/i);
+ console.log('OK: loadVehiclePhoto rechaza imágenes de más de 25 megapíxeles antes de crear el canvas.');
+}
+
+
 // saveD de producción: rechaza archivos vacíos antes de escribir en IndexedDB.
 {
  const source=await readFile(new URL('../app.js',import.meta.url),'utf8');
