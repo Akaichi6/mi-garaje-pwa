@@ -58,6 +58,18 @@ function makeContext({marker=null,readFails=false}={}){
  assert.equal(t.context.dataRecoveryBlocked,false);
 }
 
+// Si otra pestaña cambia garage sin marcador (por ejemplo, un guardado normal), esta sesión antigua no debe sobrescribirlo.
+{
+ const t=makeContext();
+ const external=JSON.stringify({v:[{id:'updated-in-other-tab'}],r:[],k:[],m:[]});
+ t.values.set('garage',external);
+ assert.equal(t.context.runSave(),false);
+ assert.equal(t.context.dataRecoveryBlocked,true);
+ assert.match(t.context.dataRecoveryReason,/han cambiado/i);
+ assert.equal(t.values.get('garage'),external,'No debe sobrescribirse el estado escrito por otra pestaña');
+ assert.equal(t.writes.length,0);
+}
+
 // Si no se puede consultar el marcador, el guardado falla de forma cerrada.
 {
  const t=makeContext({readFails:true});
