@@ -1145,3 +1145,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se revisó el workflow de validación: las pruebas de MIME y ciclo de vida de Blob URLs, XSS, restauración, Service Worker y recuperación en IndexedDB real de Chromium y Firefox finalizaron correctamente en el commit `ad0fef01cffc134c7ea33f5cf95b888e42be25f9` (run `48079720839`). Los tres jobs de GitHub Pages (build, deploy y reporte) también finalizaron correctamente (run `48079720085`).
 - La cadena de CI todavía no es totalmente reproducible: Playwright tiene versión directa fijada, pero no existe lockfile dedicado ni versión explícita de Node/browser. Se mantiene pendiente preparar una configuración de herramientas de desarrollo con lockfile y versiones verificadas, sin introducir dependencias de ejecución en la PWA.
 - No se modificaron archivos ejecutables, configuración de permisos, compilación 81 ni almacenamiento del usuario. No se ha solicitado actualizar la aplicación.
+
+
+## Revisión complementaria de construcción de diálogos y URLs — 2026-12-08
+
+- Se inspeccionaron todos los puntos de llamada localizados de `modal()`: edición/alta de vehículos, ficha, adjuntos, importación de historial, registros, recordatorios, copias protegidas, selección rápida de vehículo y avisos por kilometraje.
+- Los valores de vehículo y registro insertados en los diálogos revisados pasan por `esc()`; las fotos se insertan mediante `safeImage()`. Las opciones de tipo de documento y catálogos de marca/modelo proceden de constantes internas.
+- La vista de adjuntos genera URLs temporales con `URL.createObjectURL()` a partir de blobs filtrados por `safeAttachmentBlob()`; los enlaces revisados usan esas URLs locales y nombres de descarga saneados con `safeName()`. La liberación de URLs se centraliza al cerrar el modal.
+- Las previsualizaciones de importación escapan nombre de archivo, tipo, fecha, kilometraje y descripción. Los resúmenes de copias se generan desde `backupPreview()` tras validación y descifrado; los campos libres del backup no se muestran como HTML.
+- Los usos de `innerHTML` para limpiar contenedores, insertar controles internos y renderizar plantillas siguen requiriendo pruebas de regresión cuando se añadan nuevas vistas. La revisión es estática y focalizada; no demuestra ausencia universal de XSS ni sustituye pruebas dinámicas en todos los navegadores.
+- No se modificó código funcional ni datos del usuario en esta revisión.
