@@ -24,7 +24,7 @@ jobs:
       - name: Comprobar sintaxis JavaScript
         run: node --check app.js && node --check sw.js
       - name: Comprobar sintaxis de pruebas
-        run: node --check tests/indexeddb-transaction.test.mjs && node --check tests/restoration-transaction.test.mjs && node --check tests/recovery-guided.test.mjs && node --check tests/recovery-cross-tab.test.mjs && node --check tests/security-xss-rendering.test.mjs && node --check tests/security-backup-xss.test.mjs && node --check tests/service-worker-update.test.mjs && node --check tests/pwa-multitab-update.test.mjs && node --check tests/service-worker-offline.test.mjs && node --check tests/security-inputs.test.mjs && node --check tests/replace-files-atomic.test.mjs && node --check tests/history-import-limits.test.mjs
+        run: node --check tests/indexeddb-transaction.test.mjs && node --check tests/restoration-transaction.test.mjs && node --check tests/recovery-guided.test.mjs && node --check tests/recovery-cross-tab.test.mjs && node --check tests/security-xss-rendering.test.mjs && node --check tests/security-backup-xss.test.mjs && node --check tests/service-worker-update.test.mjs && node --check tests/pwa-multitab-update.test.mjs && node --check tests/service-worker-offline.test.mjs && node --check tests/security-inputs.test.mjs && node --check tests/replace-files-atomic.test.mjs && node --check tests/history-import-limits.test.mjs && node --check tests/office-zip-security.test.mjs
       - name: Probar actualización segura del Service Worker
         run: node tests/service-worker-update.test.mjs
       - name: Probar funcionamiento offline y límites de red del Service Worker
@@ -38,6 +38,9 @@ jobs:
       - name: Probar validación de identificadores en copias
         run: node --check tests/backup-id-validation.test.mjs && node tests/backup-id-validation.test.mjs
       - name: Probar límites de importación de historiales
+        run: node --check tests/history-import-limits.test.mjs && node tests/history-import-limits.test.mjs
+      - name: Probar seguridad del lector ZIP de Office
+        run: node --check tests/office-zip-security.test.mjs && node tests/office-zip-security.test.mjs
         run: node --check tests/history-import-limits.test.mjs && node tests/history-import-limits.test.mjs
       - name: Probar seguridad de adjuntos y MIME
         run: node --check tests/attachment-security.test.mjs && node tests/attachment-security.test.mjs
