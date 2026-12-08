@@ -838,8 +838,20 @@ function parseImportDate(line){let m=line.match(/\b(\d{1,2})[\/-](\d{1,2})[\/-](
 function parseImportKm(line){const all=[...line.matchAll(/\b(\d{1,3}(?:[.,]\d{3})+|\d{5,6})\b/ig)];return all.length?all[all.length-1][1].replace(/[.,]/g,''):''}
 function importType(line){const x=line.toLowerCase();if(/itv|preitv/.test(x))return 'ITV';if(/aceite|filtro|rueda|neum[aá]tic|bater[ií]a|correa|distribuci[oó]n|embrague|amortiguador|revisi[oó]n|equilibrado|cruce/.test(x))return 'Mantenimiento';if(/seguro/.test(x))return 'Seguro';return 'Reparación'}
 function parseHistoryText(text){
- const lines=text.replace(/\r/g,'\n').split(/\n+/).map(x=>x.replace(/^\s*[-•–]+\s*/, '').trim()).filter(x=>x&& !/^historial\b/i.test(x));
- const merged=[];for(const line of lines){if(/^\d{1,3}(?:[.,]\d{3})+\s*(?:km)?$/i.test(line)&&merged.length){merged[merged.length-1]+=' · '+line}else merged.push(line)}
+ const merged=[];let start=0;
+ for(let i=0;i<=text.length;i++){
+  if(i!==text.length&&text[i]!=='\n'&&text[i]!=='\r')continue;
+  const line=text.slice(start,i).replace(/^\s*[-•–]+\s*/,'').trim();start=i+1;
+  if(!line||/^historial\b/i.test(line))continue;
+  if(line.length>BACKUP_LIMITS.textChars)throw Error('Una línea del historial supera el máximo de 5.000 caracteres.');
+  if(/^\d{1,3}(?:[.,]\d{3})+\s*(?:km)?$/i.test(line)&&merged.length){
+   const previous=merged[merged.length-1],combined=previous+' · '+line;
+   if(combined.length>BACKUP_LIMITS.textChars)throw Error('Una línea del historial supera el máximo de 5.000 caracteres.');
+   merged[merged.length-1]=combined;continue;
+  }
+  if(merged.length>=BACKUP_LIMITS.records)throw Error('El documento supera el máximo de 10.000 registros importables.');
+  merged.push(line);
+ }
  return merged.map(line=>({id:uid(),t:importType(line),d:parseImportDate(line),k:parseImportKm(line),c:'',l:'',f:'',x:line,n:''})).filter(x=>x.x.length>3);
 }
 async function readImportFile(file){
