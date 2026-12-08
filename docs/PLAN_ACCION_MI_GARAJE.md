@@ -1061,3 +1061,14 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Resultado de validación final del commit `03f1dc3afb7944c3c595d4c3d9eac156f6a2a306`: GitHub Actions run `48048060864` completado correctamente. Pasaron la nueva prueba del ciclo de actualización, la regresión existente, Chromium e IndexedDB nativo y Firefox e IndexedDB nativo.
 - Publicación GitHub Pages asociada al mismo commit: run `48048059268`, completado correctamente.
 - Durante el desarrollo, una primera ejecución detectó una expresión regular mal escapada en el propio test nuevo; se corrigió y la ejecución final completa pasó. No fue un fallo de la aplicación.
+
+
+### Actualización en varias pestañas — 8 diciembre 2026
+
+- Hallazgo: al confirmar `SKIP_WAITING` desde una pestaña, el nuevo Service Worker puede tomar el control de todas las pestañas abiertas. La lógica anterior recargaba cualquier pestaña que recibiera `controllerchange`, aunque el usuario no hubiera confirmado la actualización en ella.
+- Corrección en `app.js`: se registra una intención local `userRequestedUpdate` únicamente cuando se pulsa «Actualizar ahora» y existe un worker en espera. El evento `controllerchange` solo recarga esa pestaña solicitante. Las demás pestañas no se recargan automáticamente.
+- Prueba nueva `tests/pwa-multitab-update.test.mjs`: simula dos pestañas independientes, verifica que un cambio de controlador no recarga ninguna por sí solo y que, tras confirmar en una, solo se recarga la pestaña que lo solicitó.
+- Integración de la prueba en `.github/workflows/validate.yml`.
+- Verificación estática de los recursos de `APP_SHELL`: index.html, styles.css, app.js, manifest.json e iconos referenciados existen en el árbol actual del repositorio.
+- No se ha modificado el almacenamiento de usuario, IndexedDB, OPFS, localStorage, copias ni documentos.
+- Pendiente: CI y publicación para el nuevo commit; posteriormente prueba real de dos pestañas en navegador. No aumentar compilación ni pedir actualización del dispositivo antes de validar.
