@@ -105,6 +105,36 @@ assert.ok(app.includes('totalBytes>BACKUP_LIMITS.totalAttachmentBytes'), 'La cop
 }
 
 
+// saveD de producción: rechaza archivos vacíos antes de escribir en IndexedDB.
+{
+ const source=await readFile(new URL('../app.js',import.meta.url),'utf8');
+ const start=source.indexOf('async function saveD(id){');
+ const end=source.indexOf('\nasync function delD',start);
+ const implementation=source.slice(start,end);
+ const events=[];
+ const selectors={
+  '#df':{files:[{name:'vacio.pdf',size:0,type:'application/pdf'}]},
+  '#dk':{value:'Documento'},
+  '#dd':{value:'2026-12-08'},
+  '#dx':{value:''},
+  '#dr':{value:''},
+  '#dn':{value:''}
+ };
+ const context=vm.createContext({
+  Blob,Array,Date,String,Number,Math,
+  $:selector=>selectors[selector],
+  toast:message=>events.push(message),
+  writeFilesAtomically:async operation=>events.push(operation),
+  attachmentMime:()=> 'application/pdf'
+ });
+ vm.runInContext(implementation+'\\nglobalThis.runSave=saveD;',context);
+ await context.runSave('vehicle-1');
+ assert.equal(events.length,1,'Debe detenerse antes de escribir el archivo vacío');
+ assert.match(String(events[0]),/archivos vacíos/i,'Debe explicar por qué se rechaza');
+ console.log('OK: saveD real rechaza adjuntos vacíos antes de tocar IndexedDB.');
+}
+
+
 // delD de producción: un rollback fallido debe restaurar también los recordatorios en memoria.
 {
  const source=await readFile(new URL('../app.js',import.meta.url),'utf8');
