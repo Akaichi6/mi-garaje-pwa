@@ -1029,3 +1029,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Recomendación pendiente: valorar alojar localmente las fuentes Barlow para eliminar las solicitudes a Google Fonts y reducir dependencias externas. No se ha cambiado el aspecto visual ni la carga de fuentes en esta revisión.
 - Alcance: análisis estático del código y configuración consultados; no es una captura de tráfico de red en un dispositivo real ni una auditoría de privacidad de todos los navegadores.
 - No se modificaron datos reales ni se incrementó la versión de la PWA.
+
+### Endurecimiento inicial de la cadena de suministro de CI — 8 diciembre 2026
+
+- Se fijó actions/checkout a SHA completo `11d5960a326750d5838078e36cf38b85af677262`, contrastado con la referencia `v4` del repositorio oficial actions/checkout en GitHub.
+- Se fijó Playwright a la versión exacta `1.65.2`, cuya publicación `v1.65.2` se comprobó en el repositorio oficial microsoft/playwright. La instalación de CI sigue siendo temporal y no crea ni modifica un package-lock del proyecto.
+- Se mantienen permisos globales `contents: read`; no se conceden permisos de escritura al job de validación.
+- Se añadió `--no-audit --no-fund` al comando de instalación para evitar operaciones de auditoría/funding innecesarias durante la instalación temporal; la versión queda fijada explícitamente.
+- El commit de este cambio es `9b90850a3794ea8af98d26055af8a389da3bdcf8`. Pendiente confirmar la ejecución CI disparada por este commit.
+- Esta fijación mejora reproducibilidad, pero no equivale a verificar criptográficamente cada dependencia transitiva de npm ni a una auditoría completa de la cadena de suministro. Se mantiene como trabajo futuro evaluar lockfile dedicado para herramientas de CI y revisión de permisos/acciones de Pages.
+- No se modificó app.js, no se cambió la versión de la PWA y no se tocaron datos reales.
