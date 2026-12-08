@@ -1057,3 +1057,7 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - El cambio no toca `app.js`, el esquema de datos, localStorage, IndexedDB, OPFS, copias ni documentos.
 - Pendiente: confirmar CI completo y despliegue de Pages. La prueba automatizada no sustituye la comprobación real en Chrome Android de que el aviso aparece y la recarga solo sucede tras pulsar el botón.
 - No se incrementa el número de compilación de la PWA ni se solicita actualizar el dispositivo hasta cerrar las validaciones.
+
+- Resultado de validación final del commit `03f1dc3afb7944c3c595d4c3d9eac156f6a2a306`: GitHub Actions run `48048060864` completado correctamente. Pasaron la nueva prueba del ciclo de actualización, la regresión existente, Chromium e IndexedDB nativo y Firefox e IndexedDB nativo.
+- Publicación GitHub Pages asociada al mismo commit: run `48048059268`, completado correctamente.
+- Durante el desarrollo, una primera ejecución detectó una expresión regular mal escapada en el propio test nuevo; se corrigió y la ejecución final completa pasó. No fue un fallo de la aplicación.
