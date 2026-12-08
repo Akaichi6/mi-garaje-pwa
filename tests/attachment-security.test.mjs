@@ -127,7 +127,7 @@ assert.ok(app.includes('totalBytes>BACKUP_LIMITS.totalAttachmentBytes'), 'La cop
   writeFilesAtomically:async operation=>events.push(operation),
   attachmentMime:()=> 'application/pdf'
  });
- vm.runInContext(implementation+'\\nglobalThis.runSave=saveD;',context);
+ vm.runInContext(implementation+'\nglobalThis.runSave=saveD;',context);
  await context.runSave('vehicle-1');
  assert.equal(events.length,1,'Debe detenerse antes de escribir el archivo vacío');
  assert.match(String(events[0]),/archivos vacíos/i,'Debe explicar por qué se rechaza');
