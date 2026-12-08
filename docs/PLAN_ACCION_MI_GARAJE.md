@@ -882,3 +882,9 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - La prueba `tests/recovery-lock.test.mjs` incluye ahora escenarios de base de datos bloqueada por otra pestaña y fallo de lectura del marcador, además de apertura, escritura y borrado.
 - En ambos casos se exige que el arranque falle de forma cerrada y no habilite la aplicación.
 - Se ejecuta en CI como parte del workflow de validación.
+
+
+### Protección del final de arrastre — compilación 79
+
+- Si un arrastre de reorganización comenzó antes de que se activase la protección, al finalizar ya no persiste el nuevo orden en el almacenamiento.
+- Se añade una aserción de regresión para impedir que esa ruta vuelva a escribir durante el modo protegido.
