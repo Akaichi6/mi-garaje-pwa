@@ -1018,3 +1018,14 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - En la ejecución 48044719610, la prueba XSS del renderizado y la prueba XSS de copias importadas pasaron, junto con las pruebas anteriores. En el momento de registrar esta nota, Chromium había terminado correctamente y Firefox seguía instalándose/pendiente; no se declara cerrada la batería completa hasta que termine.
 - Alcance: pruebas unitarias de funciones reales en VM, no análisis antivirus ni prueba dinámica de todos los flujos de importación en navegador. Los formatos permitidos pueden contener documentos con contenido activo propio; la política de MIME no sustituye un análisis antimalware.
 - No se modificaron datos reales ni se incrementó la versión de la PWA.
+
+### Auditoría inicial de privacidad y comunicaciones externas — 8 diciembre 2026
+
+- Revisión estática de app.js: no se localizaron llamadas fetch, XMLHttpRequest, sendBeacon, WebSocket, EventSource, navegación externa programática, document.write, eval ni new Function.
+- index.html carga Google Fonts desde fonts.googleapis.com y fonts.gstatic.com. Esto provoca solicitudes del navegador a Google para obtener hojas de estilo y fuentes; Google puede recibir datos técnicos de conexión como la dirección IP y metadatos de la solicitud. No se observó transmisión de registros del garaje ni documentos mediante esa integración.
+- La CSP actual limita connect-src a self y declara los orígenes de Google Fonts únicamente en style-src/font-src. El Service Worker cachea exclusivamente la interfaz declarada y no intercepta solicitudes externas ni operaciones POST.
+- No existe package.json ni package-lock.json en la raíz; la aplicación no declara dependencias JavaScript de ejecución. El workflow instala Playwright de forma temporal para las pruebas de Firefox, sin versión fijada en el comando actual; esto introduce variabilidad en la herramienta de CI y queda como mejora de cadena de suministro.
+- El workflow usa actions/checkout@v4. En una fase posterior se revisará la fijación de acciones a SHA completos verificados y la política de permisos mínimos por job.
+- Recomendación pendiente: valorar alojar localmente las fuentes Barlow para eliminar las solicitudes a Google Fonts y reducir dependencias externas. No se ha cambiado el aspecto visual ni la carga de fuentes en esta revisión.
+- Alcance: análisis estático del código y configuración consultados; no es una captura de tráfico de red en un dispositivo real ni una auditoría de privacidad de todos los navegadores.
+- No se modificaron datos reales ni se incrementó la versión de la PWA.
