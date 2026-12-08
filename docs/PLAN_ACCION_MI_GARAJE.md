@@ -997,3 +997,14 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - GitHub Pages run 48041307950: despliegue completado correctamente para el mismo commit ff6aa5a4736da726890c32de5c66a0e7bc2460e5.
 - Límite técnico explícito: la comparación previa y el evento storage detectan conflictos secuenciales y sesiones obsoletas, pero localStorage no ofrece una operación atómica de comparar-y-escribir. Dos pestañas que intentasen guardar exactamente al mismo tiempo podrían superar ambas comprobaciones antes de que una escriba. Por tanto, esta mejora reduce el riesgo de sobrescritura, pero no garantiza exclusión mutua frente a escrituras simultáneas. Para garantizarla habría que migrar el guardado a una cola/operación asíncrona coordinada (por ejemplo Web Locks con estrategia de compatibilidad) o centralizar la persistencia en transacciones IndexedDB; requiere revisar los llamadores de save() y no se debe introducir sin pruebas de regresión específicas.
 - No se incrementa todavía la versión de la PWA ni se solicita actualizar el dispositivo.
+
+### Auditoría XSS — revisión de puntos dinámicos de inserción HTML (8 diciembre 2026)
+
+- Se han revisado los puntos de inserción HTML dinámico más relevantes de app.js: modal(), formularios de vehículos/registros/recordatorios, listado de adjuntos, previsualización de importaciones, diagnóstico de IndexedDB y listado de copias locales.
+- Los campos de usuario visibles en los formularios revisados se insertan mediante esc() para texto y atributos; los identificadores de acciones se serializan mediante a(), que también escapa el JSON para atributos HTML.
+- Los nombres, tipos y notas de adjuntos se escapan antes de insertarse; los nombres de descarga pasan además por safeName(). Las URLs de vista previa se crean desde Blob locales validados y las imágenes de vehículos pasan por safeImage().
+- El diagnóstico de documentos escapa marca/modelo, nombre, categoría y MIME antes de construir HTML. El listado de copias locales escapa las fechas/valores visibles y utiliza identificadores de copia generados por la aplicación.
+- Los catálogos de marca/modelo y tipos de registro que se insertan sin esc() proceden de constantes internas del código, no de datos editables ni de entradas externas.
+- No se ha confirmado una ruta XSS explotable en los puntos revisados. Esto es una revisión estática focalizada, no una auditoría exhaustiva de todos los flujos ni una prueba dinámica con payloads en navegador.
+- Próximo trabajo: ampliar la revisión a todas las funciones que generan fragmentos HTML (incluidas rec(), kr(), row(), backupPreview() y plantillas de impresión), añadir payloads de prueba para comillas, etiquetas, atributos y esquemas URL, y revisar las fuentes de datos importadas.
+- No se ha modificado la lógica de negocio ni los datos del usuario durante esta revisión.
