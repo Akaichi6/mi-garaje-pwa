@@ -894,5 +894,5 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 
 - Se versionan conjuntamente `app.js`, `index.html`, `sw.js` y `manifest.json` como compilación 80 para incluir las protecciones de recuperación y sus pruebas ampliadas.
 - Se actualiza el identificador de caché del shell a `mi-garaje-shell-v80` y la referencia del script a `app.js?v=80`.
-- Esta compilación aún debe superar la ejecución de GitHub Actions correspondiente al commit de sincronización.
+- GitHub Actions run `48013272562`: los 11 pasos del job `static-regression` han finalizado correctamente, incluida la comprobación de coherencia de versión, las pruebas de restauración y la prueba específica del bloqueo IndexedDB.
 - No se ha actualizado la PWA del dispositivo ni se ha probado sobre los datos reales del usuario.
