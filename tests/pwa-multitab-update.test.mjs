@@ -13,7 +13,7 @@ async function createTab() {
   let reloads = 0;
   let postedMessage = null;
   let updateChecks = 0;
-  let button = null;
+  let button = null, elementCount = 0;
 
   const waiting = { postMessage(message) { postedMessage = message; } };
   const registration = {
@@ -38,7 +38,8 @@ async function createTab() {
         addEventListener(type, callback) { this.listeners[type] = callback; },
         append() {}
       };
-      if (!button) button = element;
+      elementCount++;
+      if (elementCount === 3) button = element;
       return element;
     },
     addEventListener() {}
