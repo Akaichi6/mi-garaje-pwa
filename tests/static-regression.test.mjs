@@ -28,7 +28,7 @@ assert.ok(app.includes('await clearRecoveryLockStores()'), 'La restauración deb
 assert.ok(app.includes('async function activateDataRecoveryProtection(reason)'), 'El bloqueo global debe esperar la persistencia en los almacenes');
 assert.ok(app.includes('await recoveryLockWrite({id:\'recovery\',state:\'recovery-required\''), 'La protección debe esperar la escritura IndexedDB');
 assert.ok(app.includes('const verifiedText=await readLocalBackup(handle)'), 'La copia interna debe releerse y descifrarse antes de considerarse válida');
-assert.ok(app.includes('let protectedCopy=false;'), 'La restauración debe exigir una copia preventiva');
+assert.ok(app.includes('let protectedCopy=null;') && app.includes('protectedCopy.verified!==true') && app.includes("{backupId:protectedCopy.id}"), 'La restauración debe exigir una copia preventiva verificada y asociarla al bloqueo');
 assert.ok(app.includes("No se pudo crear y verificar una copia preventiva"), 'La restauración debe cancelarse si no se verifica la copia preventiva');
 assert.ok(!app.includes('pruneLocalBackups'), 'La creación de copias no debe borrar automáticamente copias anteriores');
 assert.ok(app.includes("if(!sure('backup'+id))return;"), 'La eliminación manual de copias exige confirmación');
