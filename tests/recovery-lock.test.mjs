@@ -14,6 +14,11 @@ function createIndexedDB(shared = new Map(), faults = {}) {
     open(name) {
       const request = {};
       queueMicrotask(() => {
+        if (state.faults.blocked) {
+          request.error = new Error('IndexedDB bloqueado por otra pestaña');
+          request.onblocked?.();
+          return;
+        }
         if (state.faults.open) {
           request.error = new Error('IndexedDB open simulado como fallido');
           request.onerror?.();
@@ -172,6 +177,19 @@ const openFaultDB = createIndexedDB(new Map(), { open: true });
 const unavailable = context({ db: openFaultDB });
 await assert.rejects(unavailable.verifyLock(), /abrir|IndexedDB/);
 assert.equal(unavailable.dataRecoveryBlocked, true, 'Si IndexedDB no se puede consultar, no se desbloquea');
+
+const blockedDB = createIndexedDB(new Map(), { blocked: true });
+const blocked = context({ db: blockedDB });
+await assert.rejects(blocked.verifyLock(), /bloqueado/);
+assert.equal(blocked.dataRecoveryBlocked, true, 'Si otra pestaña bloquea la base, se mantiene la protección');
+
+const getFaults = { get: true };
+const getDB = createIndexedDB(new Map(), getFaults);
+const getCtx = context({ db: getDB });
+await getCtx.setLock('Pendiente');
+const getCheck = context({ db: getDB, storage: getCtx.localStorage });
+await assert.rejects(getCheck.verifyLock(), /leer|IndexedDB/);
+assert.equal(getCheck.dataRecoveryBlocked, true, 'Un error al leer el marcador debe fallar de forma cerrada');
 
 console.log('OK: helpers reales de recuperación con IndexedDB simulado; persistencia entre instancias, fallos parciales y arranque fail-closed.');
 console.log('Alcance: se ejecutan las funciones reales de producción contra un doble IndexedDB determinista; no sustituye una prueba en navegadores reales.');
