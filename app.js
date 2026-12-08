@@ -1684,7 +1684,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitNames);
 // PWA: comprobación activa de actualizaciones con aplicación bajo confirmación del usuario.
 (function setupPwaUpdates(){
  if(!('serviceWorker' in navigator) || !(location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1'))return;
- let registration=null,updateNotice=null,reloadOnControllerChange=!!navigator.serviceWorker.controller,reloading=false;
+ let registration=null,updateNotice=null,reloadOnControllerChange=!!navigator.serviceWorker.controller,userRequestedUpdate=false,reloading=false;
  function showUpdateNotice(){
   if(updateNotice||!document.body)return;
   updateNotice=document.createElement('div');
@@ -1694,7 +1694,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitNames);
   const button=document.createElement('button');button.type='button';button.className='g';button.textContent='Actualizar ahora';button.style.cssText='color:#fff;background:#18794e;min-height:42px;padding:8px 14px;border:0;border-radius:10px;font-weight:700';
   button.addEventListener('click',()=>{
    button.disabled=true;button.textContent='Actualizando…';
-   if(registration&&registration.waiting)registration.waiting.postMessage({type:'SKIP_WAITING'});
+   if(registration&&registration.waiting){userRequestedUpdate=true;registration.waiting.postMessage({type:'SKIP_WAITING'});}
    else{button.disabled=false;button.textContent='Reintentar';checkForUpdate()}
   });
   updateNotice.append(message,button);document.body.appendChild(updateNotice);
@@ -1714,7 +1714,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitNames);
   try{await registration.update()}catch(e){}
  }
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  if(!reloadOnControllerChange||reloading)return;
+  if(!reloadOnControllerChange||!userRequestedUpdate||reloading)return;
   reloading=true;
   window.location.reload();
  });
