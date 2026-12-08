@@ -65,7 +65,7 @@ try {
   await page.getByRole('button',{name:'Cancelar'}).click();
   await page.waitForFunction(()=>!document.querySelector('#md .sh'));
 
-  await page.waitForFunction(async()=>!!await navigator.serviceWorker.getRegistration(),{timeout:10000});
+  await page.waitForFunction(async()=>!!await navigator.serviceWorker.getRegistration(),null,{timeout:10000});
   assert.deepEqual(errors,[],'La navegación básica no debe producir excepciones JavaScript');
   console.log('OK: arranque real de la PWA en Chromium, navegación, apertura/cierre del formulario y registro del Service Worker.');
 } finally {
