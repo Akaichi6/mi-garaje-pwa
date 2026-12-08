@@ -1096,3 +1096,14 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - No se ha podido confirmar desde la configuración versionada la política de permisos de despliegue de GitHub Pages; el despliegue se ha verificado mediante las ejecuciones de Pages ya registradas, pero no se presume una configuración de permisos que no está en el repositorio.
 - Alcance: revisión estática del código y configuración versionados. No equivale a captura de tráfico en un dispositivo real, análisis de documentos potencialmente maliciosos, auditoría de extensiones del navegador ni prueba dinámica exhaustiva.
 - No se modificó `app.js`, `sw.js`, la versión de la PWA ni ningún dato del usuario. No se ha solicitado actualizar la aplicación.
+
+
+### Confirmación de CI y revisión del workflow de publicación — 8 diciembre 2026
+
+- La ejecución de validación del commit `61059bc36f564801f9d258864d13744913b5b168` terminó `completed / success`: run `48054662300`. El job `static-regression` terminó sin pasos fallidos; las pruebas de IndexedDB real en Chromium y Firefox finalizaron correctamente.
+- GitHub Pages para el mismo commit terminó `completed / success`: run `48054660028`. Se completaron los jobs de build, deploy y reporte de estado.
+- El workflow propio `.github/workflows/validate.yml` declara permisos globales `contents: read`, fija `actions/checkout` a un SHA completo y fija Playwright a la versión `1.65.2`. No solicita permisos de escritura al repositorio.
+- La validación se ejecuta en `ubuntu-latest` y usa el Node preinstalado en el runner; no se fija todavía una versión concreta de Node. La instalación de Playwright es temporal y no crea manifiesto ni lockfile en el repositorio. Por tanto, la versión directa está fijada, pero no se ha establecido una cadena completamente reproducible de runner, dependencias transitivas y navegador.
+- La publicación de Pages observada utiliza el workflow gestionado por GitHub: jobs de build con Jekyll, upload artifact y deploy. No hay un workflow de despliegue propio en `.github/workflows` que podamos endurecer sin sustituir deliberadamente el mecanismo de publicación. La publicación ha sido satisfactoria, pero no se ha verificado mediante configuración accesible la política exacta de permisos a nivel de repositorio.
+- La CSP vigente en `index.html` mantiene `default-src 'self'`, `script-src 'self'`, `connect-src 'self'`, `object-src 'none'`, `frame-src 'none'` y limita `img-src` a `self`, `data:` y `blob:`. Las excepciones de estilo y fuentes remotas se limitan a Google Fonts; sigue pendiente valorar autoalojar Barlow para evitar solicitudes a terceros.
+- No se cambiaron archivos ejecutables, configuración de Actions, compilación 81 ni almacenamiento de usuario en esta fase. Se mantiene la decisión de no pedir actualización ni pruebas con datos reales hasta cerrar la auditoría.
