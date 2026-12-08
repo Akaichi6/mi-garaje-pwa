@@ -720,6 +720,7 @@ function releaseAttachmentUrls(){
 }
 async function saveD(id){
  const input=$('#df'),files=Array.from(input.files||[]);if(!files.length)return toast('Selecciona al menos un archivo');
+ if(files.some(f=>!Number.isFinite(f.size)||f.size<=0))return toast('No se pueden adjuntar archivos vacíos');
  if(files.some(f=>f.size>10*1024*1024))return toast('Cada archivo debe pesar como máximo 10 MB');
  const kind=$('#dk').value,date=$('#dd').value||today(),expiryDate=$('#dx').value,record=$('#dr').value,note=$('#dn').value.trim();
  if(expiryDate&&expiryDate<date)return toast('La caducidad no puede ser anterior a la fecha del documento');
