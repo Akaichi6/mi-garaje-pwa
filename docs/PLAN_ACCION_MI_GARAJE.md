@@ -946,3 +946,15 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - **Límite actual:** el identificador queda asociado al bloqueo, pero todavía no existe una interfaz ni un procedimiento de recuperación guiada que lea la copia, compruebe su integridad y restaure de forma idempotente ambos almacenes. No se debe retirar el bloqueo ni dar por recuperados los datos solo por conocer el ID.
 - Próximo trabajo: definir y probar el diario persistente de recuperación y el flujo de recuperación explícita, con verificación de la copia preventiva, coherencia entre `localStorage` e IndexedDB y pruebas de interrupción durante cada fase.
 - No se incrementa la versión de la PWA ni se solicita actualizar el dispositivo en esta fase.
+
+### Discrepancia de identificadores en los bloqueos — ampliación de la fase de recuperación
+
+- `activateDataRecoveryProtection` consulta ahora ambos marcadores (localStorage e IndexedDB) y reúne los identificadores de copia preventiva que encuentre.
+- Si ambos marcadores apuntan a la misma copia, se conserva ese identificador como referencia única.
+- Si discrepan, no se elige arbitrariamente uno: el marcador registra `backupId` vacío y conserva los candidatos en `backupIds` en ambos almacenes.
+- Los refuerzos posteriores del bloqueo también incorporan los candidatos ya acumulados, para no perder referencias durante fallos sucesivos.
+- `tests/recovery-interruption.test.mjs` comprueba la conservación de la referencia única, la discrepancia entre almacenes y la persistencia de todos los candidatos tras un segundo fallo.
+- GitHub Actions run `48028268620`: 14/14 pasos correctos, incluidos Chromium y Firefox headless con IndexedDB nativo. La prueba cubre la versión del código anterior a la última aserción estática añadida; esa aserción adicional queda pendiente de la siguiente ejecución CI.
+- Se añade una regresión estática para impedir que se elimine la lógica de acumulación de candidatos.
+- Esta lógica no realiza recuperación ni decide qué copia debe restaurarse. Una discrepancia se mantiene como ambigüedad bloqueada hasta que un procedimiento guiado valide las copias disponibles.
+- No se cambia la versión de la PWA ni se solicita actualización del dispositivo.
