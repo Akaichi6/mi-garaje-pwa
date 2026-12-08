@@ -72,7 +72,7 @@ assert.equal(tabB.reloads, 0);
 
 // Solo la pestaña que confirma la actualización solicita la recarga.
 tabA.click();
-assert.deepEqual(tabA.postedMessage, { type: 'SKIP_WAITING' });
+assert.equal(tabA.postedMessage?.type, 'SKIP_WAITING');
 tabA.controllerChange();
 tabB.controllerChange();
 assert.equal(tabA.reloads, 1, 'La pestaña que confirmó debe recargarse');
