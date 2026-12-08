@@ -1177,3 +1177,22 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - La validación completa del commit `dc5dc4ce635340af955fd9c71093b458099067e3` terminó correctamente (run `48091675899`), y GitHub Pages terminó correctamente (run `48091675120`).
 - No se ha inspeccionado ni modificado ningún archivo real del usuario. La regla solo afecta a archivos de tamaño cero; no elimina ni transforma adjuntos existentes.
 - La corrección no cambia el esquema de datos ni la compilación PWA. La ejecución del commit posterior que actualiza las acciones de CI para Node 24 debe confirmarse por separado.
+
+
+### Límites de importación de historiales y lector ZIP Office — 8 diciembre 2026
+
+- Se revisó el importador TXT/CSV/DOCX/XLSX. Los archivos completos ya estaban limitados a 15 MiB y las entradas ZIP descomprimidas a 30 MiB, con máximo de 10.000 entradas.
+- Se añadió un límite de 10.000 registros por historial importado y 5.000 caracteres por descripción, coherente con los límites de los datos exportables. El parser procesa las líneas de forma incremental y deja de acumular registros al alcanzar el máximo.
+- Se añadieron pruebas sobre el parser real para el máximo permitido, el registro 10.001, las descripciones demasiado largas y la unión de líneas de kilometraje, preservando el comportamiento anterior con saltos de línea.
+- Se añadió una prueba del lector ZIP real que construye archivos ZIP mínimos y comprueba lectura válida, tamaño de archivo superior a 15 MiB, entrada descomprimida superior a 30 MiB, discrepancia entre tamaño declarado y real, offset local fuera de límites y más de 10.000 entradas.
+- Las pruebas de importación y ZIP quedaron integradas en `.github/workflows/validate.yml`. En el commit `717b9cc9a63d73127f6746acf5f6e750c7fed488`, ambas pruebas terminaron correctamente junto con el resto de la validación (run `48129206193`).
+- Alcance: las pruebas de ZIP ejercitan el parser de producción con estructuras controladas en VM; no son fuzzing exhaustivo de todos los formatos Office ni validación CRC/antivirus. La aplicación extrae únicamente las entradas requeridas y no descomprime archivos en el sistema de archivos.
+
+### Endurecimiento de fotografías de vehículos — 8 diciembre 2026
+
+- El selector de foto ahora anuncia y acepta únicamente PNG, JPEG, WebP y GIF; el cargador comprueba también el MIME real declarado por el navegador y rechaza SVG/formatos no rasterizados.
+- Se limita el tamaño de entrada a 10 MiB y se rechazan archivos vacíos antes de iniciar FileReader.
+- Tras decodificar la imagen, se comprueba que las dimensiones sean válidas y no superen 25 megapíxeles antes de crear el canvas de reducción y codificación. Esto limita el trabajo posterior de canvas, pero no evita por completo la memoria que el propio navegador puede necesitar durante la decodificación.
+- Las pruebas ejercitan la función real `loadVehiclePhoto()`: rechazan SVG, archivo vacío, tamaño superior a 10 MiB y una imagen de 30 megapíxeles antes de crear el canvas; verifican que un JPEG admitido inicia la lectura.
+- Las pruebas de resolución se han añadido a `tests/attachment-security.test.mjs`; la validación del commit `2adbc8d93d6265ecbf5773386c1d01dfa9a59e5d` estaba ejecutándose al redactar esta anotación. No se considera final hasta confirmar el resultado completo de CI.
+- No se modifican fotografías existentes, documentos, copias, registros ni datos locales. La restricción solo afecta a nuevas selecciones de fotos desde la interfaz.
