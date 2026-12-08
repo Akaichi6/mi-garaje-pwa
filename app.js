@@ -87,6 +87,22 @@ function recoveryJournalDelete(){
   tx.onabort=()=>reject(tx.error||new Error('Se canceló la retirada del diario de recuperación'));
  }));
 }
+async function writeRecoveryJournal(backupId,state,details={}){
+ const previous=await recoveryJournalRead();
+ const now=new Date().toISOString();
+ const record={
+  id:'restore',schema:1,backupId,state,
+  startedAt:previous&&previous.backupId===backupId?previous.startedAt:now,
+  updatedAt:now,
+  stores:['garage','files'],
+  targetDigest:typeof details.targetDigest==='string'?details.targetDigest:'',
+  previousDigest:typeof details.previousDigest==='string'?details.previousDigest:'',
+  attachmentCount:Number.isSafeInteger(details.attachmentCount)?details.attachmentCount:null
+ };
+ await recoveryJournalWrite(record);
+ return record;
+}
+
 function openRecoveryDB(){
  return new Promise((resolve,reject)=>{
   if(recoveryDB){try{if(recoveryDB.objectStoreNames.contains('locks'))return resolve(recoveryDB)}catch(e){}}
@@ -158,11 +174,12 @@ async function clearRecoveryLockStores(){
 }
 async function verifyRecoveryLockAtStartup(){
  const record=await recoveryLockRead();
+ const journal=await recoveryJournalRead();
  let localRecord=null;
  try{localRecord=localStorage.getItem(RECOVERY_LOCK_KEY)}catch(e){throw new Error('No se pudo consultar el bloqueo local')}
- if(record||localRecord){
+ if(record||localRecord||journal){
   dataRecoveryBlocked=true;
-  dataRecoveryReason='Se detectó una recuperación pendiente en uno de los registros de seguridad.';
+  dataRecoveryReason=journal?'Hay una operación de restauración pendiente registrada.':'Se detectó una recuperación pendiente en uno de los registros de seguridad.';
   return;
  }
  if(!dataRecoveryLoadValid){
@@ -1105,8 +1122,10 @@ async function restoreBackup(txt,confirmed=false){
  const clearRecoveryLock=async()=>{
   if(!recoveryLockSet)return true;
   const cleared=await clearRecoveryLockStores();
-  if(cleared)recoveryLockSet=false;
-  return cleared;
+  if(!cleared)return false;
+  recoveryLockSet=false;
+  try{await recoveryJournalDelete()}catch(journalError){return false}
+  return true;
  };
  const protect=reason=>activateDataRecoveryProtection(reason);
  const rollbackMainStorage=()=>{
@@ -1125,6 +1144,7 @@ async function restoreBackup(txt,confirmed=false){
   if(!protectedCopy||protectedCopy.verified!==true||typeof protectedCopy.id!=='string'||!protectedCopy.id){toast('No se pudo crear y verificar una copia preventiva. No se ha restaurado nada.');return}
   oldRaw=localStorage.getItem('garage');
   try{
+   await writeRecoveryJournal(protectedCopy.id,'prepared',{attachmentCount:attachments.length});
    await setRecoveryLock('Restauración de copia en curso.','restore-in-progress',{backupId:protectedCopy.id});
    recoveryLockSet=true;
   }catch(lockError){
@@ -1134,13 +1154,13 @@ async function restoreBackup(txt,confirmed=false){
    toast('No se pudo activar el bloqueo preventivo en todos los almacenes. No se ha restaurado nada.');
    return;
   }
-  try{localStorage.setItem('garage',JSON.stringify(nextS));storageChanged=true}
+  try{localStorage.setItem('garage',JSON.stringify(nextS));storageChanged=true;await writeRecoveryJournal(protectedCopy.id,'main-written',{attachmentCount:attachments.length})}
   catch(storageError){
    if(!await clearRecoveryLock())await protect('No se pudo iniciar la restauración ni retirar el bloqueo preventivo. Conserva este dispositivo y las copias de seguridad.');
    toast('No se pudo preparar el almacenamiento principal. No se ha restaurado nada.');
    return;
   }
-  try{await replaceFilesAtomically(attachments)}
+  try{await replaceFilesAtomically(attachments);await writeRecoveryJournal(protectedCopy.id,'attachments-written',{attachmentCount:attachments.length})}
   catch(fileError){
    const rolledBack=rollbackMainStorage();
    const lockCleared=rolledBack?await clearRecoveryLock():false;
