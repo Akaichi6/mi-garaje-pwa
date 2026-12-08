@@ -1165,13 +1165,19 @@ async function restoreBackup(txt,confirmed=false){
    toast(rolledBack&&lockCleared?'No se pudo preparar el almacenamiento principal. Los datos anteriores se han conservado.':'ATENCIÓN: la restauración se ha interrumpido y la aplicación permanece protegida. Conserva tus copias.');
    return;
   }
-  try{await replaceFilesAtomically(attachments);await writeRecoveryJournal(protectedCopy.id,'attachments-written',{attachmentCount:attachments.length})}
+  try{await replaceFilesAtomically(attachments)}
   catch(fileError){
    const rolledBack=rollbackMainStorage();
    const lockCleared=rolledBack?await clearRecoveryLock():false;
    if(!rolledBack)await protect('Falló la restauración y también la recuperación del almacenamiento principal. No se puede garantizar que los datos estén completos.');
    else if(!lockCleared)await protect('Los datos principales se recuperaron, pero no se pudo retirar el bloqueo preventivo. La aplicación permanecerá protegida.');
    toast(rolledBack&&lockCleared?'No se pudo restaurar la copia. Los documentos anteriores no se han modificado y los datos principales se han recuperado.':'ATENCIÓN: no se ha podido garantizar la recuperación completa. Protección de datos activada; conserva tus copias de seguridad.');
+   return;
+  }
+  try{await writeRecoveryJournal(protectedCopy.id,'attachments-written',{attachmentCount:attachments.length})}
+  catch(journalError){
+   await protect('Los documentos se escribieron, pero no se pudo actualizar el diario de recuperación. La aplicación permanecerá bloqueada para verificar ambos almacenes.');
+   toast('Los datos se han escrito, pero no se pudo confirmar el diario. Protección de datos activada; no cierres ni borres los datos.');
    return;
   }
   S=nextS;
