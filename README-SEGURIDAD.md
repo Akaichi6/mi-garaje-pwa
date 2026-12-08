@@ -70,6 +70,7 @@ El repositorio incorpora pruebas automatizadas de:
 - Límites de importación de historiales y lector ZIP de Office.
 - Actualización/offline del Service Worker y coordinación entre pestañas.
 - Restauración, recuperación y transacciones de IndexedDB, incluidas pruebas con IndexedDB real en Chromium y Firefox.
+- Smoke test de la PWA en Chromium real: arranque, navegación, apertura/cierre del formulario de vehículo y registro del Service Worker.
 
 La validación de CI utiliza Ubuntu 24.04, Node.js 22.16.0 y Playwright 1.65.2. Estas pruebas no equivalen a una auditoría dinámica exhaustiva en todos los dispositivos, a fuzzing completo de formatos Office ni a análisis antimalware. Las pruebas automatizadas no utilizan los datos reales del usuario.
 

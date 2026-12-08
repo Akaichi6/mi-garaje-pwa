@@ -1206,3 +1206,12 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - La regresión de ausencia de APIs de red y ejecución dinámica terminó correctamente en el commit `a095b0cb19a248835d992e21e6f303b408a516f8`: validación run `48129831220`, Pages run `48129828868`, ambos `success`.
 - Se actualizó `README-SEGURIDAD.md` para describir el almacenamiento local, el cifrado y exportación de copias, los límites de adjuntos/fotos/importación, la CSP real, las solicitudes de Google Fonts y el alcance de las pruebas. No se modificaron datos ni documentos del usuario.
 - La actualización de las acciones a checkout/setup-node v5, fijadas por SHA, elimina la advertencia anterior de acciones con runtime Node 20; el entorno de ejecución de pruebas de la aplicación permanece fijado a Node.js 22.16.0.
+
+### Cierre de validación automatizada y publicación — Mi Garaje 4.7.58, compilación 82
+
+- Se sincronizaron versión y compilación en `app.js`, `index.html`, `sw.js` y `manifest.json`: `4.7.58 · compilación 82`, caché `mi-garaje-shell-v82` y recurso `app.js?v=82`.
+- Se actualizó la prueba del ciclo de vida del Service Worker para verificar que Build82 elimina las cachés antiguas v80 y v81, sin borrar datos de usuario.
+- Se añadió `tests/pwa-smoke.browser.test.mjs`, que inicia un servidor local efímero y abre la aplicación en Chromium real. Verifica arranque sin excepciones, versión visible, cinco secciones de navegación, apertura y cierre del formulario de vehículo, tipos de imagen permitidos y registro del Service Worker. No crea ni modifica registros del garaje.
+- Validación completa del commit `d732f30950604314e46e220f3b0dfc26ad627793`: run `48131135171`, `completed / success`. Pasaron también las pruebas de IndexedDB real en Chromium y Firefox, además del smoke test de interfaz.
+- GitHub Pages para ese mismo commit: run `48131132261`, `completed / success`.
+- La fase automatizada queda cerrada. La prueba smoke cubre un flujo básico real en Chromium; no sustituye una comprobación manual en Android/iOS ni una prueba real de restauración con los datos del usuario. No se han tocado esos datos ni se ha pedido todavía una actualización del dispositivo.
