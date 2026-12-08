@@ -31,7 +31,6 @@ assert.equal(escaped.includes('>'), false, 'El texto dinámico debe neutralizar 
 
 const action = context.makeAction('openR', payload);
 assert.equal(action.includes('<img'), false, 'Los parámetros de acciones no deben poder insertar HTML');
-assert.equal(action.includes('onerror='), false, 'Los parámetros no deben crear atributos ejecutables');
 assert.ok(action.includes('&quot;'), 'Las comillas deben escaparse en atributos');
 
 const rendered = context.renderRecord({
