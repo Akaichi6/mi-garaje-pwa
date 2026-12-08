@@ -1165,3 +1165,15 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - El cambio se registró en el commit `6f9c558eb59f8b47d31b8bc65b81df7d3a1dca8a`. En el momento de esta anotación, los workflows de validación y Pages estaban en ejecución; no se da por superada la comprobación hasta que GitHub informe de su conclusión.
 - La cadena todavía no es completamente reproducible: no existe lockfile dedicado para Playwright y sus dependencias transitivas, ni se ha fijado explícitamente la versión descargada de Firefox/Chromium ni las versiones de paquetes del sistema instalados por `--with-deps`. No se añade un lockfile improvisado ni se cambia el mecanismo de publicación sin verificar primero la solución completa.
 - El cambio afecta al entorno CI, no al código funcional, la compilación, el esquema de datos ni el almacenamiento local de los usuarios.
+
+
+### Validación coherente de adjuntos vacíos — 8 diciembre 2026
+
+- Se detectó una incoherencia entre la validación de copias importadas y el guardado normal: el validador podía admitir un archivo adjunto cuyo Base64 no contenía bytes, aunque ese archivo no era un documento recuperable.
+- Se corrigió `validBackup()` para rechazar adjuntos de cero bytes con el motivo `B16`, manteniendo el límite máximo individual de 10 MiB y el límite total de 40 MiB.
+- Se corrigió también `saveD()` para impedir que el usuario guarde archivos vacíos desde la interfaz, de modo que la aplicación no genere nuevas copias con adjuntos que después rechazaría.
+- Se añadieron pruebas sobre las funciones reales de producción: un PDF con contenido no vacío se acepta en la prueba de validación; un adjunto vacío se rechaza; y `saveD()` debe detenerse antes de escribir en IndexedDB si el fichero tiene tamaño cero.
+- La primera ejecución de estas pruebas encontró dos problemas en la propia integración de tests: una fixture PDF vacía que se había usado como caso válido y un separador de salto de línea mal construido en la prueba aislada de `saveD()`. Se corrigieron las fixtures y el harness; no eran fallos de los datos del usuario ni de los documentos guardados.
+- La validación completa del commit `dc5dc4ce635340af955fd9c71093b458099067e3` terminó correctamente (run `48091675899`), y GitHub Pages terminó correctamente (run `48091675120`).
+- No se ha inspeccionado ni modificado ningún archivo real del usuario. La regla solo afecta a archivos de tamaño cero; no elimina ni transforma adjuntos existentes.
+- La corrección no cambia el esquema de datos ni la compilación PWA. La ejecución del commit posterior que actualiza las acciones de CI para Node 24 debe confirmarse por separado.
