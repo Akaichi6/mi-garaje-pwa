@@ -119,7 +119,43 @@
   normalFrame.remove();
   localStorage.removeItem('garage-recovery-lock');
   await deleteMarker();
-  report('passed','IndexedDB real: persistencia y lectura entre instancias; diario de restauración persistente y detección de diario aislado; arranque protegido con marcador solo en IndexedDB; garage intacto; arranque normal sin marcadores.');
+
+  // Ejecutar la sustitución real de documentos de producción contra IndexedDB nativo.
+  const fileDbStart=appSource.indexOf('let fileDB;');
+  const dbStart=appSource.indexOf('function dbFiles()',fileDbStart);
+  const dbEnd=appSource.indexOf('\\nfunction fileReq(',dbStart);
+  const allStart=appSource.indexOf('function allFiles()',dbEnd);
+  const allEnd=appSource.indexOf('\\n// Todas las escrituras',allStart);
+  const replaceStart=appSource.indexOf('async function replaceFilesAtomically(',allEnd);
+  const replaceEnd=appSource.indexOf('\\nasync function restoreBackup',replaceStart);
+  if(fileDbStart<0||dbStart<0||dbEnd<0||allStart<0||allEnd<0||replaceStart<0||replaceEnd<0)throw new Error('No se localizaron las funciones reales del almacén de documentos');
+  const fileSource=appSource.slice(fileDbStart,dbEnd)+'\\n'+appSource.slice(allStart,allEnd)+'\\n'+appSource.slice(replaceStart,replaceEnd);
+  const makeFileHelpers=new Function('indexedDB',fileSource+';return {replace:replaceFilesAtomically,all:allFiles,close(){if(fileDB){fileDB.close();fileDB=null}}};');
+  const files=makeFileHelpers(indexedDB);
+  await files.replace([{id:'stale-doc',v:'v0',name:'antiguo.pdf',blob:new Blob(['old'],{type:'application/pdf'})}]);
+  await files.replace([{id:'fresh-doc',v:'v1',name:'nuevo.pdf',blob:new Blob(['new-content'],{type:'application/pdf'})}]);
+  let actualFiles=await files.all();
+  if(actualFiles.length!==1||actualFiles[0].id!=='fresh-doc')throw new Error('La sustitución atómica no eliminó el documento antiguo o no guardó el nuevo');
+  let rejected=false;
+  try{await files.replace([{id:'bad-doc',v:'v1',name:'no-clonable.pdf',blob:()=>{}}])}catch{rejected=true}
+  if(!rejected)throw new Error('La transacción debía rechazar un documento no clonable');
+  actualFiles=await files.all();
+  if(actualFiles.length!==1||actualFiles[0].id!=='fresh-doc')throw new Error('Un fallo de escritura modificó parcialmente los documentos anteriores');
+  await files.replace([]);
+  actualFiles=await files.all();
+  if(actualFiles.length!==0)throw new Error('La recuperación con cero documentos no eliminó los adjuntos anteriores');
+  files.close();
+
+  // Verificar el comparador SHA-256 real de blobs: igualdad, tamaño y contenido.
+  const blobStart=appSource.indexOf('async function recoveryBlobsMatch(');
+  const blobEnd=appSource.indexOf('\\nfunction recoverySummary',blobStart);
+  if(blobStart<0||blobEnd<=blobStart)throw new Error('No se localizó el verificador SHA-256 de documentos');
+  const compareBlob=new Function('crypto','Blob','Uint8Array','Promise',appSource.slice(blobStart,blobEnd)+';return recoveryBlobsMatch;')(crypto,Blob,Uint8Array,Promise);
+  if(!await compareBlob(new Blob(['same'],{type:'application/pdf'}),new Blob(['same'],{type:'application/pdf'})))throw new Error('El verificador rechazó dos documentos idénticos');
+  if(await compareBlob(new Blob(['same'],{type:'application/pdf'}),new Blob(['diff'],{type:'application/pdf'})))throw new Error('El verificador aceptó documentos con contenido distinto');
+  if(await compareBlob(new Blob(['same'],{type:'application/pdf'}),new Blob(['same'],{type:'text/plain'})))throw new Error('El verificador aceptó documentos con MIME distinto');
+
+  report('passed','IndexedDB real: bloqueo y diario persistentes; arranque protegido; sustitución atómica de adjuntos, rollback ante error, limpieza con cero documentos y verificación SHA-256 de blobs.');
  }catch(error){
   report('failed',error&&error.stack?error.stack:String(error));
  }
