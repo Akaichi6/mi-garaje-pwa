@@ -152,7 +152,7 @@ async function activateDataRecoveryProtection(reason){
  let localPrevious=null,dbPrevious=null;
  try{const raw=localStorage.getItem(RECOVERY_LOCK_KEY);if(raw)localPrevious=JSON.parse(raw)}catch(e){}
  try{dbPrevious=await recoveryLockRead()}catch(e){}
- const candidates=[localPrevious&&localPrevious.backupId,dbPrevious&&dbPrevious.backupId].filter(id=>typeof id==='string'&&id);
+ const candidates=[localPrevious&&localPrevious.backupId,dbPrevious&&dbPrevious.backupId,...(Array.isArray(localPrevious&&localPrevious.backupIds)?localPrevious.backupIds:[]),...(Array.isArray(dbPrevious&&dbPrevious.backupIds)?dbPrevious.backupIds:[])].filter(id=>typeof id==='string'&&id);
  const backupIds=[...new Set(candidates)];
  const backupId=backupIds.length===1?backupIds[0]:'';
  const record={id:'recovery',state:'recovery-required',reason:recoveryReason,createdAt:new Date().toISOString(),backupId,backupIds};
