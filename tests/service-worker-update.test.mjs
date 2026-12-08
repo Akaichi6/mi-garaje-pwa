@@ -42,7 +42,7 @@ assert.equal(skipWaitingCalls, 1, 'La confirmación explícita debe activar skip
 let activationPromise;
 listeners.get('activate')({ waitUntil(promise) { activationPromise = promise; } });
 await activationPromise;
-assert.deepEqual(deletedCaches, ['mi-garaje-shell-v80'], 'Solo debe eliminar cachés antiguas de la app');
+assert.deepEqual(deletedCaches, ['mi-garaje-shell-v80', 'mi-garaje-shell-v81'], 'Debe eliminar todas las cachés antiguas de la app y conservar la actual');
 assert.equal(claimCalls, 1, 'Tras activar debe reclamar los clientes');
 
 assert.doesNotMatch(source, /indexedDB\.deleteDatabase|localStorage\.clear|caches\.delete\([^)]*garage/i,
