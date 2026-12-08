@@ -48,7 +48,8 @@
     dataRecoveryLoadValid=initialLoadValid;
     return {
      setLock:setRecoveryLock,readLock:recoveryLockRead,clearLock:clearRecoveryLockStores,
-     verify:verifyRecoveryLockAtStartup,close(){if(recoveryDB){recoveryDB.close();recoveryDB=null}},
+     writeJournal:writeRecoveryJournal,readJournal:recoveryJournalRead,deleteJournal:recoveryJournalDelete,
+     verify:verifyRecoveryLockAtStartup,close(){if(recoveryDB){recoveryDB.close();recoveryDB=null}if(recoveryJournalDB){recoveryJournalDB.close();recoveryJournalDB=null}},
      get blocked(){return dataRecoveryBlocked}
     };
    `);
@@ -65,6 +66,18 @@
   if(!reader.blocked)throw new Error('No detectó el marcador IndexedDB sin marcador local');
   reader.close();
   await deleteMarker();
+  const journalWriter=makeHelpers()(indexedDB,localStorage,true,'pendiente',true);
+  await journalWriter.writeJournal('verified-preventive-copy','main-written',{attachmentCount:2});
+  journalWriter.close();
+  const persistedJournal=await makeHelpers()(indexedDB,localStorage,true,'pendiente',true).readJournal();
+  if(!persistedJournal||persistedJournal.backupId!=='verified-preventive-copy'||persistedJournal.state!=='main-written'||persistedJournal.attachmentCount!==2)throw new Error('El diario no conservó la fase, la copia y el número de adjuntos');
+  const journalBoot=makeHelpers()(indexedDB,localStorage,true,'pendiente',true);
+  await journalBoot.verify();
+  if(!journalBoot.blocked)throw new Error('El arranque no detectó un diario pendiente sin marcadores de bloqueo');
+  journalBoot.close();
+  const journalCleaner=makeHelpers()(indexedDB,localStorage,true,'pendiente',true);
+  await journalCleaner.deleteJournal();
+  journalCleaner.close();
   const clearReader=makeHelpers()(indexedDB,localStorage,true,'pendiente',true);
   await clearReader.verify();
   if(clearReader.blocked)throw new Error('No desbloqueó tras retirar los marcadores');
@@ -106,7 +119,7 @@
   normalFrame.remove();
   localStorage.removeItem('garage-recovery-lock');
   await deleteMarker();
-  report('passed','IndexedDB real: persistencia y lectura entre instancias; arranque real protegido con marcador solo en IndexedDB; garage intacto; arranque normal sin marcador.');
+  report('passed','IndexedDB real: persistencia y lectura entre instancias; diario de restauración persistente y detección de diario aislado; arranque protegido con marcador solo en IndexedDB; garage intacto; arranque normal sin marcadores.');
  }catch(error){
   report('failed',error&&error.stack?error.stack:String(error));
  }
