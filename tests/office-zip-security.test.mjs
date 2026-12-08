@@ -62,6 +62,29 @@ const oversized = makeZip({data:'x',declaredSize:30*1024*1024+1});
 await assert.rejects(() => context.unzip(asFile(oversized),'word/document.xml'),/límites de seguridad/i,
   'Debe rechazar una entrada cuyo tamaño declarado supera 30 MiB');
 
+let cancelled = false, released = false;
+const fakeReader = {
+  read: async () => ({done:false,value:new Uint8Array(11)}),
+  cancel: async () => {cancelled = true},
+  releaseLock: () => {released = true}
+};
+class FakeBlob {
+  constructor(parts) { this.parts = parts; }
+  stream() { return {pipeThrough:() => ({getReader:() => fakeReader})}; }
+}
+class FakeDecompressionStream { constructor(format) { assert.equal(format,'deflate-raw'); } }
+const compressedContext = vm.createContext({
+  Blob:FakeBlob,TextDecoder,Uint8Array,DataView,
+  window:{DecompressionStream:FakeDecompressionStream}
+});
+vm.runInContext(app.slice(start,end) + '\\nglobalThis.unzip=unzipText;', compressedContext);
+const compressed = makeZip({data:'x',method:8,declaredSize:10});
+await assert.rejects(() => compressedContext.unzip(asFile(compressed),'word/document.xml'),
+  /descomprimido supera los límites declarados/i,
+  'Debe detener la descompresión si los bytes superan el tamaño declarado');
+assert.equal(cancelled,true,'Debe cancelar el stream al detectar exceso de bytes');
+assert.equal(released,true,'Debe liberar el reader incluso al cancelar');
+
 const wrongSize = makeZip({data:'abc',declaredSize:4});
 await assert.rejects(() => context.unzip(asFile(wrongSize),'word/document.xml'),/Tamaño del contenido ZIP no válido/i,
   'Debe comprobar que el tamaño real coincide con el declarado en entradas sin compresión');
