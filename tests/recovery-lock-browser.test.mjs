@@ -26,6 +26,7 @@ const address = server.address();
 const url = `http://127.0.0.1:${address.port}/tests/recovery-lock-browser.html`;
 const profile = await mkdtemp(join(tmpdir(), 'mi-garaje-chromium-'));
 let browser;
+let browserStderr='';
 let socket;
 let nextId = 0;
 const pending = new Map();
@@ -35,15 +36,17 @@ try {
     '--disable-background-networking','--disable-default-apps','--disable-extensions',
     '--disable-sync','--no-first-run','--remote-allow-origins=*',
     '--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'
-  ], { stdio:'ignore' });
+  ], { stdio:['ignore','ignore','pipe'] });
+  browser.stderr.setEncoding('utf8');
+  browser.stderr.on('data',chunk=>{browserStderr=(browserStderr+chunk).slice(-6000)});
   const activePortFile = join(profile, 'DevToolsActivePort');
   let portText = '';
-  for (let i=0;i<100;i++) {
+  for (let i=0;i<200;i++) {
     try { portText = await readFile(activePortFile,'utf8'); break; } catch {}
-    if (browser.exitCode !== null) throw new Error('Chromium terminó antes de abrir DevTools');
+    if (browser.exitCode !== null) throw new Error('Chromium terminó antes de abrir DevTools (código '+browser.exitCode+'). '+browserStderr);
     await new Promise(resolveWait=>setTimeout(resolveWait,100));
   }
-  assert.ok(portText, 'Chromium no publicó DevToolsActivePort');
+  assert.ok(portText, 'Chromium no publicó DevToolsActivePort tras 20 segundos. '+browserStderr);
   const port = Number(portText.split(/\r?\n/)[0]);
   const versionResponse = await fetch(`http://127.0.0.1:${port}/json/version`);
   assert.ok(versionResponse.ok, 'No se pudo consultar DevTools de Chromium');
