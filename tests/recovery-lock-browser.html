@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prueba real de recuperación</title></head>
+<body>
+<h1>Prueba de recuperación en Chromium</h1>
+<pre id="result" data-status="running">RUNNING</pre>
+<iframe id="app" title="Mi Garaje" style="width:1px;height:1px;position:absolute;left:-10000px"></iframe>
+<script>
+(async()=>{
+ const out=document.getElementById('result');
+ const report=(status,detail)=>{out.dataset.status=status;out.textContent=status==='passed'?'BROWSER_TEST_PASS\n'+detail:'BROWSER_TEST_FAIL\n'+detail};
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const openDB=()=>new Promise((resolve,reject)=>{
+  const request=indexedDB.open('MiGarajeRecovery1',1);
+  request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('locks'))request.result.createObjectStore('locks',{keyPath:'id'})};
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error('No se pudo abrir IndexedDB'));
+  request.onblocked=()=>reject(new Error('IndexedDB bloqueado'));
+ });
+ const deleteMarker=async()=>{
+  const db=await openDB();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('locks','readwrite');tx.objectStore('locks').delete('recovery');
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+  });
+  db.close();
+ };
+ const readMarker=async()=>{
+  const db=await openDB();
+  const value=await new Promise((resolve,reject)=>{
+   const tx=db.transaction('locks','readonly'),req=tx.objectStore('locks').get('recovery');
+   req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);
+  });
+  db.close();return value;
+ };
+ try{
+  const response=await fetch('../app.js',{cache:'no-store'});
+  if(!response.ok)throw new Error('No se pudo leer app.js para probar los helpers de producción');
+  const appSource=await response.text();
+  const start=appSource.indexOf("const RECOVERY_LOCK_KEY='garage-recovery-lock';");
+  const end=appSource.indexOf('const validStoredRecords=',start);
+  if(start<0||end<=start)throw new Error('No se localizaron los helpers reales de recuperación');
+  const helperSource=appSource.slice(start,end);
+  const makeHelpers=()=>new Function('indexedDB','localStorage','initialBlocked','initialReason','initialLoadValid',
+   helperSource+String.raw`
+    dataRecoveryBlocked=initialBlocked;
+    dataRecoveryReason=initialReason;
+    dataRecoveryLoadValid=initialLoadValid;
+    return {
+     setLock:setRecoveryLock,readLock:recoveryLockRead,clearLock:clearRecoveryLockStores,
+     verify:verifyRecoveryLockAtStartup,close(){if(recoveryDB){recoveryDB.close();recoveryDB=null}},
+     get blocked(){return dataRecoveryBlocked}
+    };
+   `);
+  localStorage.removeItem('garage-recovery-lock');
+  localStorage.setItem('garage','{"v":[],"r":[],"k":[],"m":[]}');
+  await deleteMarker();
+  const writer=makeHelpers()(indexedDB,localStorage,true,'pendiente',true);
+  await writer.setLock('Prueba real de persistencia');
+  writer.close();
+  if(!(await readMarker()))throw new Error('El marcador no aparece en IndexedDB real');
+  localStorage.removeItem('garage-recovery-lock');
+  const reader=makeHelpers()(indexedDB,localStorage,true,'pendiente',true);
+  await reader.verify();
+  if(!reader.blocked)throw new Error('No detectó el marcador IndexedDB sin marcador local');
+  reader.close();
+  await deleteMarker();
+  const clearReader=makeHelpers()(indexedDB,localStorage,true,'pendiente',true);
+  await clearReader.verify();
+  if(clearReader.blocked)throw new Error('No desbloqueó tras retirar los marcadores');
+  clearReader.close();
+
+  // Prueba del arranque real de la PWA: marcador solo en IndexedDB y datos centinela intactos.
+  const bootWriter=makeHelpers()(indexedDB,localStorage,true,'pendiente',true);
+  await bootWriter.setLock('Bloqueo de prueba para el arranque');
+  bootWriter.close();
+  localStorage.removeItem('garage-recovery-lock');
+  const sentinel=localStorage.getItem('garage');
+  const frame=document.getElementById('app');
+  frame.src='../index.html?recovery-browser-test='+Date.now();
+  let protectedText='';
+  for(let i=0;i<100;i++){
+   await wait(100);
+   try{protectedText=frame.contentDocument.querySelector('#m')?.textContent||''}catch(e){}
+   if(protectedText.includes('Protección de datos activada'))break;
+  }
+  if(!protectedText.includes('Protección de datos activada'))throw new Error('La PWA no mostró la pantalla de protección al arrancar con marcador IndexedDB');
+  if(localStorage.getItem('garage')!==sentinel)throw new Error('El arranque protegido modificó el contenido de garage');
+  frame.remove();
+
+  // Sin marcador, el arranque debe mostrar la aplicación normalmente.
+  await deleteMarker();
+  localStorage.removeItem('garage-recovery-lock');
+  const normalFrame=document.createElement('iframe');
+  normalFrame.style.cssText='width:1px;height:1px;position:absolute;left:-10000px';
+  document.body.appendChild(normalFrame);
+  normalFrame.src='../index.html?recovery-browser-normal='+Date.now();
+  let normalText='';
+  for(let i=0;i<100;i++){
+   await wait(100);
+   try{normalText=normalFrame.contentDocument.querySelector('#m')?.textContent||''}catch(e){}
+   if(normalText.length>0)break;
+  }
+  if(!normalText.length)throw new Error('La PWA no completó el arranque normal sin marcador');
+  if(normalText.includes('Protección de datos activada'))throw new Error('La PWA quedó protegida aunque no había marcadores');
+  normalFrame.remove();
+  localStorage.removeItem('garage-recovery-lock');
+  await deleteMarker();
+  report('passed','IndexedDB real: persistencia y lectura entre instancias; arranque real protegido con marcador solo en IndexedDB; garage intacto; arranque normal sin marcador.');
+ }catch(error){
+  report('failed',error&&error.stack?error.stack:String(error));
+ }
+})();
+</script>
+</body></html>
