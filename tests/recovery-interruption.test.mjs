@@ -98,6 +98,9 @@ assert.equal(conflictLocal.backupId,'','No debe seleccionarse una copia cuando l
 assert.deepEqual([...conflictLocal.backupIds].sort(),['copy-indexeddb','copy-local'],'Se deben conservar ambos candidatos para revisión');
 assert.equal(conflictDb.backupId,'','IndexedDB tampoco debe señalar una copia arbitraria');
 assert.deepEqual([...conflictDb.backupIds].sort(),['copy-indexeddb','copy-local']);
+await retainedContext.protect('Segundo fallo durante la protección');
+assert.deepEqual([...JSON.parse(retainedStorage.get('garage-recovery-lock')).backupIds].sort(),['copy-indexeddb','copy-local'],'Los candidatos deben sobrevivir a refuerzos sucesivos del bloqueo');
+assert.deepEqual([...retainedLocks.get('recovery').backupIds].sort(),['copy-indexeddb','copy-local'],'IndexedDB debe conservar los candidatos tras refuerzos sucesivos');
 
 
 // Dejar que la promesa simulada se resuelva para evitar tareas pendientes.
