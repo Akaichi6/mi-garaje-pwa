@@ -28,6 +28,16 @@ assert.ok(app.includes("await writeRecoveryJournal(protectedCopy.id,'prepared'")
 assert.ok(app.includes("await writeRecoveryJournal(protectedCopy.id,'main-written'"), 'El diario debe registrar la escritura principal');
 assert.ok(app.includes("await writeRecoveryJournal(protectedCopy.id,'attachments-written'"), 'El diario debe registrar la sustitución de documentos');
 assert.ok(app.includes('try{await recoveryJournalDelete()}catch(journalError){return false}'), 'El bloqueo no debe considerarse retirado si el diario persiste');
+assert.ok(app.includes('async function loadRecoveryPayloadById(id)'), 'La recuperación debe localizar la copia preventiva por ID');
+assert.ok(app.includes('async function recoveryAction()'), 'La pantalla protegida debe ofrecer recuperación guiada');
+assert.ok(app.includes('recoveryPreviewReady'), 'La recuperación debe separar vista previa y confirmación');
+assert.ok(app.includes("await writeRecoveryJournal(id,'recovery-prepared'"), 'La recuperación debe registrar su fase inicial antes de escribir datos');
+assert.ok(app.includes("await writeRecoveryJournal(id,'recovery-main-written'"), 'La recuperación debe registrar la escritura de datos principales');
+assert.ok(app.includes("await writeRecoveryJournal(id,'recovery-attachments-written'"), 'La recuperación debe registrar la sustitución de documentos');
+assert.ok(app.includes('crypto.subtle.digest(\'SHA-256\''), 'La verificación debe utilizar huellas criptográficas');
+assert.ok(app.includes('async function recoveryBlobsMatch('), 'Los documentos deben compararse íntegramente mediante huellas');
+assert.ok(app.includes('recoveryCandidateIds.length===1'), 'La recuperación automática debe evitar referencias ambiguas');
+
 
 assert.ok(app.includes("createObjectStore('locks',{keyPath:'id'})"), 'El almacén independiente debe guardar marcadores por ID');
 assert.ok(app.includes('async function verifyRecoveryLockAtStartup()'), 'El arranque debe verificar el bloqueo persistente antes de renderizar');
