@@ -1196,3 +1196,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Las pruebas ejercitan la función real `loadVehiclePhoto()`: rechazan SVG, archivo vacío, tamaño superior a 10 MiB y una imagen de 30 megapíxeles antes de crear el canvas; verifican que un JPEG admitido inicia la lectura.
 - Las pruebas de resolución se han añadido a `tests/attachment-security.test.mjs`; la validación del commit `2adbc8d93d6265ecbf5773386c1d01dfa9a59e5d` estaba ejecutándose al redactar esta anotación. No se considera final hasta confirmar el resultado completo de CI.
 - No se modifican fotografías existentes, documentos, copias, registros ni datos locales. La restricción solo afecta a nuevas selecciones de fotos desde la interfaz.
+
+
+### Pruebas de límites de descompresión y regresión de comunicaciones — 8 diciembre 2026
+
+- Se amplió `tests/office-zip-security.test.mjs` para simular una entrada ZIP comprimida cuyo stream entrega más bytes que el tamaño declarado. La prueba confirma que el lector cancela la descompresión y libera el reader al detectar el exceso.
+- La prueba ampliada del lector ZIP, los límites del historial, el control de fotos y el resto de la suite terminaron correctamente en el commit `adae933a96111a79126c2daa6e8e6b17389e11a2`: validación run `48130213754`, conclusión `success`; GitHub Pages run `48130211715`, conclusión `success`.
+- Se añadieron comprobaciones estáticas para impedir que `app.js` incorpore inadvertidamente APIs de red (`fetch`, XHR, `sendBeacon`, WebSocket, EventSource) o ejecución dinámica (`eval`, `new Function`), además de aperturas de ventanas nuevas. También se conserva la comprobación de CSP y de ausencia de `document.write`.
+- La regresión de ausencia de APIs de red y ejecución dinámica terminó correctamente en el commit `a095b0cb19a248835d992e21e6f303b408a516f8`: validación run `48129831220`, Pages run `48129828868`, ambos `success`.
+- Se actualizó `README-SEGURIDAD.md` para describir el almacenamiento local, el cifrado y exportación de copias, los límites de adjuntos/fotos/importación, la CSP real, las solicitudes de Google Fonts y el alcance de las pruebas. No se modificaron datos ni documentos del usuario.
+- La actualización de las acciones a checkout/setup-node v5, fijadas por SHA, elimina la advertencia anterior de acciones con runtime Node 20; el entorno de ejecución de pruebas de la aplicación permanece fijado a Node.js 22.16.0.
