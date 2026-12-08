@@ -198,6 +198,7 @@ async function verifyRecoveryLockAtStartup(){
  dataRecoveryReason='';
 }
 const validStoredRecords=value=>Array.isArray(value)&&value.every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.id!=null&&String(x.id).length>0);
+let storedGarageRawAtLoad=null;
 try{
  const recoveryLock=localStorage.getItem(RECOVERY_LOCK_KEY);
  if(recoveryLock){
@@ -205,6 +206,7 @@ try{
   dataRecoveryReason='Se detectó una restauración anterior que no pudo completarse con seguridad.';
  }else{
   const storedText=localStorage.getItem('garage');
+  storedGarageRawAtLoad=storedText;
   if(storedText!==null){
    const raw=JSON.parse(storedText);
    if(!raw||typeof raw!=='object'||Array.isArray(raw)||!validStoredRecords(raw.v)||!validStoredRecords(raw.r)||(raw.k!=null&&!validStoredRecords(raw.k))||(raw.m!=null&&!validStoredRecords(raw.m)))throw new Error('La estructura de los datos guardados no es válida');
@@ -219,16 +221,20 @@ try{
 }
 S.k=S.k||[];
 // Último estado confirmado en localStorage; permite revertir la memoria si falla una escritura.
-let persistedStateSnapshot=dataRecoveryBlocked?'':JSON.stringify(S);
+let persistedStateSnapshot=dataRecoveryBlocked?'':(typeof storedGarageRawAtLoad==='string'?storedGarageRawAtLoad:JSON.stringify(S));
 const $=s=>document.querySelector(s);
 const safeImage=value=>{const v=String(value||'');return /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(v)?v:'';};
 const save=()=>{
  if(!dataRecoveryBlocked){
   try{
    if(localStorage.getItem(RECOVERY_LOCK_KEY)!==null)blockForConcurrentRecovery();
+   else if(localStorage.getItem('garage')!==persistedStateSnapshot){
+    dataRecoveryBlocked=true;
+    dataRecoveryReason='Los datos guardados han cambiado desde que se abrió esta sesión. Se ha bloqueado el guardado para evitar sobrescribir cambios de otra pestaña. Recarga Mi Garaje para cargar el estado actualizado.';
+   }
   }catch(storageCheckError){
    dataRecoveryBlocked=true;
-   dataRecoveryReason='No se ha podido comprobar el bloqueo de recuperación. Esta sesión permanecerá protegida hasta volver a abrir Mi Garaje.';
+   dataRecoveryReason='No se ha podido comprobar la integridad del almacenamiento. Esta sesión permanecerá protegida hasta volver a abrir Mi Garaje.';
   }
  }
  if(dataRecoveryBlocked){
