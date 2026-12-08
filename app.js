@@ -149,10 +149,14 @@ async function activateDataRecoveryProtection(reason){
  dataRecoveryBlocked=true;
  dataRecoveryReason=String(reason||'No se ha podido garantizar la recuperación de los datos.');
  const recoveryReason=dataRecoveryReason;
+ let previous=null;
+ try{const raw=localStorage.getItem(RECOVERY_LOCK_KEY);if(raw)previous=JSON.parse(raw)}catch(e){}
+ if(!previous||typeof previous.backupId!=='string'||!previous.backupId)try{previous=await recoveryLockRead()}catch(e){}
+ const record={id:'recovery',state:'recovery-required',reason:recoveryReason,createdAt:new Date().toISOString(),backupId:previous&&typeof previous.backupId==='string'?previous.backupId:''};
  let localSaved=false;
- try{localStorage.setItem(RECOVERY_LOCK_KEY,JSON.stringify({id:'recovery',state:'recovery-required',reason:recoveryReason,createdAt:new Date().toISOString()}));localSaved=true}catch(e){}
+ try{localStorage.setItem(RECOVERY_LOCK_KEY,JSON.stringify(record));localSaved=true}catch(e){}
  let dbSaved=false;
- try{await recoveryLockWrite({id:'recovery',state:'recovery-required',reason:recoveryReason,createdAt:new Date().toISOString()});dbSaved=true}catch(e){}
+ try{await recoveryLockWrite(record);dbSaved=true}catch(e){}
  try{render()}catch(e){}
  return localSaved||dbSaved;
 }
