@@ -221,7 +221,7 @@ try{
 }
 S.k=S.k||[];
 // Último estado confirmado en localStorage; permite revertir la memoria si falla una escritura.
-let persistedStateSnapshot=dataRecoveryBlocked?'':(typeof storedGarageRawAtLoad==='string'?storedGarageRawAtLoad:JSON.stringify(S));
+let persistedStateSnapshot=dataRecoveryBlocked?'':storedGarageRawAtLoad;
 const $=s=>document.querySelector(s);
 const safeImage=value=>{const v=String(value||'');return /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(v)?v:'';};
 const save=()=>{
