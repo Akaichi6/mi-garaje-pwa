@@ -72,6 +72,17 @@ assert.ok(delDoc.includes('writeFilesAtomically({put:[file]})'), 'Debe existir r
 assert.ok(delDoc.includes('S.m=previousReminders'), 'Debe restaurarse el estado anterior de recordatorios si falla el guardado');
 
 assert.ok(!app.includes('document.write('), 'No debe usarse document.write');
+for (const [pattern, description] of [
+  [/\\bfetch\\s*\\(/, 'fetch'],
+  [/\\bXMLHttpRequest\\b/, 'XMLHttpRequest'],
+  [/\\bnavigator\\.sendBeacon\\b/, 'sendBeacon'],
+  [/\\bWebSocket\\b/, 'WebSocket'],
+  [/\\bEventSource\\b/, 'EventSource'],
+  [/\\bwindow\\.open\\s*\\(/, 'window.open'],
+  [/\\beval\\s*\\(/, 'eval'],
+  [/\\bnew\\s+Function\\s*\\(/, 'new Function']
+]) assert.doesNotMatch(app, pattern, 'La app local no debe añadir comunicaciones ni ejecución dinámica mediante ' + description);
+assert.ok(!/target\\s*=\\s*["']_blank/i.test(app), 'La app no debe abrir enlaces en nuevas ventanas sin revisión de seguridad');
 assert.ok(app.includes('MAX_ENTRIES=10000'), 'El lector ZIP debe mantener el límite de entradas');
 assert.ok(app.includes('reader.cancel()'), 'La descompresión debe cancelarse al superar límites');
 
