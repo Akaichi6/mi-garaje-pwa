@@ -27,6 +27,7 @@ assert.ok(app.includes('await setRecoveryLock('), 'La restauración debe guardar
 assert.ok(app.includes('await clearRecoveryLockStores()'), 'La restauración debe retirar el bloqueo de ambos almacenes');
 assert.ok(app.includes('async function activateDataRecoveryProtection(reason)'), 'El bloqueo global debe esperar la persistencia en los almacenes');
 assert.ok(app.includes('await recoveryLockWrite(record)'), 'La protección debe esperar la escritura IndexedDB del marcador completo');
+assert.ok(app.includes('...(Array.isArray(localPrevious&&localPrevious.backupIds)?localPrevious.backupIds:[])') && app.includes('backupIds'), 'La protección debe conservar todos los candidatos de copia cuando los marcadores discrepan');
 assert.ok(app.includes('const verifiedText=await readLocalBackup(handle)'), 'La copia interna debe releerse y descifrarse antes de considerarse válida');
 assert.ok(app.includes('let protectedCopy=null;') && app.includes('protectedCopy.verified!==true') && app.includes("{backupId:protectedCopy.id}"), 'La restauración debe exigir una copia preventiva verificada y asociarla al bloqueo');
 assert.ok(app.includes("No se pudo crear y verificar una copia preventiva"), 'La restauración debe cancelarse si no se verifica la copia preventiva');
