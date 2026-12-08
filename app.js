@@ -30,6 +30,7 @@ const T=['Reparación','Mantenimiento','ITV','Seguro','Factura','Repostaje','Otr
 function normalizeReminder(x){return {id:String(x.id),v:String(x.v||''),type:String(x.type||'custom'),title:String(x.title||x.t||'Recordatorio'),dueDate:String(x.dueDate||x.date||''),dueKm:x.dueKm==null?'':String(x.dueKm),repeatUnit:String(x.repeatUnit||'none'),repeatEvery:Math.max(1,parseInt(x.repeatEvery,10)||1),leadDays:Math.max(0,parseInt(x.leadDays==null?30:x.leadDays,10)||0),leadKm:Math.max(0,parseInt(x.leadKm==null?1000:x.leadKm,10)||0),enabled:x.enabled!==false,notes:String(x.notes||''),createdAt:String(x.createdAt||new Date().toISOString()),updatedAt:String(x.updatedAt||new Date().toISOString()),lastCompletedAt:String(x.lastCompletedAt||''),sourceDocId:String(x.sourceDocId||'')}}
 let S={v:[],r:[],k:[],m:[]},view='i',cm=new Date(),sel='',fv='',fq='',ft='',vehiclePhotoDraft='';
 let dataRecoveryBlocked=true,dataRecoveryReason='Comprobando el estado de recuperación antes de habilitar la aplicación.',dataRecoveryLoadValid=false;
+let recoveryCandidateId='',recoveryCandidateIds=[],recoveryPreviewReady=false,recoveryBusy=false,recoveryStatus='';
 const RECOVERY_LOCK_KEY='garage-recovery-lock';
 const RECOVERY_DB_NAME='MiGarajeRecovery1';
 const RECOVERY_JOURNAL_DB_NAME='MiGarajeRecoveryJournal1';
@@ -176,7 +177,13 @@ async function verifyRecoveryLockAtStartup(){
  const record=await recoveryLockRead();
  const journal=await recoveryJournalRead();
  let localRecord=null;
- try{localRecord=localStorage.getItem(RECOVERY_LOCK_KEY)}catch(e){throw new Error('No se pudo consultar el bloqueo local')}
+ try{const raw=localStorage.getItem(RECOVERY_LOCK_KEY);if(raw)localRecord=JSON.parse(raw)}catch(e){throw new Error('No se pudo consultar el bloqueo local')}
+ const candidates=[record&&record.backupId,localRecord&&localRecord.backupId,journal&&journal.backupId,
+  ...(Array.isArray(record&&record.backupIds)?record.backupIds:[]),
+  ...(Array.isArray(localRecord&&localRecord.backupIds)?localRecord.backupIds:[])].filter(id=>typeof id==='string'&&id);
+ recoveryCandidateIds=[...new Set(candidates)];
+ recoveryCandidateId=recoveryCandidateIds.length===1?recoveryCandidateIds[0]:'';
+ recoveryPreviewReady=false;recoveryStatus='';
  if(record||localRecord||journal){
   dataRecoveryBlocked=true;
   dataRecoveryReason=journal?'Hay una operación de restauración pendiente registrada.':'Se detectó una recuperación pendiente en uno de los registros de seguridad.';
@@ -488,8 +495,16 @@ function render(){
   notice.style.cssText='margin:18px;padding:20px;border:2px solid #c47b22;background:var(--cd,#fff);color:var(--tx,#17211b);border-radius:16px';
   const heading=document.createElement('h2');heading.textContent='Protección de datos activada';
   const message=document.createElement('p');message.textContent=dataRecoveryReason+' Mi Garaje ha bloqueado las operaciones para evitar sobrescribir la información original.';
-  const advice=document.createElement('p');advice.textContent='No desinstales la aplicación, no borres los datos del navegador y no intentes crear registros nuevos. Conserva este dispositivo y contacta con el soporte de la aplicación para iniciar una recuperación segura.';
-  notice.append(heading,message,advice);main.appendChild(notice);
+  const advice=document.createElement('p');advice.textContent='No desinstales la aplicación ni borres los datos del navegador. La recuperación solo se ofrecerá si se puede identificar y validar una copia preventiva.';
+  notice.append(heading,message,advice);
+  const recoveryInfo=document.createElement('p');
+  recoveryInfo.textContent=recoveryStatus||(recoveryCandidateId?'Se ha identificado una copia preventiva pendiente de comprobar.':recoveryCandidateIds.length?'Hay varias referencias de copia y no se elegirá una automáticamente.':'No hay una referencia inequívoca a una copia preventiva.');
+  notice.appendChild(recoveryInfo);
+  const recoveryButton=document.createElement('button');
+  recoveryButton.type='button';recoveryButton.className='g';recoveryButton.textContent=recoveryBusy?'Comprobando…':recoveryPreviewReady?'Confirmar recuperación de la copia preventiva':'Comprobar copia preventiva';
+  recoveryButton.disabled=recoveryBusy||!recoveryCandidateId;
+  recoveryButton.setAttribute('data-a','recoveryAction');recoveryButton.setAttribute('data-p','[]');
+  notice.appendChild(recoveryButton);main.appendChild(notice);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==view));
   const back=$('#backApp');if(back)back.hidden=view==='i';
   return;
@@ -1002,6 +1017,75 @@ async function backupKeyDelete(id){const db=await backupKeyDB();return new Promi
 async function backupDirectory(){if(!navigator.storage||!navigator.storage.getDirectory)throw new Error('Este navegador no permite el almacenamiento privado de copias');return (await navigator.storage.getDirectory()).getDirectoryHandle(BACKUP_DIR,{create:true})}
 async function buildBackupPayload(){const files=await allFiles(),attachments=[];if(files.length>BACKUP_LIMITS.attachments)throw new Error('Hay más de 100 documentos; no se puede crear una copia completa con seguridad');let totalBytes=0;for(const f of files){if(!f||typeof f!=='object'||!f.id||!f.v||typeof f.name!=='string')throw new Error('Se ha encontrado un registro de documento incompleto; no se ha creado la copia');if(!(f.blob instanceof Blob))throw new Error('Un documento no contiene un archivo legible; no se ha creado la copia');totalBytes+=f.blob.size;if(totalBytes>BACKUP_LIMITS.totalAttachmentBytes)throw new Error('Los documentos superan el límite total de 40 MB para una copia');attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name,kind:f.kind,date:f.date,expiryDate:f.expiryDate||'',note:f.note,data:await blobToData(f.blob)})}return {...S,attachments,appVersion:'4.7.55',backupSchema:1}}
 async function readLocalBackup(handle){const file=await handle.getFile();if(file.size>BACKUP_LIMITS.envelopeBytes)throw new Error('La copia interna supera el tamaño máximo admitido');const env=JSON.parse(await file.text());if(!env||env.format!=='MIGARAJE-LOCAL'||env.version!==1||typeof env.id!=='string'||!env.id||env.id.length>BACKUP_LIMITS.idChars||typeof env.iv!=='string'||env.iv.length!==16||typeof env.data!=='string'||env.data.length>BACKUP_LIMITS.jsonChars*1.4)throw new Error('Copia interna no válida');const key=await backupKeyGet(env.id);if(!key)throw new Error('No se encuentra la clave de esta copia en este dispositivo');const aad=new TextEncoder().encode('MIGARAJE-LOCAL|1|'+env.id),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(env.iv),additionalData:aad},key,b64ToBytes(env.data));return new TextDecoder().decode(plain)}
+async function loadRecoveryPayloadById(id){
+ if(typeof id!=='string'||!id||id.length>BACKUP_LIMITS.idChars)throw new Error('El identificador de copia preventiva no es válido');
+ const dir=await backupDirectory();
+ const handle=await dir.getFileHandle('backup-'+id+'.mgbak');
+ const file=await handle.getFile();
+ if(file.size>BACKUP_LIMITS.envelopeBytes)throw new Error('La copia preventiva supera el tamaño máximo admitido');
+ const envelope=JSON.parse(await file.text());
+ if(!envelope||envelope.format!=='MIGARAJE-LOCAL'||envelope.version!==1||envelope.id!==id)throw new Error('La copia encontrada no coincide con el identificador del diario');
+ const txt=await readLocalBackup(handle),payload=JSON.parse(txt);
+ if(!validBackup(payload,txt.length))throw new Error('La copia preventiva no supera la validación: '+(backupValidationFailure||'contenido no válido'));
+ const nextS={v:payload.v.map(v=>({...v,photo:safeImage(v.photo)})),r:payload.r,k:payload.k||[],m:Array.isArray(payload.m)?payload.m.map(normalizeReminder):[]};
+ const attachments=[];
+ for(const f of payload.attachments||[])attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name||'archivo',kind:f.kind||'Documento',date:f.date||'',expiryDate:f.expiryDate||'',note:f.note||'',blob:await dataToBlob(f.data)});
+ return {payload,nextS,attachments,txt};
+}
+function recoverySummary(payload){
+ const attachments=payload.attachments||[];
+ const bytes=attachments.reduce((n,f)=>n+Math.max(0,Math.floor((f.data.length-(f.data.indexOf(',')+1))*.75)),0);
+ return 'Vehículos: '+payload.v.length+' · Movimientos: '+payload.r.length+' · Avisos por km: '+(payload.k||[]).length+' · Recordatorios: '+(payload.m||[]).length+' · Documentos: '+attachments.length+(attachments.length?' · '+fileSize(bytes):'');
+}
+async function recoveryAction(){
+ if(!dataRecoveryBlocked||recoveryBusy)return;
+ if(!recoveryCandidateId){recoveryStatus=recoveryCandidateIds.length?'Hay varias copias candidatas y no se seleccionará ninguna automáticamente.':'No se ha podido identificar una copia preventiva. Conserva el dispositivo y las copias externas.';render();return}
+ recoveryBusy=true;recoveryStatus='Comprobando la copia preventiva…';render();
+ try{
+  if(!recoveryPreviewReady){
+   const recovered=await loadRecoveryPayloadById(recoveryCandidateId);
+   recoveryStatus='Copia preventiva verificada. '+recoverySummary(recovered.payload)+'. Pulsa de nuevo para confirmar la recuperación.';
+   recoveryPreviewReady=true;
+   return;
+  }
+  const id=recoveryCandidateId;
+  const recovered=await loadRecoveryPayloadById(id);
+  await writeRecoveryJournal(id,'recovery-prepared',{attachmentCount:recovered.attachments.length});
+  await setRecoveryLock('Recuperación desde copia preventiva en curso.','recovery-in-progress',{backupId:id});
+  localStorage.setItem('garage',JSON.stringify(recovered.nextS));
+  const mainRaw=localStorage.getItem('garage');
+  const mainCheck=JSON.parse(mainRaw);
+  if(JSON.stringify(mainCheck)!==JSON.stringify(recovered.nextS))throw new Error('Los datos principales no coinciden tras la escritura');
+  await writeRecoveryJournal(id,'recovery-main-written',{attachmentCount:recovered.attachments.length});
+  await replaceFilesAtomically(recovered.attachments);
+  await writeRecoveryJournal(id,'recovery-attachments-written',{attachmentCount:recovered.attachments.length});
+  const storedFiles=await allFiles();
+  if(storedFiles.length!==recovered.attachments.length)throw new Error('El número de documentos recuperados no coincide');
+  const storedById=new Map(storedFiles.map(file=>[String(file.id),file]));
+  for(const expected of recovered.attachments){
+   const actual=storedById.get(String(expected.id));
+   if(!actual||actual.v!==expected.v||actual.blob.size!==expected.blob.size||actual.blob.type!==expected.blob.type)throw new Error('No se ha podido verificar el documento '+expected.name);
+  }
+  if(!await clearRecoveryLockStores())throw new Error('No se pudieron retirar los bloqueos después de verificar los dos almacenes');
+  await recoveryJournalDelete();
+  S=recovered.nextS;
+  persistedStateSnapshot=mainRaw;
+  dataRecoveryLoadValid=true;
+  dataRecoveryBlocked=false;
+  dataRecoveryReason='';
+  recoveryCandidateId='';recoveryCandidateIds=[];recoveryPreviewReady=false;recoveryStatus='';
+  try{notifyReminderChange();render()}catch(uiError){}
+  toast('Recuperación completada. Datos y documentos verificados.');
+ }catch(error){
+  recoveryPreviewReady=false;
+  recoveryStatus='La recuperación no se ha podido completar: '+(error&&error.message?error.message:'error no identificado')+'. La protección permanece activa; puedes volver a intentarlo con la misma copia.';
+  await activateDataRecoveryProtection('La recuperación guiada no pudo completar o verificar ambos almacenes. El diario se conserva para repetirla con seguridad.');
+  render();
+ }finally{
+  recoveryBusy=false;
+  if(dataRecoveryBlocked)render();
+ }
+}
 async function createLocalBackup(silent=false,returnMetadata=false){
  let id='',verificationComplete=false;
  try{
@@ -1449,7 +1533,7 @@ function printVehicle(id){
   toast('No se pudo preparar la ficha para descargar. No se han modificado tus datos.');
  }
 }
-const ACT={backInApp,setTheme,openSettings,enableNotifications,toggleNotifications,toggleKmAlerts,leadDays:setLeadDays,createLocalBackup,selectLocalBackup,deleteLocalBackup,diagnoseFiles,gvf:id=>{gv=id;fv=id;selM=null;try{localStorage.setItem('mi-garaje-vehicle-filter',id)}catch(e){}render()},vhist:id=>{closeM();gv=id;fv=id;try{localStorage.setItem('mi-garaje-vehicle-filter',id)}catch(e){}go('h')},shNext:()=>{shxLaunch(1);selV=(selV+1)%S.v.length;shDir=1;render()},shPrev:()=>{shxLaunch(-1);selV=(selV-1+S.v.length)%S.v.length;shDir=-1;render()},pickPaint:h=>{const i=$('#vpaint');if(i)i.value=h},exportB,viewVehicle,printVehicle,openImport,commitImport,removeVehiclePhoto,openD,saveD,delD,quickFuel,quickRepair,quickReminder,quickDoc,chooseDoc,openK,saveK,kdone,delK,openReminder,saveReminder,completeReminder,deleteReminder,q:v=>{fq=v;$("#hl").innerHTML=hL()},ftype:v=>{ft=v;render()},yr:v=>{yr=v;selM=null;render()},mon:v=>{selM=+v;render()},rtype:()=>{$("#lw").style.display=$("#rt").value=="Repostaje"?"block":"none"},go,openB,openV,openR,saveV,delV,saveR,delR,impB,closeM,fillBrands,fillModels,
+const ACT={recoveryAction,backInApp,setTheme,openSettings,enableNotifications,toggleNotifications,toggleKmAlerts,leadDays:setLeadDays,createLocalBackup,selectLocalBackup,deleteLocalBackup,diagnoseFiles,gvf:id=>{gv=id;fv=id;selM=null;try{localStorage.setItem('mi-garaje-vehicle-filter',id)}catch(e){}render()},vhist:id=>{closeM();gv=id;fv=id;try{localStorage.setItem('mi-garaje-vehicle-filter',id)}catch(e){}go('h')},shNext:()=>{shxLaunch(1);selV=(selV+1)%S.v.length;shDir=1;render()},shPrev:()=>{shxLaunch(-1);selV=(selV-1+S.v.length)%S.v.length;shDir=-1;render()},pickPaint:h=>{const i=$('#vpaint');if(i)i.value=h},exportB,viewVehicle,printVehicle,openImport,commitImport,removeVehiclePhoto,openD,saveD,delD,quickFuel,quickRepair,quickReminder,quickDoc,chooseDoc,openK,saveK,kdone,delK,openReminder,saveReminder,completeReminder,deleteReminder,q:v=>{fq=v;$("#hl").innerHTML=hL()},ftype:v=>{ft=v;render()},yr:v=>{yr=v;selM=null;render()},mon:v=>{selM=+v;render()},rtype:()=>{$("#lw").style.display=$("#rt").value=="Repostaje"?"block":"none"},go,openB,openV,openR,saveV,delV,saveR,delR,impB,closeM,fillBrands,fillModels,
  filt:v=>{gv=v;fv=v;try{localStorage.setItem('mi-garaje-vehicle-filter',v)}catch(e){}render()},hist:id=>{gv=id;fv=id;try{localStorage.setItem('mi-garaje-vehicle-filter',id)}catch(e){}go('h')},
  prev:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()-1,1);render()},
  next:()=>{cm=new Date(cm.getFullYear(),cm.getMonth()+1,1);render()},
@@ -1458,7 +1542,7 @@ document.addEventListener('change',async e=>{if(dataRecoveryBlocked){toast('Prot
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#md').firstElementChild){closeM();return}if(e.key==='Tab'&&$('#md [role=dialog]')){const d=$('#md [role=dialog]'),items=[...d.querySelectorAll('button,a,input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled);if(items.length){const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}});
 document.addEventListener('click',e=>{
- if(dataRecoveryBlocked){const safeAction=e.target.closest('[data-a="go"],[data-a="backInApp"]');if(!safeAction){e.preventDefault();toast('Protección de datos activa: no se permiten modificaciones.');return}}
+ if(dataRecoveryBlocked){const safeAction=e.target.closest('[data-a="go"],[data-a="backInApp"],[data-a="recoveryAction"]');if(!safeAction){e.preventDefault();toast('Protección de datos activa: no se permiten modificaciones.');return}}
  const start=e.target.closest('[data-order-start]');if(start){const target=start.dataset.orderStart,targetView=target==='home'?'i':target==='vehicles'?'v':'s';activeOrderGroup=target;blockOrderMode=true;go(targetView);if(view===targetView)render();return}
  const finish=e.target.closest('[data-order-finish]');if(finish){finishBlockOrganization();return}
  const reset=e.target.closest('[data-order-reset]');if(reset){restoreOriginalBlockOrder();return}
