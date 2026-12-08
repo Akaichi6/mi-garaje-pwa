@@ -116,7 +116,7 @@ assert.ok(app.includes('totalBytes>BACKUP_LIMITS.totalAttachmentBytes'), 'La cop
  const context=vm.createContext({
   String,Number,Math,
   toast:message=>events.push(message),
-  FileReader:function(){events.push('reader-created')}
+  FileReader:function(){events.push('reader-created');this.readAsDataURL=()=>events.push('read')}
  });
  vm.runInContext(implementation+String.fromCharCode(10)+'globalThis.loadPhoto=loadVehiclePhoto;',context);
  context.loadPhoto({type:'image/svg+xml',size:128});
@@ -132,7 +132,7 @@ assert.ok(app.includes('totalBytes>BACKUP_LIMITS.totalAttachmentBytes'), 'La cop
  assert.match(String(events[0]),/10 MB/i);
  events.length=0;
  context.loadPhoto({type:'image/jpeg',size:128});
- assert.deepEqual(events,['reader-created'],'Una imagen JPEG válida debe iniciar la lectura');
+ assert.deepEqual(events,['reader-created','read'],'Una imagen JPEG válida debe iniciar la lectura');
  console.log('OK: loadVehiclePhoto real limita formatos, rechaza SVG/archivos vacíos y aplica máximo de 10 MB.');
 }
 
