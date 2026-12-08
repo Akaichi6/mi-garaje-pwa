@@ -1120,3 +1120,16 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Las pruebas XSS existentes ejercitan helpers y renderizadores reales extraídos de `app.js`, además del validador y resumen de copias; no simulan todos los formularios ni todos los estados del DOM en un navegador real. Queda pendiente ampliar cobertura dinámica de las vistas restantes y revisar comportamiento con navegadores/extensiones reales.
 - Validación del commit `80a1fb277710ebabfb4bd15d7fbf45e51aec1e2e`: run `48057151356`, `completed / success`. Publicación de GitHub Pages para el mismo commit: run `48057150029`, `completed / success`.
 - No se modificó código ejecutable, el número de compilación ni el almacenamiento de usuario en esta pasada. No se ha solicitado actualizar la PWA ni realizar pruebas con datos reales.
+
+
+
+### Auditoría de URLs temporales y navegación — 8 diciembre 2026
+
+- Se revisaron las apariciones de `URL.createObjectURL()`, `URL.revokeObjectURL()`, asignaciones de `href`, atributos `target`, navegación mediante `location` y aperturas de ventanas en `app.js`.
+- Los adjuntos se presentan mediante Blob URLs locales creadas después de pasar por `safeAttachmentBlob()`. Solo se mantienen como tipos visualizables los MIME de la lista permitida; un tipo no admitido se degrada a `application/octet-stream`. Las URLs de adjuntos se registran y revocan al liberar la vista.
+- El enlace visible del adjunto utiliza esa URL local y el atributo `download`; el nombre pasa por `safeName()`. No se localizaron llamadas a `window.open()`, enlaces `target="_blank"`, esquemas `javascript:`, URLs `data:text/html` ni direcciones web externas codificadas en `app.js`. Las apariciones de `location.href` corresponden a conservar la URL actual al gestionar el historial interno de navegación.
+- Las descargas de copias JSON y de la ficha HTML también se generan mediante Blob URLs locales y se revocan tras iniciar la descarga. La ficha HTML se construye con campos escapados y se descarga como archivo; la aplicación no la abre automáticamente en una ventana nueva.
+- Límite importante: el filtro MIME y la extensión declarada no verifican criptográficamente el formato interno ni sustituyen un análisis antimalware. Los documentos descargados pueden contener contenido activo propio de su formato; el usuario debe abrirlos con aplicaciones de confianza y mantenerlas actualizadas. No se afirma que la aplicación analice virus.
+- Validación del commit `f7e2ac68eda617dfc75fc26060e976b50a12fed0`: run `48074770552`, `completed / success`. Publicación GitHub Pages del mismo commit: run `48074769957`, `completed / success`.
+- Alcance: inspección estática de los patrones citados en el código versionado; no incluye pruebas de apertura de cada tipo de documento en todos los navegadores ni análisis dinámico del visor PDF o de aplicaciones externas.
+- No se modificó código ejecutable, la compilación 81, el almacenamiento, los documentos ni las copias del usuario. No se ha solicitado actualizar la PWA ni realizar pruebas con datos reales.
