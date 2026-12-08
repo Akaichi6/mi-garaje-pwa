@@ -37,3 +37,9 @@ jobs:
           test -n "$CHROME_BIN"
           CHROME_BIN="$CHROME_BIN" node --check tests/recovery-lock-browser.test.mjs
           CHROME_BIN="$CHROME_BIN" node tests/recovery-lock-browser.test.mjs
+      - name: Preparar Firefox real para la prueba de recuperación
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps firefox
+      - name: Probar recuperación con IndexedDB real en Firefox
+        run: node --check tests/recovery-lock-firefox.test.mjs && node tests/recovery-lock-firefox.test.mjs
