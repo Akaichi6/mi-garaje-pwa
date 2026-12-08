@@ -888,3 +888,11 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 
 - Si un arrastre de reorganización comenzó antes de que se activase la protección, al finalizar ya no persiste el nuevo orden en el almacenamiento.
 - Se añade una aserción de regresión para impedir que esa ruta vuelva a escribir durante el modo protegido.
+
+
+### Compilación 80 — Mi Garaje 4.7.56
+
+- Se versionan conjuntamente `app.js`, `index.html`, `sw.js` y `manifest.json` como compilación 80 para incluir las protecciones de recuperación y sus pruebas ampliadas.
+- Se actualiza el identificador de caché del shell a `mi-garaje-shell-v80` y la referencia del script a `app.js?v=80`.
+- Esta compilación aún debe superar la ejecución de GitHub Actions correspondiente al commit de sincronización.
+- No se ha actualizado la PWA del dispositivo ni se ha probado sobre los datos reales del usuario.
