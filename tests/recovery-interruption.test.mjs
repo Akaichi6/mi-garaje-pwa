@@ -67,6 +67,27 @@ assert.ok(boot.dataRecoveryReason);
 assert.equal(JSON.parse(storage.getItem('garage')).v[0].id,'after','La verificación no debe sobrescribir los datos intermedios');
 assert.ok(locks.has('recovery'),'El marcador de IndexedDB no debe retirarse automáticamente');
 
+
+// Si un fallo posterior refuerza el modo protegido, debe conservar el ID preventivo ya registrado.
+const retainedStorage=new Map([['garage-recovery-lock',JSON.stringify({id:'recovery',state:'restore-in-progress',backupId:'verified-preventive-copy'})]]);
+const retainedLocks=new Map([['recovery',{id:'recovery',state:'restore-in-progress',backupId:'verified-preventive-copy'}]]);
+const retainedContext={
+ Promise,Error,JSON,Date,String,
+ RECOVERY_LOCK_KEY:'garage-recovery-lock',
+ localStorage:{
+  getItem:key=>retainedStorage.has(key)?retainedStorage.get(key):null,
+  setItem:(key,value)=>retainedStorage.set(key,String(value))
+ },
+ recoveryLockRead:async()=>retainedLocks.get('recovery')||null,
+ recoveryLockWrite:async record=>retainedLocks.set(record.id,record),
+ dataRecoveryBlocked:false,dataRecoveryReason:'',
+ render:()=>{}
+};
+vm.runInNewContext(app.slice(helperStart,helperEnd)+'\\nglobalThis.protect=activateDataRecoveryProtection;',retainedContext);
+await retainedContext.protect('Fallo al completar la restauración');
+assert.equal(JSON.parse(retainedStorage.get('garage-recovery-lock')).backupId,'verified-preventive-copy','La protección reforzada debe conservar el ID en localStorage');
+assert.equal(retainedLocks.get('recovery').backupId,'verified-preventive-copy','La protección reforzada debe conservar el ID en IndexedDB');
+
 // Dejar que la promesa simulada se resuelva para evitar tareas pendientes.
 neverFinish();
 await restorePromise;
