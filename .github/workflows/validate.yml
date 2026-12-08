@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Obtener código
-        uses: actions/checkout@v4
+        # SHA verificado de actions/checkout v4; evita que una etiqueta móvil cambie el código ejecutado.\n        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Comprobar sintaxis JavaScript
         run: node --check app.js && node --check sw.js
       - name: Comprobar sintaxis de pruebas
@@ -49,7 +49,7 @@ jobs:
           CHROME_BIN="$CHROME_BIN" node tests/recovery-lock-browser.test.mjs
       - name: Preparar Firefox real para la prueba de recuperación
         run: |
-          npm install --no-save --package-lock=false playwright
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.65.2
           npx playwright install --with-deps firefox
       - name: Probar recuperación con IndexedDB real en Firefox
         run: node --check tests/recovery-lock-firefox.test.mjs && node tests/recovery-lock-firefox.test.mjs
