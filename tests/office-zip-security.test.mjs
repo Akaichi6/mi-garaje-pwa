@@ -77,7 +77,7 @@ const compressedContext = vm.createContext({
   Blob:FakeBlob,TextDecoder,Uint8Array,DataView,
   window:{DecompressionStream:FakeDecompressionStream}
 });
-vm.runInContext(app.slice(start,end) + '\\nglobalThis.unzip=unzipText;', compressedContext);
+vm.runInContext(app.slice(start,end) + String.fromCharCode(10) + 'globalThis.unzip=unzipText;', compressedContext);
 const compressed = makeZip({data:'x',method:8,declaredSize:10});
 await assert.rejects(() => compressedContext.unzip(asFile(compressed),'word/document.xml'),
   /descomprimido supera los límites declarados/i,
