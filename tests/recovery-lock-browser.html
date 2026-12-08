@@ -127,9 +127,10 @@
   const allStart=appSource.indexOf('function allFiles()',dbEnd);
   const allEnd=appSource.indexOf('// Todas las escrituras',allStart);
   const replaceStart=appSource.indexOf('async function replaceFilesAtomically(',allEnd);
-  const replaceEnd=appSource.indexOf('\\nasync function restoreBackup',replaceStart);
+  const replaceEnd=appSource.indexOf('async function restoreBackup',replaceStart);
   if(fileDbStart<0||dbStart<0||dbEnd<0||allStart<0||allEnd<0||replaceStart<0||replaceEnd<0)throw new Error('No se localizaron las funciones reales del almacén de documentos');
-  const fileSource=appSource.slice(fileDbStart,dbEnd)+'\\n'+appSource.slice(allStart,allEnd)+'\\n'+appSource.slice(replaceStart,replaceEnd);
+  const nl=String.fromCharCode(10);
+  const fileSource=appSource.slice(fileDbStart,dbEnd)+nl+appSource.slice(allStart,allEnd)+nl+appSource.slice(replaceStart,replaceEnd);
   const makeFileHelpers=new Function('indexedDB',fileSource+';return {replace:replaceFilesAtomically,all:allFiles,close(){if(fileDB){fileDB.close();fileDB=null}}};');
   const files=makeFileHelpers(indexedDB);
   await files.replace([{id:'stale-doc',v:'v0',name:'antiguo.pdf',blob:new Blob(['old'],{type:'application/pdf'})}]);
@@ -148,7 +149,7 @@
 
   // Verificar el comparador SHA-256 real de blobs: igualdad, tamaño y contenido.
   const blobStart=appSource.indexOf('async function recoveryBlobsMatch(');
-  const blobEnd=appSource.indexOf('\\nfunction recoverySummary',blobStart);
+  const blobEnd=appSource.indexOf('function recoverySummary',blobStart);
   if(blobStart<0||blobEnd<=blobStart)throw new Error('No se localizó el verificador SHA-256 de documentos');
   const compareBlob=new Function('crypto','Blob','Uint8Array','Promise',appSource.slice(blobStart,blobEnd)+';return recoveryBlobsMatch;')(crypto,Blob,Uint8Array,Promise);
   if(!await compareBlob(new Blob(['same'],{type:'application/pdf'}),new Blob(['same'],{type:'application/pdf'})))throw new Error('El verificador rechazó dos documentos idénticos');
