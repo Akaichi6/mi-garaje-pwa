@@ -14,6 +14,7 @@ assert.ok(app.includes('await activateDataRecoveryProtection('), 'Las rutas de r
 assert.ok(app.includes('if(!await clearRecoveryLock()){'), 'La restauración debe esperar el resultado asíncrono al retirar el bloqueo');
 assert.ok(app.includes("if(dataRecoveryBlocked){e.preventDefault();return}"), 'Los cambios genéricos deben quedar bloqueados durante la recuperación');
 assert.ok(app.includes("document.addEventListener('pointerdown',e=>{\n if(dataRecoveryBlocked)return;"), 'La reorganización por arrastre también debe quedar bloqueada');
+assert.ok(app.includes('orderPointer=null;if(!dataRecoveryBlocked)saveBlockOrder(group,container)'), 'El arrastre iniciado antes de activar la protección no debe persistir el nuevo orden');
 const source = app.slice(helperStart, helperEnd) + '\n' + app.slice(restoreStart, restoreEnd);
 
 async function scenario({
