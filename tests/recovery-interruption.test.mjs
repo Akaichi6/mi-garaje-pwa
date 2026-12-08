@@ -88,6 +88,18 @@ await retainedContext.protect('Fallo al completar la restauración');
 assert.equal(JSON.parse(retainedStorage.get('garage-recovery-lock')).backupId,'verified-preventive-copy','La protección reforzada debe conservar el ID en localStorage');
 assert.equal(retainedLocks.get('recovery').backupId,'verified-preventive-copy','La protección reforzada debe conservar el ID en IndexedDB');
 
+// Si los marcadores discrepan, no se elige arbitrariamente una copia: se conservan ambos candidatos.
+retainedStorage.set('garage-recovery-lock',JSON.stringify({id:'recovery',state:'restore-in-progress',backupId:'copy-local'}));
+retainedLocks.set('recovery',{id:'recovery',state:'restore-in-progress',backupId:'copy-indexeddb'});
+await retainedContext.protect('Marcadores divergentes');
+const conflictLocal=JSON.parse(retainedStorage.get('garage-recovery-lock'));
+const conflictDb=retainedLocks.get('recovery');
+assert.equal(conflictLocal.backupId,'','No debe seleccionarse una copia cuando los marcadores discrepan');
+assert.deepEqual([...conflictLocal.backupIds].sort(),['copy-indexeddb','copy-local'],'Se deben conservar ambos candidatos para revisión');
+assert.equal(conflictDb.backupId,'','IndexedDB tampoco debe señalar una copia arbitraria');
+assert.deepEqual([...conflictDb.backupIds].sort(),['copy-indexeddb','copy-local']);
+
+
 // Dejar que la promesa simulada se resuelva para evitar tareas pendientes.
 neverFinish();
 await restorePromise;
