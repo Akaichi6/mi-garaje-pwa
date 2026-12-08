@@ -37,8 +37,10 @@ assert.equal(check({ ...base(), m: [reminder] }), true, 'Debe aceptar sourceDocI
 assert.equal(check({ ...base(), m: [{ ...reminder, sourceDocId: 'doc"><svg onload=alert(1)>' }] }), false, 'Debe rechazar una referencia sourceDocId manipulada');
 assert.equal(check({ ...base(), m: [{ ...reminder, sourceDocId: undefined }] }), true, 'Debe aceptar recordatorios antiguos sin sourceDocId');
 
-const attachment = { id: 'doc-123', v: 'vehiculo123abc', name: 'documento.pdf', kind: 'application/pdf', note: '', date: '', expiryDate: '', r: '', data: 'data:application/pdf;base64,' };
-assert.equal(check({ ...base(), attachments: [attachment] }), true, 'Debe aceptar una referencia de documento opcional vacía');
+const attachment = { id: 'doc-123', v: 'vehiculo123abc', name: 'documento.pdf', kind: 'application/pdf', note: '', date: '', expiryDate: '', r: '', data: 'data:application/pdf;base64,JVBERg==' };
+assert.equal(check({ ...base(), attachments: [attachment] }), true, 'Debe aceptar un PDF con contenido válido');
+assert.equal(check({ ...base(), attachments: [{ ...attachment, data: 'data:application/pdf;base64,' }] }), false, 'Debe rechazar adjuntos vacíos en copias');
+assert.match(context.failure(), /B16/, 'Debe identificar el rechazo de adjunto vacío');
 assert.equal(check({ ...base(), attachments: [{ ...attachment, data: 'data:text/html;base64,PGgxPk5vPC9oMT4=' }] }), false, 'Debe rechazar HTML disfrazado de PDF');
 assert.match(context.failure(), /B14a/, 'Debe identificar MIME no permitido');
 assert.equal(check({ ...base(), attachments: [{ ...attachment, name: 'documento.txt' }] }), false, 'Debe rechazar MIME PDF con extensión TXT');
