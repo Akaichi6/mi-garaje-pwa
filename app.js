@@ -32,7 +32,61 @@ let S={v:[],r:[],k:[],m:[]},view='i',cm=new Date(),sel='',fv='',fq='',ft='',vehi
 let dataRecoveryBlocked=true,dataRecoveryReason='Comprobando el estado de recuperación antes de habilitar la aplicación.',dataRecoveryLoadValid=false;
 const RECOVERY_LOCK_KEY='garage-recovery-lock';
 const RECOVERY_DB_NAME='MiGarajeRecovery1';
+const RECOVERY_JOURNAL_DB_NAME='MiGarajeRecoveryJournal1';
 let recoveryDB=null;
+let recoveryJournalDB=null;
+function openRecoveryJournalDB(){
+ return new Promise((resolve,reject)=>{
+  if(recoveryJournalDB){try{if(recoveryJournalDB.objectStoreNames.contains('operations'))return resolve(recoveryJournalDB)}catch(e){}}
+  let req;
+  try{req=indexedDB.open(RECOVERY_JOURNAL_DB_NAME,1)}catch(e){reject(e);return}
+  req.onupgradeneeded=()=>{
+   const db=req.result;
+   if(!db.objectStoreNames.contains('operations'))db.createObjectStore('operations',{keyPath:'id'});
+  };
+  req.onsuccess=()=>{
+   const db=req.result;
+   db.onversionchange=()=>{db.close();if(recoveryJournalDB===db)recoveryJournalDB=null};
+   db.onclose=()=>{if(recoveryJournalDB===db)recoveryJournalDB=null};
+   recoveryJournalDB=db;resolve(db);
+  };
+  req.onerror=()=>reject(req.error||new Error('No se pudo abrir el diario de recuperación'));
+  req.onblocked=()=>reject(new Error('El diario de recuperación está bloqueado por otra pestaña'));
+ });
+}
+function recoveryJournalWrite(record){
+ if(!record||record.id!=='restore'||record.schema!==1||typeof record.backupId!=='string'||!record.backupId||typeof record.state!=='string')return Promise.reject(new Error('Registro del diario de recuperación no válido'));
+ return openRecoveryJournalDB().then(db=>new Promise((resolve,reject)=>{
+  let tx;
+  try{tx=db.transaction('operations','readwrite');tx.objectStore('operations').put(record)}
+  catch(e){reject(e);return}
+  tx.oncomplete=()=>resolve(true);
+  tx.onerror=()=>reject(tx.error||new Error('No se pudo guardar el diario de recuperación'));
+  tx.onabort=()=>reject(tx.error||new Error('Se canceló el guardado del diario de recuperación'));
+ }));
+}
+function recoveryJournalRead(){
+ return openRecoveryJournalDB().then(db=>new Promise((resolve,reject)=>{
+  let tx,req,value=null;
+  try{tx=db.transaction('operations','readonly');req=tx.objectStore('operations').get('restore')}
+  catch(e){reject(e);return}
+  req.onsuccess=()=>{value=req.result||null};
+  req.onerror=()=>{try{tx.abort()}catch(e){}};
+  tx.oncomplete=()=>resolve(value);
+  tx.onerror=()=>reject(tx.error||new Error('No se pudo leer el diario de recuperación'));
+  tx.onabort=()=>reject(tx.error||new Error('Se canceló la lectura del diario de recuperación'));
+ }));
+}
+function recoveryJournalDelete(){
+ return openRecoveryJournalDB().then(db=>new Promise((resolve,reject)=>{
+  let tx;
+  try{tx=db.transaction('operations','readwrite');tx.objectStore('operations').delete('restore')}
+  catch(e){reject(e);return}
+  tx.oncomplete=()=>resolve(true);
+  tx.onerror=()=>reject(tx.error||new Error('No se pudo retirar el diario de recuperación'));
+  tx.onabort=()=>reject(tx.error||new Error('Se canceló la retirada del diario de recuperación'));
+ }));
+}
 function openRecoveryDB(){
  return new Promise((resolve,reject)=>{
   if(recoveryDB){try{if(recoveryDB.objectStoreNames.contains('locks'))return resolve(recoveryDB)}catch(e){}}
