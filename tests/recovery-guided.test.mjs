@@ -86,4 +86,33 @@ assert.equal(storage.has('garage-recovery-lock'),false);
 assert.equal(JSON.parse(storage.get('garage')).v[0].id,'vehicle-1');
 assert.equal(fileRecords.length,1);
 assert.equal(fileRecords[0].id,'doc-1');
+
+// Si falla la retirada del diario después de limpiar los bloqueos, la protección debe reactivarse.
+storage.set('garage',JSON.stringify({v:[{id:'partial-again'}],r:[],k:[],m:[]}));
+locks.set('recovery',{id:'recovery',state:'recovery-required',backupId:'preventive-001'});
+storage.set('garage-recovery-lock',JSON.stringify({id:'recovery',state:'recovery-required',backupId:'preventive-001'}));
+journal={id:'restore',schema:1,backupId:'preventive-001',state:'main-written'};
+fileRecords=[];
+context.dataRecoveryBlocked=true;
+context.recoveryCandidateId='preventive-001';
+context.recoveryCandidateIds=['preventive-001'];
+context.recoveryPreviewReady=true;
+context.recoveryBusy=false;
+context.recoveryJournalDelete=async()=>{throw new Error('simulated journal cleanup failure')};
+await context.runRecovery();
+assert.equal(context.dataRecoveryBlocked,true,'Un fallo al retirar el diario no debe desbloquear la aplicación');
+assert.ok(journal,'El diario debe conservarse si falla su retirada');
+assert.ok(locks.has('recovery'),'El bloqueo IndexedDB debe reactivarse si falla la limpieza del diario');
+assert.ok(storage.has('garage-recovery-lock'),'El bloqueo local debe reactivarse si falla la limpieza del diario');
+
+// Si hay varias copias candidatas, la acción no debe modificar ninguno de los almacenes.
+const beforeAmbiguous=storage.get('garage');
+context.recoveryCandidateId='';
+context.recoveryCandidateIds=['copy-a','copy-b'];
+context.recoveryPreviewReady=false;
+await context.runRecovery();
+assert.equal(storage.get('garage'),beforeAmbiguous,'La ambigüedad no debe modificar los datos principales');
+assert.equal(context.dataRecoveryBlocked,true,'La ambigüedad debe mantener la protección');
+assert.match(context.recoveryStatus,/varias copias candidatas/i);
+
 console.log('OK: recuperación guiada, fallo en sustitución de documentos, reanudación tras nuevo arranque y desbloqueo solo tras completar.');
