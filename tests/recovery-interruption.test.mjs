@@ -31,8 +31,8 @@ const context={
  S:{v:[{id:'before'}],r:[],k:[],m:[]},
  recoveryLockWrite:async record=>locks.set(record.id,record),
  recoveryLockDelete:async()=>locks.delete('recovery'),
- setRecoveryLock:async(reason,state)=>{
-  const record={id:'recovery',state,reason,createdAt:new Date().toISOString()};
+ setRecoveryLock:async(reason,state,metadata={})=>{
+  const record={id:'recovery',state,reason,createdAt:new Date().toISOString(),backupId:metadata&&metadata.backupId||''};
   storage.setItem('garage-recovery-lock',JSON.stringify(record));
   locks.set('recovery',record);
   return true;
@@ -42,7 +42,7 @@ const context={
  },
  validBackup:()=>true,safeImage:x=>x,normalizeReminder:x=>x,
  dataToBlob:async x=>({data:x}),
- createLocalBackup:async()=>true,
+ createLocalBackup:async()=>({id:'verified-preventive-copy',createdAt:'2026-12-08T00:00:00.000Z',verified:true}),
  replaceFilesAtomically:async()=>{replaceStarted();return interrupted;},
  notifyReminderChange:()=>{},closeM:()=>{},render:()=>{},toast:()=>{}
 };
@@ -53,6 +53,8 @@ await started;
 assert.equal(JSON.parse(storage.getItem('garage')).v[0].id,'after','La interrupción se simula después de escribir los datos principales');
 assert.ok(storage.getItem('garage-recovery-lock'),'El marcador local debe persistir durante la restauración');
 assert.ok(locks.has('recovery'),'El marcador IndexedDB debe persistir durante la restauración');
+assert.equal(JSON.parse(storage.getItem('garage-recovery-lock')).backupId,'verified-preventive-copy','El marcador local debe identificar la copia preventiva verificada');
+assert.equal(locks.get('recovery').backupId,'verified-preventive-copy','El marcador IndexedDB debe identificar la misma copia preventiva');
 
 // Simular un cierre abrupto: no se ejecuta finally/rollback; una nueva instancia solo verifica los marcadores.
 const boot={Promise,Error,localStorage:storage,RECOVERY_LOCK_KEY:'garage-recovery-lock',
