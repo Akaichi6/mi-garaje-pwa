@@ -875,3 +875,10 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Las rutas de borrado y recuperación que activan la protección esperan ahora esa operación, evitando que el flujo finalice antes de que IndexedDB confirme o rechace el marcador.
 - La prueba estática exige que la función sea asíncrona y que la escritura de IndexedDB se espere explícitamente.
 - La función mantiene el bloqueo en memoria desde el primer instante y conserva el marcador local como segunda vía. Si ambos almacenes fallan, la persistencia tras cerrar el navegador no puede garantizarse; la aplicación queda bloqueada en la sesión actual.
+
+
+### Casos adicionales de IndexedDB — compilación 79
+
+- La prueba `tests/recovery-lock.test.mjs` incluye ahora escenarios de base de datos bloqueada por otra pestaña y fallo de lectura del marcador, además de apertura, escritura y borrado.
+- En ambos casos se exige que el arranque falle de forma cerrada y no habilite la aplicación.
+- Se ejecuta en CI como parte del workflow de validación.
