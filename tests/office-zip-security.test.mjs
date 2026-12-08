@@ -74,7 +74,7 @@ class FakeBlob {
 }
 class FakeDecompressionStream { constructor(format) { assert.equal(format,'deflate-raw'); } }
 const compressedContext = vm.createContext({
-  Blob:FakeBlob,TextDecoder,Uint8Array,DataView,
+  Blob:FakeBlob,TextDecoder,Uint8Array,DataView,DecompressionStream:FakeDecompressionStream,
   window:{DecompressionStream:FakeDecompressionStream}
 });
 vm.runInContext(app.slice(start,end) + String.fromCharCode(10) + 'globalThis.unzip=unzipText;', compressedContext);
