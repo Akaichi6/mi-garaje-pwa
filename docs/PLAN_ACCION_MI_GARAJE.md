@@ -1215,3 +1215,12 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Validación completa del commit `d732f30950604314e46e220f3b0dfc26ad627793`: run `48131135171`, `completed / success`. Pasaron también las pruebas de IndexedDB real en Chromium y Firefox, además del smoke test de interfaz.
 - GitHub Pages para ese mismo commit: run `48131132261`, `completed / success`.
 - La fase automatizada queda cerrada. La prueba smoke cubre un flujo básico real en Chromium; no sustituye una comprobación manual en Android/iOS ni una prueba real de restauración con los datos del usuario. No se han tocado esos datos ni se ha pedido todavía una actualización del dispositivo.
+
+
+### Verificación de referencias de GitHub Actions — 8 diciembre 2026
+
+- Se contrastaron los SHA fijados en `.github/workflows/validate.yml` contra las referencias oficiales de GitHub:
+  - `actions/checkout`: SHA `08c6903cd8c0fde910a37f88322edcfb5dd907a8`, coincide exactamente con la etiqueta oficial `v5.0.0`.
+  - `actions/setup-node`: SHA `a0853c24544627f65ddf259abe73b1d18a591444`, coincide exactamente con la etiqueta oficial `v5.0.0`.
+- Los SHA estaban bien fijados; el defecto era únicamente el comentario, que los identificaba como checkout v4 y setup-node v4.4.0. Se corrigieron los comentarios para reflejar v5.0.0. No se cambiaron los SHA ni el comportamiento del workflow.
+- Pendiente confirmar la ejecución CI disparada por el commit de corrección.
