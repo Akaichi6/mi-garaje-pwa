@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
+const mime = {
+  '.html':'text/html; charset=utf-8',
+  '.js':'text/javascript; charset=utf-8',
+  '.css':'text/css; charset=utf-8',
+  '.json':'application/json; charset=utf-8',
+  '.png':'image/png',
+  '.svg':'image/svg+xml'
+};
+const server = createServer(async (req,res) => {
+  try {
+    const pathname = decodeURIComponent(new URL(req.url || '/', 'http://127.0.0.1').pathname);
+    const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+    const file = resolve(root, relative);
+    if (file !== root && !file.startsWith(root + sep)) {
+      res.writeHead(403);res.end('Forbidden');return;
+    }
+    const body = await readFile(file);
+    const ext = file.slice(file.lastIndexOf('.')).toLowerCase();
+    res.writeHead(200, {'Content-Type':mime[ext]||'application/octet-stream','X-Content-Type-Options':'nosniff'});
+    res.end(body);
+  } catch {
+    res.writeHead(404);res.end('Not found');
+  }
+});
+await new Promise((resolveListen,reject) => {
+  server.once('error',reject);
+  server.listen(0,'127.0.0.1',resolveListen);
+});
+const address = server.address();
+const errors = [];
+let browser;
+try {
+  assert.ok(process.env.CHROME_BIN, 'CI debe proporcionar el ejecutable Chromium/Chrome');
+  browser = await chromium.launch({
+    executablePath:process.env.CHROME_BIN,
+    headless:true,
+    args:['--no-sandbox','--disable-dev-shm-usage']
+  });
+  const page = await browser.newPage();
+  page.on('pageerror',error=>errors.push(String(error)));
+  await page.route('https://fonts.googleapis.com/**',route=>route.abort());
+  await page.route('https://fonts.gstatic.com/**',route=>route.abort());
+  await page.goto('http://127.0.0.1:'+address.port+'/',{waitUntil:'domcontentloaded'});
+  await page.waitForSelector('#m .panel',{timeout:15000});
+
+  const heading = await page.locator('header h1').innerText();
+  assert.match(heading,/Mi Garaje\s+4\.7\.58 · compilación 82/);
+  assert.equal(await page.locator('nav button').count(),5,'La navegación principal debe mostrar sus cinco secciones');
+  assert.equal(await page.locator('#garage-runtime-error').count(),0,'No debe aparecer el panel de error de arranque');
+
+  await page.locator('nav button[data-v="v"]').click();
+  await page.getByRole('button',{name:'Añadir vehículo'}).click();
+  await page.getByRole('dialog').waitFor();
+  assert.equal(await page.locator('#vphotoFile').getAttribute('accept'),
+    'image/png,image/jpeg,image/webp,image/gif',
+    'El formulario debe publicar los formatos de foto permitidos');
+  await page.getByRole('button',{name:'Cancelar'}).click();
+  await page.waitForFunction(()=>!document.querySelector('#md .sh'));
+
+  await page.waitForFunction(async()=>!!await navigator.serviceWorker.getRegistration(),{timeout:10000});
+  assert.deepEqual(errors,[],'La navegación básica no debe producir excepciones JavaScript');
+  console.log('OK: arranque real de la PWA en Chromium, navegación, apertura/cierre del formulario y registro del Service Worker.');
+} finally {
+  if (browser) await browser.close();
+  await new Promise(resolveClose=>server.close(resolveClose));
+}
