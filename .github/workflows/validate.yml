@@ -71,7 +71,8 @@ jobs:
           CHROME_BIN="$CHROME_BIN" node tests/recovery-lock-browser.test.mjs
       - name: Preparar Firefox real para la prueba de recuperación
         run: |
-          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.65.2
+          # Playwright 1.65.2 queda fijado por package.json y package-lock.json.
+          npm ci --ignore-scripts --no-audit --no-fund
           npx playwright install --with-deps firefox
       - name: Smoke test de interfaz y Service Worker en Chromium
         run: |
