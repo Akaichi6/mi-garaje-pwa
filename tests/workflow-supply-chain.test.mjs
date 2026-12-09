@@ -15,7 +15,16 @@ for (const ref of actionRefs) {
 
 // Keep the CI runtime and browser automation dependency explicit and non-floating.
 assert.match(workflow, /^\s*node-version:\s*22\.16\.0\s*$/m, 'Node.js debe mantener una versión exacta');
-assert.match(workflow, /playwright@1\.65\.2\b/, 'Playwright debe mantener una versión exacta');
+assert.match(workflow, /npm ci --ignore-scripts --no-audit --no-fund/, 'CI debe instalar desde el lockfile sin ejecutar scripts de instalación');
+assert.match(workflow, /npx playwright install --with-deps firefox/, 'CI debe instalar explícitamente Firefox');
+assert.equal(packageJson.private, true, 'El manifiesto de herramientas CI no debe publicarse como paquete');
+assert.deepEqual(Object.keys(packageJson.dependencies || {}), [], 'No se deben introducir dependencias de ejecución en la PWA');
+assert.equal(packageJson.devDependencies?.playwright, '1.65.2', 'Playwright debe fijarse como dependencia exclusiva de desarrollo');
+assert.equal(packageLock.lockfileVersion, 3, 'El lockfile debe usar el formato moderno de npm');
+assert.equal(packageLock.packages?.['node_modules/playwright']?.version, '1.65.2', 'El lockfile debe fijar Playwright');
+assert.equal(packageLock.packages?.['node_modules/playwright-core']?.version, '1.65.2', 'El lockfile debe fijar también playwright-core');
+assert.match(packageLock.packages?.['node_modules/playwright']?.integrity || '', /^sha512-/, 'Playwright debe tener hash de integridad');
+assert.match(packageLock.packages?.['node_modules/playwright-core']?.integrity || '', /^sha512-/, 'playwright-core debe tener hash de integridad');
 assert.match(workflow, /^permissions:\s*\n\s+contents:\s*read\s*$/m, 'El workflow debe conservar permisos mínimos de solo lectura');
 assert.match(workflow, /^on:\s*\n\s+push:\s*\n\s+branches:\s*\[main\]/m, 'La validación debe ejecutarse al actualizar main');
 
