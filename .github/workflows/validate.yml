@@ -26,7 +26,7 @@ jobs:
       - name: Verificar cadena de suministro del workflow
         run: node --check tests/workflow-supply-chain.test.mjs && node tests/workflow-supply-chain.test.mjs
       - name: Comprobar sintaxis de pruebas
-        run: node --check tests/indexeddb-transaction.test.mjs && node --check tests/restoration-transaction.test.mjs && node --check tests/recovery-guided.test.mjs && node --check tests/recovery-cross-tab.test.mjs && node --check tests/security-xss-rendering.test.mjs && node --check tests/security-backup-xss.test.mjs && node --check tests/service-worker-update.test.mjs && node --check tests/pwa-multitab-update.test.mjs && node --check tests/service-worker-offline.test.mjs && node --check tests/security-inputs.test.mjs && node --check tests/replace-files-atomic.test.mjs && node --check tests/history-import-limits.test.mjs && node --check tests/office-zip-security.test.mjs && node --check tests/pwa-smoke.browser.test.mjs
+        run: node --check tests/garage-write-lock.test.mjs && node --check tests/indexeddb-transaction.test.mjs && node --check tests/restoration-transaction.test.mjs && node --check tests/recovery-guided.test.mjs && node --check tests/recovery-cross-tab.test.mjs && node --check tests/security-xss-rendering.test.mjs && node --check tests/security-backup-xss.test.mjs && node --check tests/service-worker-update.test.mjs && node --check tests/pwa-multitab-update.test.mjs && node --check tests/service-worker-offline.test.mjs && node --check tests/security-inputs.test.mjs && node --check tests/replace-files-atomic.test.mjs && node --check tests/history-import-limits.test.mjs && node --check tests/office-zip-security.test.mjs && node --check tests/pwa-smoke.browser.test.mjs
       - name: Probar actualización segura del Service Worker
         run: node tests/service-worker-update.test.mjs
       - name: Probar funcionamiento offline y límites de red del Service Worker
@@ -59,6 +59,8 @@ jobs:
         run: node tests/recovery-guided.test.mjs
       - name: Probar bloqueo de escrituras entre pestañas
         run: node tests/recovery-cross-tab.test.mjs
+      - name: Probar exclusión mutua de escrituras y rutas de recuperación
+        run: node tests/garage-write-lock.test.mjs
       - name: Probar cierre seguro ante restauración interrumpida
         run: node --check tests/recovery-interruption.test.mjs && node tests/recovery-interruption.test.mjs
       - name: Probar persistencia del bloqueo de recuperación
