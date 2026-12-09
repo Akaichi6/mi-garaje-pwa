@@ -5,11 +5,15 @@ import vm from 'node:vm';
 const app=await readFile(new URL('../app.js',import.meta.url),'utf8');
 const verifyStart=app.indexOf('async function verifyRecoveryLockAtStartup()');
 const verifyEnd=app.indexOf('\nconst validStoredRecords=',verifyStart);
+const lockStart=app.indexOf('async function withGarageWriteLock(operation){');
+const lockEnd=app.indexOf('const save=async()=>{',lockStart);
 const actionStart=app.indexOf('async function recoveryAction()');
-const actionEnd=app.indexOf('\n}',actionStart)+2;
+const actionEnd=app.indexOf('\nasync function createLocalBackup',actionStart);
+assert.ok(lockStart>=0&&lockEnd>lockStart,'Debe existir el bloqueo Web Locks compartido');
 assert.ok(verifyStart>=0&&verifyEnd>verifyStart,'Debe existir la comprobación de arranque');
 assert.ok(actionStart>=0&&actionEnd>actionStart,'Debe existir la acción guiada de recuperación');
 const verifySource=app.slice(verifyStart,verifyEnd);
+const lockSource=app.slice(lockStart,lockEnd);
 const actionSource=app.slice(actionStart,actionEnd);
 
 const storage=new Map([['garage',JSON.stringify({v:[{id:'partial'}],r:[],k:[],m:[]})]]);
@@ -28,6 +32,7 @@ const context={
  RECOVERY_LOCK_KEY:'garage-recovery-lock',
  dataRecoveryBlocked:true,dataRecoveryReason:'Pendiente',dataRecoveryLoadValid:true,
  recoveryCandidateId:'',recoveryCandidateIds:[],recoveryPreviewReady:false,recoveryBusy:false,recoveryStatus:'',
+ navigator:{locks:{request:(_name,_options,operation)=>Promise.resolve().then(operation)}},
  localStorage:{
   getItem:key=>storage.has(key)?storage.get(key):null,
   setItem:(key,value)=>storage.set(key,String(value)),
@@ -54,7 +59,7 @@ const context={
  },
  notifyReminderChange:()=>{},render:()=>{},toast:()=>{}
 };
-vm.runInNewContext(verifySource+'\n'+actionSource+'\nglobalThis.verify=verifyRecoveryLockAtStartup;globalThis.runRecovery=recoveryAction;',context);
+vm.runInNewContext(verifySource+'\n'+lockSource+'\n'+actionSource+'\nglobalThis.verify=verifyRecoveryLockAtStartup;globalThis.runRecovery=recoveryAction;',context);
 await context.verify();
 assert.equal(context.dataRecoveryBlocked,true);
 assert.equal(context.recoveryCandidateId,'preventive-001','El arranque debe resolver la copia preventiva inequívoca');
