@@ -1366,3 +1366,15 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Validación del commit `ccffbb19efd0e2272140f151d44b3ad18dc5ef0a`: workflow `48405984296`, `completed success`. El paso de smoke test offline real en Chromium, Firefox IndexedDB y la persistencia cifrada/OPFS en Chromium y Firefox finalizaron correctamente.
 - GitHub Pages del mismo commit: run `48405982460`, `completed success`.
 - La prueba se realiza en un entorno efímero de CI, sin usar datos de usuario. No equivale a una comprobación manual en Android/iOS.
+
+
+### Verificación de Web Locks entre contextos independientes y documentación Build84 — 9 diciembre 2026
+
+- Se amplió `tests/recovery-lock-browser.html` para competir por el helper Web Locks real de producción desde dos contextos de navegación independientes del mismo origen (página principal e iframe), no solo desde dos llamadas del mismo contexto.
+- La misma prueba se ejecuta en Chromium y Firefox reales en perfiles temporales. En ambos navegadores pasó la serialización: la segunda operación espera hasta que termina la primera y no existe solapamiento.
+- También pasaron en el mismo CI las pruebas de restauración/recuperación, las 13 rutas de guardado, el smoke test offline de Chromium, IndexedDB real en Firefox y la persistencia de CryptoKey, AES-GCM y OPFS en Chromium y Firefox.
+- Validación del commit `6776350cfa88b70b5996114bdeaee0c6fb1ff6ff`: workflow `48411417361`, `completed success`.
+- GitHub Pages del mismo commit: run `48411414128`, `completed success`.
+- Se actualizó `README-SEGURIDAD.md` para eliminar la advertencia ya obsoleta de Google Fonts y describir el bloqueo Web Locks, su comportamiento fail-closed y sus límites.
+- Versión funcional sin cambios: **Mi Garaje 4.7.60 · compilación 84**. Este commit solo modifica pruebas y documentación; no cambia el esquema ni toca registros, documentos, copias o claves del usuario.
+- La comprobación de concurrencia cubre contextos del mismo origen en Chromium y Firefox de CI. Sigue pendiente la validación manual final en Android/iOS; no se solicita todavía actualizar ni probar datos reales.
