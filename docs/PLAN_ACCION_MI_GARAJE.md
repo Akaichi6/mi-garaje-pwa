@@ -1321,3 +1321,16 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - La API Web Locks ofrece exclusión mutua asíncrona entre pestañas del mismo origen, pero `save()` hoy es síncrona y sus 13 invocaciones dependen de su retorno booleano inmediato. Aplicarla correctamente exige convertir `save()` en asíncrona, actualizar y probar todos sus llamadores, y adquirir el mismo bloqueo en recuperación guiada, restauración y sus rollbacks.
 - La opción de menor impacto es introducir un bloqueo Web Locks común para los tres flujos de escritura, manteniendo el control por instantánea como defensa adicional y definiendo explícitamente qué ocurre si Web Locks no está disponible. La alternativa de migrar el estado principal a IndexedDB transaccional es más amplia y conlleva una migración de datos; no se recomienda como primer paso.
 - No se ha modificado el almacenamiento principal ni se ha alterado el comportamiento de guardado en esta auditoría. La implementación de Web Locks queda pendiente de aprobación por su alcance transversal y porque requiere pruebas nuevas de concurrencia real en dos contextos de navegador.
+
+
+### Implementación inicial del bloqueo común de escrituras — 9 diciembre 2026
+
+- El usuario autorizó el cambio transversal de concurrencia. Se ha empezado a implementar un único Web Lock exclusivo llamado `mi-garaje-state-write-v1`, compartido por los guardados normales, la restauración de copias externas y la recuperación guiada.
+- `save()` pasa a ser asíncrona y obtiene el bloqueo antes de comprobar el marcador de recuperación y comparar la instantánea de `localStorage.garage`. Se mantiene la comparación por instantánea como defensa adicional.
+- Se han adaptado las 13 invocaciones de `save()` para esperar el resultado y se han convertido en asíncronas las funciones de interfaz que dependen de ese resultado. No se ha cambiado el esquema de datos ni el contenido de registros.
+- La restauración externa y la recuperación guiada ejecutan sus flujos completos bajo el mismo bloqueo, incluidas las escrituras compensatorias/rollback. Si Web Locks no está disponible o no puede adquirirse, el guardado normal falla de forma cerrada; la restauración no comienza y la recuperación permanece protegida. No se recurre a un fallback sin exclusión mutua.
+- Se añadió `tests/garage-write-lock.test.mjs`: verifica las 13 rutas asíncronas, el uso del mismo bloqueo por restauración y recuperación, la serialización de operaciones y el fallo cerrado cuando falta la API.
+- Se amplió `tests/recovery-lock-browser.html` para competir por el helper real de producción en Chromium con Web Locks nativo y comprobar que las operaciones no se solapan.
+- Estas modificaciones están pendientes de ejecución de CI. Hasta que la validación completa termine, no se consideran cerradas ni se solicita actualizar la PWA.
+- La API Web Locks requiere contexto seguro (HTTPS o localhost). GitHub Pages y los navegadores modernos compatibles cumplen normalmente esta condición; navegadores sin soporte quedan protegidos sin permitir escrituras, restauraciones ni recuperaciones no coordinadas.
+- Este cambio coordina operaciones de escritura entre pestañas del mismo origen, pero no sustituye una migración transaccional del modelo de datos ni una prueba manual en dispositivos reales.
