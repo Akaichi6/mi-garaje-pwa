@@ -1296,3 +1296,17 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Inventario actual: 23 archivos `*.test.mjs`, todos conectados a CI.
 - Alcance: valida las primitivas de navegador de las que depende el sistema de copias; no reemplaza una prueba de restauración manual de una copia real del usuario ni una auditoría de todos los dispositivos móviles.
 - No se modificaron `app.js`, datos, documentos, copias, claves existentes ni la versión 4.7.58 / Build82.
+
+
+
+### Lockfile reproducible para las herramientas de CI — 9 diciembre 2026
+
+- Se incorporó `package.json` como manifiesto privado de herramientas de desarrollo. Declara únicamente `playwright@1.65.2` en `devDependencies`; no contiene dependencias de ejecución.
+- Se generó `package-lock.json` mediante npm 10.9.2 con Node.js 22.16.0 en GitHub Actions, usando `npm install --package-lock-only --ignore-scripts --no-audit --no-fund`. El lockfile resultante usa formato v3 y fija `playwright@1.65.2` y `playwright-core@1.65.2`, URLs oficiales de npm e integridades SHA-512.
+- Se retiró el workflow temporal usado para generar el lockfile. No queda ningún workflow con permisos de escritura adicional; el workflow de validación conserva `contents: read`.
+- El workflow permanente sustituye la instalación flotante/no bloqueada por `npm ci --ignore-scripts --no-audit --no-fund`. La instalación de Firefox sigue siendo explícita mediante `npx playwright install --with-deps firefox`. Al ignorar scripts npm, no se ejecutan scripts de instalación de paquetes; el navegador necesario se instala en un paso visible y controlado.
+- `tests/workflow-supply-chain.test.mjs` ahora verifica que el manifiesto es privado, que no hay dependencias de producción, que ambas versiones Playwright están fijadas en el lockfile y que existen hashes SHA-512, además de comprobar que CI usa `npm ci`.
+- La primera validación tras cambiar el comando detectó que una aserción antigua del propio test aún esperaba el comando anterior. Se actualizó el test para comprobar el nuevo contrato. No fue un fallo de `npm ci`, de Playwright ni de la aplicación.
+- Validación completa del commit `fc19224df884a087bb90a947808d9a4025c6b3a6`: run `48284814248`, conclusión `success`. Se completaron también las pruebas reales de Chromium, Firefox, IndexedDB, CryptoKey, AES-GCM y OPFS.
+- GitHub Pages para ese mismo commit: run `48284812939`, conclusión `success`.
+- El cambio solo afecta al entorno de desarrollo y a la validación. No modifica `app.js`, `sw.js`, la versión 4.7.58 / Build82, ni datos, documentos o copias del usuario.
