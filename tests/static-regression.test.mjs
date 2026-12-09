@@ -124,6 +124,11 @@ for (const font of ['Barlow-Regular.ttf','Barlow-Medium.ttf','Barlow-SemiBold.tt
   assert.ok(css.includes('./fonts/'+font), 'Debe declararse la fuente local '+font);
   assert.ok(sw.includes('./fonts/'+font), 'El Service Worker debe cachear la fuente '+font);
 }
+const backupUiStart=app.indexOf('function openB(){');
+const backupUiEnd=app.indexOf('\\nasync function diagnoseFiles',backupUiStart);
+assert.ok(backupUiStart>=0&&backupUiEnd>backupUiStart, 'Debe existir el panel de copias de seguridad');
+const backupUi=app.slice(backupUiStart,backupUiEnd);
+assert.ok(backupUi.includes('el cifrado protege las copias de seguridad, no los datos activos ni los documentos adjuntos'), 'El panel debe distinguir el cifrado de copias del almacenamiento activo sin cifrar');
 assert.ok(csp['img-src']?.includes('blob:') && csp['img-src']?.includes('data:'), 'Las previsualizaciones locales deben conservar blob: y data:');
 assert.ok(csp['connect-src']?.includes("'self'"), 'Las conexiones deben limitarse al mismo origen');
 assert.ok(Object.hasOwn(csp,'upgrade-insecure-requests'), 'La CSP debe actualizar solicitudes de recursos HTTP a HTTPS');

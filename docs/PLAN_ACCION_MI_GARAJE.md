@@ -1418,3 +1418,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se documentó la limitación en `README-SEGURIDAD.md` y se añadieron recomendaciones inmediatas de seguridad del dispositivo/perfil. No se ha modificado ni migrado ningún dato.
 - Cualquier cifrado de los datos activos requiere una decisión de diseño previa: clave derivada de contraseña (mejor separación, pero riesgo de olvido y necesidad de flujo de desbloqueo/recuperación), o clave local no exportable (más cómoda, pero ligada al perfil y no protege frente a código malicioso ejecutado en el mismo origen). Debe cubrir tanto `localStorage` como los Blob de IndexedDB, contemplar migración y rollback verificables, y conservar intacto el formato de exportación existente.
 - **No implementar todavía** ni cambiar el formato de almacenamiento activo sin aprobación expresa. La prioridad es terminar el análisis de amenazas y definir recuperación sin pérdida de datos.
+
+
+### Transparencia en la interfaz sobre cifrado de datos activos — Build86 — 9 diciembre 2026
+
+- El hallazgo de almacenamiento en claro se explica ahora también dentro de Ajustes > Copias de seguridad: el cifrado AES-GCM protege las copias, pero no el estado activo ni los documentos adjuntos guardados en localStorage/IndexedDB.
+- Se añaden recomendaciones de bloqueo de pantalla y evitar perfiles compartidos. El texto evita sugerir que los datos activos estén cifrados.
+- Se añadió una aserción estática para impedir que el aviso desaparezca accidentalmente.
+- Versión sincronizada: **Mi Garaje 4.7.62 · compilación 86**, caché `mi-garaje-shell-v86`, recurso `app.js?v=86`. Se actualiza el test de smoke y la retirada de caché v85.
+- No se cambia el formato ni el almacenamiento de los datos; no se migran registros ni adjuntos, ni se alteran claves o copias.
+- El cifrado de los datos activos queda como decisión de diseño independiente y no se implementa sin aprobación expresa y un plan de migración/recuperación probado.
