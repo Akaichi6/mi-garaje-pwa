@@ -224,25 +224,48 @@ S.k=S.k||[];
 let persistedStateSnapshot=dataRecoveryBlocked?'':storedGarageRawAtLoad;
 const $=s=>document.querySelector(s);
 const safeImage=value=>{const v=String(value||'');return /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(v)?v:'';};
-const save=()=>{
- if(!dataRecoveryBlocked){
-  try{
-   if(localStorage.getItem(RECOVERY_LOCK_KEY)!==null)blockForConcurrentRecovery();
-   else if(localStorage.getItem('garage')!==persistedStateSnapshot){
-    dataRecoveryBlocked=true;
-    dataRecoveryReason='Los datos guardados han cambiado desde que se abrió esta sesión. Se ha bloqueado el guardado para evitar sobrescribir cambios de otra pestaña. Recarga Mi Garaje para cargar el estado actualizado.';
+async function withGarageWriteLock(operation){
+ if(!navigator.locks||typeof navigator.locks.request!=='function')throw new Error('Este navegador no ofrece bloqueo seguro entre pestañas. No se ha modificado el almacenamiento.');
+ return navigator.locks.request('mi-garaje-state-write-v1',{mode:'exclusive'},operation);
+}
+const save=async()=>{
+ try{
+  return await withGarageWriteLock(async()=>{
+   if(!dataRecoveryBlocked){
+    try{
+     if(localStorage.getItem(RECOVERY_LOCK_KEY)!==null)blockForConcurrentRecovery();
+     else if(localStorage.getItem('garage')!==persistedStateSnapshot){
+      dataRecoveryBlocked=true;
+      dataRecoveryReason='Los datos guardados han cambiado desde que se abrió esta sesión. Se ha bloqueado el guardado para evitar sobrescribir cambios de otra pestaña. Recarga Mi Garaje para cargar el estado actualizado.';
+     }
+    }catch(storageCheckError){
+     dataRecoveryBlocked=true;
+     dataRecoveryReason='No se ha podido comprobar la integridad del almacenamiento. Esta sesión permanecerá protegida hasta volver a abrir Mi Garaje.';
+    }
    }
-  }catch(storageCheckError){
-   dataRecoveryBlocked=true;
-   dataRecoveryReason='No se ha podido comprobar la integridad del almacenamiento. Esta sesión permanecerá protegida hasta volver a abrir Mi Garaje.';
-  }
- }
- if(dataRecoveryBlocked){
+   if(dataRecoveryBlocked){
+    try{render()}catch(e){}
+    toast('Protección de datos activa: no se permite sobrescribir el almacenamiento.');
+    return false;
+   }
+   try{
+    const serialized=JSON.stringify(S);
+    localStorage.setItem('garage',serialized);
+    persistedStateSnapshot=serialized;
+    return true;
+   }catch(e){
+    try{if(persistedStateSnapshot)S=JSON.parse(persistedStateSnapshot)}catch(rollbackError){dataRecoveryBlocked=true;dataRecoveryReason='Ha fallado el guardado y no se ha podido recuperar el último estado confirmado en memoria.'}
+    toast('No se pudieron guardar los datos. Se ha conservado el último estado guardado; libera espacio o revisa el almacenamiento antes de volver a intentarlo.');
+    return false;
+   }
+  });
+ }catch(lockError){
+  dataRecoveryBlocked=true;
+  dataRecoveryReason='No se ha podido obtener el bloqueo seguro entre pestañas. No se ha permitido guardar para proteger los datos. Recarga Mi Garaje cuando el navegador vuelva a estar disponible.';
   try{render()}catch(e){}
-  toast('Protección de datos activa: no se permite sobrescribir el almacenamiento.');
-  return false
+  toast('No se ha podido proteger el guardado entre pestañas. No se han guardado cambios.');
+  return false;
  }
- try{const serialized=JSON.stringify(S);localStorage.setItem('garage',serialized);persistedStateSnapshot=serialized;return true}catch(e){try{if(persistedStateSnapshot)S=JSON.parse(persistedStateSnapshot)}catch(rollbackError){dataRecoveryBlocked=true;dataRecoveryReason='Ha fallado el guardado y no se ha podido recuperar el último estado confirmado en memoria.'}toast('No se pudieron guardar los datos. Se ha conservado el último estado guardado; libera espacio o revisa el almacenamiento antes de volver a intentarlo.');return false}
 };
 async function activateDataRecoveryProtection(reason){
  dataRecoveryBlocked=true;
@@ -650,12 +673,12 @@ function encodePhoto(c,img){
  return url;
 }
 function loadVehiclePhoto(file){if(!file)return;const type=String(file.type||'').toLowerCase();if(!['image/png','image/jpeg','image/webp','image/gif'].includes(type))return toast('Formato de imagen no permitido. Usa PNG, JPG, WebP o GIF.');if(!Number.isFinite(file.size)||file.size<=0||file.size>10*1024*1024)return toast('La imagen debe pesar más de 0 bytes y como máximo 10 MB.');const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const pixels=(img.naturalWidth||img.width)*(img.naturalHeight||img.height);if(!Number.isFinite(pixels)||pixels<=0||pixels>25000000)return toast('La imagen supera el límite de resolución permitido (25 megapíxeles).');const max=720,scale=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);vehiclePhotoDraft=encodePhoto(c,img);const p=$('#vphotoPreview');if(p){p.src=vehiclePhotoDraft;p.style.display='block'}toast('Foto preparada. Pulsa Guardar para conservarla')};img.onerror=()=>toast('No se pudo procesar la imagen');img.src=String(reader.result||'')};reader.onerror=()=>toast('No se pudo leer la imagen');reader.readAsDataURL(file)}
-function saveV(id){
+async function saveV(id){
  const o={id:id||uid(),type:$('#vt').value,brand:$('#vb').value.trim(),model:$('#vm').value.trim(),cc:$('#vc').value,year:$('#vy').value,plate:$('#vp').value.trim().toUpperCase(),km:$('#vk').value,fuel:$('#vf').value,power:$('#vpow').value,engine:$('#veng').value.trim(),color:$('#vcol').value.trim(),vin:$('#vvin').value.trim().toUpperCase(),purchaseDate:$('#vpurch').value,purchasePrice:$('#vprice').value,notes:$('#vnotes').value.trim(),photo:vehiclePhotoDraft,paint:$('#vpaint').value,body:$('#vbody').value,useSil:$('#vsil').checked};
  if(!o.brand||!o.model)return toast('Pon marca y modelo');
  if(o.type!='moto')o.cc='';
  const i=S.v.findIndex(x=>x.id==id);i>=0?S.v[i]=o:S.v.push(o);
- if(!save())return;closeM();render();
+ if(!await save())return;closeM();render();
 }
 function viewVehicle(id){
  const v=V(id);if(!v)return;
@@ -732,7 +755,7 @@ async function saveD(id){
  catch(e){toast('No se ha guardado ningún documento. La operación completa se ha cancelado; comprueba el espacio disponible.');return}
  if(reminders.length){
   S.m.push(...reminders);
-  if(!save()){
+  if(!await save()){
    // El estado en memoria también debe volver al estado previo, aunque IndexedDB pueda compensarse.
    S.m=S.m.filter(reminder=>!reminders.some(created=>created.id===reminder.id));
    try{await writeFilesAtomically({deleteIds:records.map(file=>file.id)})}
@@ -757,7 +780,7 @@ async function delD(fileId,vehicleId){
  catch(e){toast('No se pudo borrar el archivo; los recordatorios se han conservado.');return}
  if(nextReminders.length!==(S.m||[]).length){
   S.m=nextReminders;
-  if(!save()){
+  if(!await save()){
    try{await writeFilesAtomically({put:[file]})}
    catch(rollbackError){
     S.m=previousReminders;
@@ -780,7 +803,7 @@ async function delV(id){
  try{if(ids.length)await writeFilesAtomically({deleteIds:ids})}
  catch(e){toast('No se han eliminado el vehículo ni sus datos: ha fallado la eliminación de sus documentos.');return}
  S.v=S.v.filter(x=>x.id!=id);S.r=S.r.filter(r=>r.v!=id);S.k=S.k.filter(k=>k.v!=id);S.m=(S.m||[]).filter(m=>m.v!=id);
- if(!save()){
+ if(!await save()){
   let rollbackFailed=false;
   try{if(files.length)await writeFilesAtomically({put:files})}
   catch(rollbackError){rollbackFailed=true}
@@ -870,13 +893,13 @@ function showImportPreview(fileName){
  const p=$('#ipreview');if(!p)return;
  p.innerHTML='<b>'+esc(fileName)+'</b><p>'+importDraft.length+' registros detectados. Revisa las descripciones y desmarca los que no quieras importar. Los datos ausentes se dejan en blanco.</p><div style="max-height:42vh;overflow:auto">'+importDraft.map((r,i)=>'<label class="card" style="display:block;margin:6px 0"><span class="row"><input type="checkbox" data-import-check="'+i+'" checked style="width:auto"><b>'+esc(r.t)+'</b><span class="mu">'+(r.k?esc(Number(r.k).toLocaleString('es-ES'))+' km':'Sin km')+'</span></span><span class="mu">'+(r.d?esc(fmt(r.d)):'Sin fecha')+'</span><div>'+esc(r.x)+'</div></label>').join('')+'</div><div class="row" style="margin-top:12px"><button data-a="commitImport">Importar seleccionados</button><button class="g" data-a="closeM">Cancelar</button></div>';
 }
-function commitImport(){
+async function commitImport(){
  const vid=$('#iv')?.value;if(!vid)return toast('Selecciona el vehículo');
  const chosen=[...document.querySelectorAll('[data-import-check]:checked')].map(el=>importDraft[+el.dataset.importCheck]).filter(Boolean);
  if(!chosen.length)return toast('Marca al menos un registro');
  const existing=new Set(S.r.filter(r=>r.v==vid).map(r=>(r.d||'')+'|'+(r.k||'')+'|'+(r.x||'').toLowerCase()));let added=0,dupes=0;
  chosen.forEach(r=>{const key=(r.d||'')+'|'+(r.k||'')+'|'+r.x.toLowerCase();if(existing.has(key)){dupes++;return}S.r.push({...r,v:vid});existing.add(key);added++});
- if(!save())return;closeM();fv=vid;view='h';render();toast(added+' registros importados'+(dupes?', '+dupes+' duplicados omitidos':''));
+ if(!await save())return;closeM();fv=vid;view='h';render();toast(added+' registros importados'+(dupes?', '+dupes+' duplicados omitidos':''));
 }
 function openR(id,vid,date){
  if(!S.v.length)return toast('Primero añade un vehículo');
@@ -893,13 +916,13 @@ function openR(id,vid,date){
  +'<label>Próxima fecha (ITV, revisión…) opcional</label><input id="rn" type="date" value="'+esc(r.n)+'">'
  +'<div class="row" style="margin-top:16px"><button '+a('saveR',id||'')+'>Guardar</button>'+(id?'<button class="d" '+a('delR',id)+'>Borrar</button>':'')+'<button class="g" data-a="closeM">Cancelar</button></div>');
 }
-function saveR(id){
+async function saveR(id){
  const o={id:id||uid(),v:$('#rv').value,t:$('#rt').value,d:$('#rd').value,k:$('#rk').value,c:$('#rc').value,l:$('#rl').value,f:$('#rf').value.trim(),x:$('#rx').value.trim(),n:$('#rn').value};
  if(!o.d)return toast('Pon la fecha');
  const i=S.r.findIndex(x=>x.id==id);i>=0?S.r[i]=o:S.r.push(o);
- if(!save())return;closeM();render();
+ if(!await save())return;closeM();render();
 }
-function delR(id){if(!sure('r'+id))return;S.r=S.r.filter(r=>r.id!=id);if(!save())return;closeM();render()}
+async function delR(id){if(!sure('r'+id))return;S.r=S.r.filter(r=>r.id!=id);if(!await save())return;closeM();render()}
 function openReminder(id,vid,date){
  if(!S.v.length)return toast('Primero añade un vehículo');
  const old=S.m.find(x=>x.id==id),r=old||normalizeReminder({id:'',v:vid||fv||S.v[0].id,title:'',dueDate:date||today(),repeatUnit:'none'});
@@ -918,7 +941,7 @@ function openReminder(id,vid,date){
  +'<label class="row" style="justify-content:flex-start"><input id="menabled" type="checkbox" '+(r.enabled?'checked':'')+' style="width:auto"> Recordatorio activo</label>'
  +'<div class="row" style="margin-top:16px;flex-wrap:wrap"><button '+a('saveReminder',id||'')+'>Guardar</button>'+(id?'<button class="g" '+a('completeReminder',id)+'>Marcar realizado</button><button class="d" '+a('deleteReminder',id)+'>Borrar</button>':'')+'<button class="g" data-a="closeM">Cancelar</button></div>');
 }
-function saveReminder(id){
+async function saveReminder(id){
  const old=S.m.find(x=>x.id==id),now=new Date().toISOString();
  const o=normalizeReminder({id:id||uid(),v:$('#mv').value,type:$('#mt').value,title:$('#mname').value.trim(),dueDate:$('#mdate').value,dueKm:$('#mkm').value,repeatUnit:$('#mrepeat').value,repeatEvery:$('#minterval').value,leadDays:$('#mlead').value,leadKm:$('#mleadkm').value,notes:$('#mnotes').value.trim(),enabled:$('#menabled').checked,createdAt:old?.createdAt||now,updatedAt:now,lastCompletedAt:old?.lastCompletedAt||'',sourceDocId:old?.sourceDocId||''});
  if(!o.title)return toast('Escribe el nombre del recordatorio');
@@ -928,9 +951,9 @@ function saveReminder(id){
  if(o.repeatUnit==='km'&&!o.dueKm)return toast('Para repetir por kilómetros, indica el kilometraje');
  if(o.repeatUnit!=='none'&&o.dueDate&&o.dueKm)return toast('Para evitar vencimientos duplicados, usa fecha o kilómetros en los avisos repetitivos, no ambos');
  if(o.dueDate&&!/^\d{4}-\d{2}-\d{2}$/.test(o.dueDate))return toast('La fecha no es válida');
- const i=S.m.findIndex(x=>x.id==id);i>=0?S.m[i]=o:S.m.push(o);if(!save())return;notifyReminderChange();closeM();render();
+ const i=S.m.findIndex(x=>x.id==id);i>=0?S.m[i]=o:S.m.push(o);if(!await save())return;notifyReminderChange();closeM();render();
 }
-function completeReminder(id){
+async function completeReminder(id){
  const r=S.m.find(x=>x.id==id);if(!r)return;
  const now=new Date();r.lastCompletedAt=now.toISOString();r.updatedAt=r.lastCompletedAt;
  if(r.repeatUnit==='day'&&r.dueDate){const d=new Date(r.dueDate+'T12:00:00');d.setDate(d.getDate()+r.repeatEvery);r.dueDate=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -939,9 +962,9 @@ function completeReminder(id){
  else if(r.repeatUnit==='year'&&r.dueDate){const d=new Date(r.dueDate+'T12:00:00');const month=d.getMonth(),day=d.getDate();d.setFullYear(d.getFullYear()+r.repeatEvery);if(d.getMonth()!==month)d.setDate(0);r.dueDate=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
  else if(r.repeatUnit==='km'&&r.dueKm){r.dueKm=String((+r.dueKm||0)+(+r.repeatEvery||0))}
  else r.enabled=false;
- if(!save())return;notifyReminderChange();closeM();render();toast(r.enabled?'Realizado. Próximo vencimiento actualizado':'Recordatorio marcado como realizado');
+ if(!await save())return;notifyReminderChange();closeM();render();toast(r.enabled?'Realizado. Próximo vencimiento actualizado':'Recordatorio marcado como realizado');
 }
-function deleteReminder(id){if(!sure('m'+id))return;S.m=S.m.filter(x=>x.id!=id);if(!save())return;notifyReminderChange();closeM();render()}
+async function deleteReminder(id){if(!sure('m'+id))return;S.m=S.m.filter(x=>x.id!=id);if(!await save())return;notifyReminderChange();closeM();render()}
 // Contrato de integración futura: Android recibirá recordatorios con id estable y campos normalizados.
 // La implementación nativa podrá observar el evento garage:reminders-changed y programar/cancelar AlarmManager.
 // Android WebView contract (future APK): expose @JavascriptInterface onRemindersChanged(json).
@@ -1567,14 +1590,14 @@ function openK(id,vid){
  +'<label>Hecho por última vez a los km (vacío = km actuales)</label><input id="kl" type="number" inputmode="numeric" value="'+esc(k.l)+'">'
  +'<div class="row" style="margin-top:16px;flex-wrap:wrap"><button '+a('saveK',id||'')+'>Guardar</button>'+(id?'<button class="g" '+a('kdone',id)+'>Hecho ahora</button><button class="d" '+a('delK',id)+'>Borrar</button>':'')+'<button class="g" data-a="closeM">Cancelar</button></div>');
 }
-function saveK(id){
+async function saveK(id){
  const o={id:id||uid(),v:$('#kv').value,t:$('#kt').value.trim(),e:$('#ke').value,l:$('#kl').value};
  if(!o.t||!(+o.e>0))return toast('Pon el nombre y cada cuántos km');
  if(o.l==='')o.l=String(km(V(o.v)));
- const i=S.k.findIndex(x=>x.id==id);i>=0?S.k[i]=o:S.k.push(o);if(!save())return;closeM();render();
+ const i=S.k.findIndex(x=>x.id==id);i>=0?S.k[i]=o:S.k.push(o);if(!await save())return;closeM();render();
 }
-function kdone(id){const k=S.k.find(x=>x.id==id);if(k){k.l=String(km(V(k.v)));if(!save())return}closeM();render()}
-function delK(id){if(!sure('k'+id))return;S.k=S.k.filter(k=>k.id!=id);if(!save())return;closeM();render()}
+async function kdone(id){const k=S.k.find(x=>x.id==id);if(k){k.l=String(km(V(k.v)));if(!await save())return}closeM();render()}
+async function delK(id){if(!sure('k'+id))return;S.k=S.k.filter(k=>k.id!=id);if(!await save())return;closeM();render()}
 function printVehicle(id){
  const v=V(id);if(!v)return toast('No se encuentra el vehículo');
  const records=S.r.filter(r=>r.v==id&&r.t!=='Repostaje').sort((a,b)=>(b.d||'').localeCompare(a.d||''));
