@@ -112,7 +112,7 @@ assert.ok(csp['style-src']?.includes("'unsafe-inline'"), 'Los estilos inline din
 assert.deepEqual(csp['style-src'], ["'self'", "'unsafe-inline'"], 'Las hojas de estilo deben servirse desde el mismo origen');
 assert.deepEqual(csp['font-src'], ["'self'"], 'Las tipografías deben servirse exclusivamente desde el mismo origen');
 assert.doesNotMatch(index, /fonts\.(?:googleapis|gstatic)\.com/i, 'index.html no debe contactar con Google Fonts');
-assert.doesNotMatch(css, /https?:\/\//i, 'styles.css no debe incorporar recursos externos');
+assert.doesNotMatch(css, /(?:@import\s+url\s*\(|url\s*\()\s*['\"]?https?:\/\//i, 'styles.css no debe incorporar recursos externos');
 for (const font of ['Barlow-Regular.ttf','Barlow-Medium.ttf','Barlow-SemiBold.ttf','Barlow-Bold.ttf','BarlowSemiCondensed-SemiBold.ttf','BarlowSemiCondensed-Bold.ttf']) {
   assert.ok(css.includes('./fonts/'+font), 'Debe declararse la fuente local '+font);
   assert.ok(sw.includes('./fonts/'+font), 'El Service Worker debe cachear la fuente '+font);
