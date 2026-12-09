@@ -78,7 +78,7 @@ Versión funcional publicada al cierre de esta revisión: **Mi Garaje 4.7.61 · 
 
 El repositorio incorpora pruebas automatizadas de:
 - Sintaxis, regresiones estáticas y política CSP.
-- Renderizado seguro frente a XSS y validación de copias importadas.
+- Renderizado seguro frente a XSS, vistas previas de historiales CSV, nombres de archivos y validación de copias importadas; rechazo de SVG/HTML como fotografías activas.
 - MIME, extensiones, ciclo de vida de URLs temporales y carga de fotografías.
 - Límites de importación de historiales y lector ZIP de Office.
 - Actualización/offline del Service Worker y coordinación entre pestañas.

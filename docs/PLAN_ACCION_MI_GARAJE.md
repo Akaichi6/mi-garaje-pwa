@@ -1389,3 +1389,12 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Versión funcional sincronizada: **Mi Garaje 4.7.61 · compilación 85**, caché `mi-garaje-shell-v85`, JS `app.js?v=85`. El cambio no altera el esquema ni accede a datos, documentos, copias o claves del usuario.
 - Referencias: [GitHub Community #54257](https://github.com/orgs/community/discussions/54257), [GitHub Community #199121](https://github.com/orgs/community/discussions/199121), [MDN frame-ancestors](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors), [MDN upgrade-insecure-requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/upgrade-insecure-requests).
 - Pendiente de validación completa de CI y GitHub Pages. No solicitar aún actualización de dispositivos.
+
+
+### Pruebas adicionales de superficies DOM con datos importados — 9 diciembre 2026
+
+- Se añadió `tests/security-dynamic-dom.test.mjs`, que ejecuta las funciones reales `safeImage` y `showImportPreview` extraídas de `app.js` en una VM aislada.
+- Se comprueba que las fotografías solo admitan data URLs rasterizadas PNG/JPEG/WebP/GIF y que se rechacen SVG, HTML, JavaScript, URLs externas y cadenas malformadas.
+- Se inyectan valores hostiles en el nombre del archivo y los campos de una previsualización CSV; el test verifica que se muestran como texto escapado y no crean etiquetas SVG o script.
+- El test se integra en la validación obligatoria de GitHub Actions y se documenta en el inventario de seguridad. No cambia el comportamiento de la aplicación ni accede a datos reales.
+- Pendiente de validación CI del commit que incorpora el test.
