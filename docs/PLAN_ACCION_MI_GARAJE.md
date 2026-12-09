@@ -1226,3 +1226,15 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Pendiente confirmar la ejecución CI disparada por el commit de corrección.
 
 - Confirmación final de la corrección documental: commit `13e68c6d81aa91c9b9ced66ba2f3ff9bbf68d5d2`; validación `48139726811` y despliegue Pages `48139726789`, ambos `completed / success`. La prueba de IndexedDB real en Firefox también terminó correctamente. Los cambios de ese commit son documentales y no modifican la aplicación ni su compilación.
+
+
+
+### Inventario de pruebas y cierre de CI — 9 diciembre 2026
+
+- Se recorrió el árbol completo de la rama `main` y se identificaron 21 archivos de pruebas `*.test.mjs`.
+- Se contrastó cada archivo con `.github/workflows/validate.yml`: los 21 están referenciados por el workflow, ya sea mediante ejecución directa o comprobación de sintaxis más ejecución. No se encontraron pruebas con ese patrón fuera de CI.
+- Se confirmó el cierre de la validación del commit documental `aab14ad2e805f1e4f9f78083b4e64dd10847d9bb`: run `48139980920`, conclusión `success`.
+- También se confirmó el despliegue de GitHub Pages para ese mismo commit: run `48139979223`, conclusión `success`.
+- La revisión de `save()` confirma que compara el contenido actual de `localStorage.garage` con el snapshot de apertura y bloquea escrituras si detecta un cambio externo. Esta protección reduce conflictos secuenciales entre pestañas, pero la comparación y escritura no constituyen una operación atómica compare-and-swap; una carrera simultánea muy estrecha sigue siendo una limitación conocida. No se ha cambiado el mecanismo de guardado ni se ha añadido una dependencia.
+- Alcance: inventario estático del repositorio y lectura del código actual; no equivale a fuzzing, análisis dinámico exhaustivo ni pruebas manuales en dispositivos.
+- No se modificaron `app.js`, el esquema de datos, el Service Worker, las copias, los documentos ni los registros del usuario. La versión funcional continúa en 4.7.58, compilación 82.
