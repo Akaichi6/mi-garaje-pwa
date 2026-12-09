@@ -1334,3 +1334,14 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Estas modificaciones están pendientes de ejecución de CI. Hasta que la validación completa termine, no se consideran cerradas ni se solicita actualizar la PWA.
 - La API Web Locks requiere contexto seguro (HTTPS o localhost). GitHub Pages y los navegadores modernos compatibles cumplen normalmente esta condición; navegadores sin soporte quedan protegidos sin permitir escrituras, restauraciones ni recuperaciones no coordinadas.
 - Este cambio coordina operaciones de escritura entre pestañas del mismo origen, pero no sustituye una migración transaccional del modelo de datos ni una prueba manual en dispositivos reales.
+
+
+### Cierre técnico del bloqueo compartido y preparación de Build83 — 9 diciembre 2026
+
+- Se corrigieron los tests de regresión que extraían funciones por su antigua firma síncrona. Las pruebas ahora esperan las funciones asíncronas y proporcionan un Web Lock simulado cuando ejecutan helpers de producción en VM.
+- La validación completa del commit `381873edff1783db65c7c12459e51dccf16c24a3` terminó correctamente: workflow `48287348422`, conclusión `success`; Pages `48287347568`, conclusión `success`.
+- En ese run pasaron las pruebas estáticas, las 13 rutas de guardado, restauración transaccional, recuperación guiada, interrupción y reanudación, el test de exclusión mutua, el navegador Chromium real con Web Locks e IndexedDB, el smoke test PWA, Firefox real y persistencia de claves cifradas/OPFS en Chromium y Firefox.
+- Tras esa validación se sincronizó la versión funcional a **Mi Garaje 4.7.59 · compilación 83**: `app.js`, `index.html`, `sw.js` y `manifest.json`. El Service Worker usa `mi-garaje-shell-v83` y el recurso `app.js?v=83`, evitando que Build82 conserve el JS antiguo en caché.
+- Se corrigió el metadato informativo `appVersion` del payload de copia: ahora se alinea con `4.7.59`. Se añadió una aserción estática para impedir que vuelva a desincronizarse.
+- La nueva validación de Build83 está en curso tras la sincronización. No solicitar actualización del dispositivo hasta confirmar su resultado final.
+- No se han migrado ni reescrito registros del usuario; los cambios se limitan a código, tests, workflow y documentación.
