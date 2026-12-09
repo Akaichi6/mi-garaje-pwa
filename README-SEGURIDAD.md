@@ -11,7 +11,7 @@ La aplicación usa:
 
 Cambiar de navegador, perfil o dominio puede hacer que los datos locales anteriores no aparezcan. Borrar los datos del sitio o desinstalar el navegador puede eliminar tanto las copias internas como las claves que permiten descifrarlas. Mantén una copia externa protegida.
 
-**Conexiones externas:** el código de la aplicación no utiliza APIs de red para enviar los datos del garaje. La hoja de estilos de `index.html` sí carga Google Fonts desde `fonts.googleapis.com` y los archivos tipográficos desde `fonts.gstatic.com`. Esas solicitudes pueden revelar a Google datos técnicos de conexión, como la IP y metadatos de la petición; en la revisión estática no se encontró que transmitan registros, documentos ni copias del garaje. La política CSP limita `connect-src` al mismo origen.
+**Conexiones externas:** la interfaz y las seis variantes tipográficas utilizadas se sirven desde el propio origen. El smoke test de Chromium verifica que las solicitudes HTTP de la PWA permanecen en el mismo origen y que no se contacta con Google Fonts. La aplicación no incorpora un backend ni una ruta de sincronización de registros, documentos o copias. Esta comprobación automatizada no equivale a una captura exhaustiva del tráfico de todos los dispositivos y navegadores.
 
 ## Copias de seguridad y restauración
 
@@ -65,9 +65,13 @@ Una CSP declarada en metaetiqueta no puede aplicar `frame-ancestors`. Si el aloj
 - El Service Worker almacena únicamente la interfaz local declarada en `sw.js`.
 - No intercepta solicitudes POST ni recursos externos, `blob:` o `data:`.
 - Una versión nueva espera a que el usuario pulse «Actualizar ahora»; la actualización no debe forzar la recarga de las demás pestañas.
+- Las escrituras del estado principal, la restauración externa y la recuperación guiada comparten un bloqueo exclusivo Web Locks (`mi-garaje-state-write-v1`). Se conserva además la comparación de instantánea de `localStorage` como defensa adicional. Si el navegador no ofrece Web Locks o no permite adquirirlo, las operaciones de escritura/restauración fallan de forma cerrada: no se usa un fallback sin exclusión mutua.
+- Esta coordinación cubre pestañas del mismo origen y perfil; no sincroniza datos entre dispositivos ni sustituye una base de datos transaccional.
 - Los datos locales no se sincronizan entre dispositivos. Para trasladarlos, utiliza la exportación cifrada y su clave correspondiente.
 
 ## Verificación y alcance
+
+Versión funcional publicada al cierre de esta revisión: **Mi Garaje 4.7.60 · compilación 84**.
 
 El repositorio incorpora pruebas automatizadas de:
 - Sintaxis, regresiones estáticas y política CSP.
