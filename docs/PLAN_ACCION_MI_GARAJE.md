@@ -1255,3 +1255,14 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se confirma que el inventario de 16 sinks es una revisión estática focalizada, no una prueba dinámica exhaustiva de cada modal y cada combinación de datos. El helper `modal(h)` recibe HTML ya construido por sus llamadores; por ello, cualquier nuevo formulario debe mantener el escape en el punto donde concatena valores dinámicos.
 - No se encontró en esta revisión una razón suficiente para cambiar código funcional. Se evita una refactorización global de renderizado en esta fase porque afectaría a muchos formularios y elevaría el riesgo de regresión sin una batería equivalente de pruebas de interfaz.
 - No se modificaron datos, documentos, copias, claves ni recursos de la app shell. Versión funcional: 4.7.58, compilación 82.
+
+
+
+### Hallazgo de metadatos de copia y cadena de suministro — 9 diciembre 2026
+
+- Se comparó el metadato `appVersion` generado por `buildBackupPayload()` con la versión declarada por la aplicación. La app actual declara 4.7.58, pero el payload de nuevas copias sigue escribiendo `appVersion: '4.7.55'`.
+- El campo es informativo: la validación y restauración actuales no lo utilizan para decidir si una copia es válida ni para transformar los datos. No altera cifrado, integridad, documentos ni registros.
+- Corrección pendiente para la siguiente actualización coordinada: alinear el metadato y añadir una regresión que compare la versión de la copia con la versión de la app. No se cambia `app.js` aisladamente porque el shell v82 puede conservarlo en caché; la corrección debe acompañarse de incremento coherente de versión/build en `app.js`, `index.html`, `sw.js` y `manifest.json`, más validación y despliegue.
+- Cadena de suministro CI: checkout y setup-node están fijados a SHA completos previamente verificados; Node está fijado a 22.16.0 y Playwright a 1.65.2. Sin embargo, la instalación de Playwright usa npm sin lockfile de proyecto, por lo que las dependencias transitivas no quedan fijadas mediante un lockfile versionado. No se generó un lockfile artificial ni se introdujeron dependencias nuevas: el entorno de trabajo no pudo completar una consulta al registro npm. Queda como mejora para cuando pueda generarse y validarse un lockfile real.
+- El repositorio es público y GitHub Pages está habilitado. La visibilidad pública afecta al código fuente y a los archivos publicados, no implica que los datos locales del garaje se suban al repositorio; no se detectó una ruta de sincronización de los datos en el código revisado. La revisión de configuración privada de Actions/Pages no se pudo completar con las lecturas disponibles y no se cambió ningún permiso.
+- No se modificaron archivos funcionales ni la versión 4.7.58 / Build82. Este registro es documental.
