@@ -1119,6 +1119,16 @@ function recoverySummary(payload){
  return 'Vehículos: '+payload.v.length+' · Movimientos: '+payload.r.length+' · Avisos por km: '+(payload.k||[]).length+' · Recordatorios: '+(payload.m||[]).length+' · Documentos: '+attachments.length+(attachments.length?' · '+fileSize(bytes):'');
 }
 async function recoveryAction(){
+ try{return await withGarageWriteLock(()=>recoveryActionUnderLock())}
+ catch(lockError){
+  dataRecoveryBlocked=true;
+  dataRecoveryReason='No se ha podido obtener el bloqueo seguro para recuperar los datos. No se ha modificado el almacenamiento.';
+  recoveryStatus='El navegador no ha permitido iniciar la recuperación segura. La protección permanece activa.';
+  try{render()}catch(e){}
+  toast('No se pudo iniciar la recuperación segura. Tus datos no se han modificado.');
+ }
+}
+async function recoveryActionUnderLock(){
  if(!dataRecoveryBlocked||recoveryBusy)return;
  if(!recoveryCandidateId){recoveryStatus=recoveryCandidateIds.length?'Hay varias copias candidatas y no se seleccionará ninguna automáticamente.':'No se ha podido identificar una copia preventiva. Conserva el dispositivo y las copias externas.';render();return}
  recoveryBusy=true;recoveryStatus='Comprobando la copia preventiva…';render();
@@ -1286,6 +1296,12 @@ async function replaceFilesAtomically(records){
  });
 }
 async function restoreBackup(txt,confirmed=false){
+ try{return await withGarageWriteLock(()=>restoreBackupUnderLock(txt,confirmed))}
+ catch(lockError){
+  toast('No se pudo iniciar la restauración segura entre pestañas. No se ha modificado ningún dato.');
+ }
+}
+async function restoreBackupUnderLock(txt,confirmed=false){
  if(dataRecoveryBlocked){toast('Protección de datos activa. No se puede restaurar desde este estado.');return}
  let oldRaw=null,storageChanged=false,recoveryLockSet=false;
  const clearRecoveryLock=async()=>{
