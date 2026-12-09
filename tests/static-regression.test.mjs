@@ -67,7 +67,7 @@ const delEnd = app.indexOf('\nasync function delV', delStart);
 assert.ok(delStart >= 0 && delEnd > delStart, 'Debe existir delD');
 const delDoc = app.slice(delStart, delEnd);
 assert.ok(delDoc.indexOf('await allFiles()') < delDoc.indexOf('writeFilesAtomically({deleteIds:'), 'Debe comprobarse el archivo antes de borrarlo');
-assert.ok(delDoc.indexOf('writeFilesAtomically({deleteIds:') < delDoc.indexOf('if(!save())'), 'El archivo se borra antes de persistir los recordatorios');
+assert.ok(delDoc.indexOf('writeFilesAtomically({deleteIds:') < delDoc.indexOf('if(!await save())'), 'El archivo se borra antes de persistir los recordatorios');
 assert.ok(delDoc.includes('writeFilesAtomically({put:[file]})'), 'Debe existir recuperación compensatoria del archivo');
 assert.ok(delDoc.includes('S.m=previousReminders'), 'Debe restaurarse el estado anterior de recordatorios si falla el guardado');
 
