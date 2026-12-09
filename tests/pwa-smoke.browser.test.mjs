@@ -72,9 +72,25 @@ try {
   await page.getByRole('button',{name:'Cancelar'}).click();
   await page.waitForFunction(()=>!document.querySelector('#md .sh'));
 
-  await page.waitForFunction(async()=>!!await navigator.serviceWorker.getRegistration(),null,{timeout:10000});
+  await page.waitForFunction(async()=>{
+    const registration=await navigator.serviceWorker.getRegistration();
+    return !!registration?.active&&!!navigator.serviceWorker.controller;
+  },null,{timeout:10000});
+  const cachedFonts=await page.evaluate(async()=>{
+    const cache=await caches.open('mi-garaje-shell-v84');
+    const keys=await cache.keys();
+    return keys.filter(request=>new URL(request.url).pathname.includes('/fonts/')).length;
+  });
+  assert.equal(cachedFonts,6,'El Service Worker debe conservar las seis fuentes en su caché');
+  await page.context().setOffline(true);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForSelector('#m .panel',{timeout:15000});
+  await page.evaluate(async()=>{await document.fonts.ready;});
+  assert.ok(await page.evaluate(()=>document.fonts.check('16px Barlow')),'Barlow debe seguir disponible sin conexión');
+  assert.ok(await page.evaluate(()=>document.fonts.check('700 23px "Barlow Semi Condensed"')),'Barlow Semi Condensed debe seguir disponible sin conexión');
+  await page.context().setOffline(false);
   assert.deepEqual(errors,[],'La navegación básica no debe producir excepciones JavaScript');
-  console.log('OK: arranque real de la PWA en Chromium, navegación, apertura/cierre del formulario y registro del Service Worker.');
+  console.log('OK: arranque, navegación, fuentes locales, caché de seis fuentes y recarga offline real en Chromium.');
 } finally {
   if (browser) await browser.close();
   await new Promise(resolveClose=>server.close(resolveClose));
