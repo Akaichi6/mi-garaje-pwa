@@ -156,11 +156,22 @@
   if(await compareBlob(new Blob(['same'],{type:'application/pdf'}),new Blob(['diff'],{type:'application/pdf'})))throw new Error('El verificador aceptó documentos con contenido distinto');
   if(await compareBlob(new Blob(['same'],{type:'application/pdf'}),new Blob(['same'],{type:'text/plain'})))throw new Error('El verificador aceptó documentos con MIME distinto');
 
-  // Dos contextos compiten por el helper Web Locks real extraído de producción.
+  // Dos contextos de navegación del mismo origen compiten por el Web Lock real de producción.
   const lockStart=appSource.indexOf('async function withGarageWriteLock(operation){');
   const lockEnd=appSource.indexOf('const save=async()=>{',lockStart);
   if(lockStart<0||lockEnd<=lockStart)throw new Error('No se localizó el helper Web Locks de producción');
-  const productionLock=new Function('navigator',appSource.slice(lockStart,lockEnd)+';return withGarageWriteLock;')(navigator);
+  const lockSource=appSource.slice(lockStart,lockEnd);
+  const productionLock=new Function('navigator',lockSource+';return withGarageWriteLock;')(navigator);
+  const peerFrame=document.createElement('iframe');
+  peerFrame.srcdoc='<!doctype html><title>Contexto secundario</title>';
+  document.body.appendChild(peerFrame);
+  await new Promise((resolve,reject)=>{
+   if(peerFrame.contentDocument.readyState==='complete')resolve();
+   else{peerFrame.addEventListener('load',resolve,{once:true});peerFrame.addEventListener('error',()=>reject(new Error('No se pudo crear el segundo contexto de navegación')),{once:true})}
+  });
+  const peerWindow=peerFrame.contentWindow;
+  if(!peerWindow.navigator.locks)throw new Error('El segundo contexto no ofrece Web Locks');
+  const peerLock=new peerWindow.Function('navigator',lockSource+';return withGarageWriteLock;')(peerWindow.navigator);
   let lockActive=0,lockMaximum=0;
   const lockOrder=[];
   let releaseFirst;
@@ -170,15 +181,16 @@
    await firstGate;
    lockOrder.push('first-end');lockActive--;
   });
-  const secondLock=productionLock(async()=>{
+  const secondLock=peerLock(async()=>{
    lockActive++;lockMaximum=Math.max(lockMaximum,lockActive);lockOrder.push('second-start');lockActive--;
   });
   await wait(50);
-  if(lockOrder.join(',')!=='first-start')throw new Error('Web Locks no serializó las operaciones concurrentes');
+  if(lockOrder.join(',')!=='first-start')throw new Error('Web Locks no serializó escrituras desde dos contextos del mismo origen');
   releaseFirst();
   await Promise.all([firstLock,secondLock]);
-  if(lockMaximum!==1||lockOrder.join(',')!=='first-start,first-end,second-start')throw new Error('El bloqueo compartido permitió operaciones simultáneas o alteró el orden');
-  report('passed','IndexedDB real: bloqueo y diario persistentes; arranque protegido; sustitución atómica de adjuntos, rollback ante error, limpieza con cero documentos y verificación SHA-256 de blobs.');
+  peerFrame.remove();
+  if(lockMaximum!==1||lockOrder.join(',')!=='first-start,first-end,second-start')throw new Error('El bloqueo compartido permitió operaciones simultáneas o alteró el orden entre contextos');
+  report('passed','IndexedDB real: bloqueo y diario persistentes; arranque protegido; sustitución atómica de adjuntos y rollback; verificación SHA-256; Web Locks serializa dos contextos de navegación independientes.');
  }catch(error){
   report('failed',error&&error.stack?error.stack:String(error));
  }
