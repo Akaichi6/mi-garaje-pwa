@@ -26,7 +26,7 @@ const storage={
  removeItem:key=>values.delete(key)
 };
 const context={
- Promise,Error,JSON,Date,String,localStorage:storage,
+ Promise,Error,JSON,Date,String,navigator:{locks:{request:(_name,_options,operation)=>Promise.resolve().then(operation)}},localStorage:storage,
  RECOVERY_LOCK_KEY:'garage-recovery-lock',
  dataRecoveryBlocked:false,dataRecoveryReason:'',dataRecoveryLoadValid:true,
  S:{v:[{id:'before'}],r:[],k:[],m:[]},
@@ -50,7 +50,10 @@ const context={
  replaceFilesAtomically:async()=>{replaceStarted();return interrupted;},
  notifyReminderChange:()=>{},closeM:()=>{},render:()=>{},toast:()=>{}
 };
-const restoreSource=app.slice(helperStart,helperEnd)+'\n'+app.slice(restoreStart,restoreEnd);
+const lockStart=app.indexOf('async function withGarageWriteLock(operation){');
+const lockEnd=app.indexOf('const save=async()=>{',lockStart);
+assert.ok(lockStart>=0&&lockEnd>lockStart);
+const restoreSource=app.slice(lockStart,lockEnd)+'\n'+app.slice(helperStart,helperEnd)+'\n'+app.slice(restoreStart,restoreEnd);
 vm.runInNewContext(restoreSource+'\nglobalThis.runRestore=restoreBackup;',context);
 const restorePromise=context.runRestore(JSON.stringify({v:[{id:'after'}],r:[],k:[],m:[],attachments:[]}),true);
 await started;
