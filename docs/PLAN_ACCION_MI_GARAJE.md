@@ -1238,3 +1238,20 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - La revisión de `save()` confirma que compara el contenido actual de `localStorage.garage` con el snapshot de apertura y bloquea escrituras si detecta un cambio externo. Esta protección reduce conflictos secuenciales entre pestañas, pero la comparación y escritura no constituyen una operación atómica compare-and-swap; una carrera simultánea muy estrecha sigue siendo una limitación conocida. No se ha cambiado el mecanismo de guardado ni se ha añadido una dependencia.
 - Alcance: inventario estático del repositorio y lectura del código actual; no equivale a fuzzing, análisis dinámico exhaustivo ni pruebas manuales en dispositivos.
 - No se modificaron `app.js`, el esquema de datos, el Service Worker, las copias, los documentos ni los registros del usuario. La versión funcional continúa en 4.7.58, compilación 82.
+
+
+
+### Revisión complementaria de puntos de renderizado HTML — 9 diciembre 2026
+
+- Se volvió a recorrer el archivo actual `app.js` y se localizaron 16 usos de `innerHTML` (incluidos los de montaje/limpieza de interfaz y los renderizadores).
+- Se revisaron los puntos de contenido dinámico más relevantes:
+  - Historial: `hL()` delega cada registro en `rec()`, que escapa tipo, fecha, vehículo, factura, descripción y próxima fecha. El filtro se refleja en un atributo `value` escapado.
+  - Calendario y recordatorios: títulos, vehículos y fechas visibles se escapan; los identificadores de acciones pasan por el helper de serialización.
+  - Adjuntos: nombre, categoría, fecha, vencimiento, MIME y nombre de descarga se escapan o normalizan; las URL de vista/descarga se crean desde Blob local validado, no desde una URL aportada por el archivo.
+  - Diagnóstico de IndexedDB: el helper local `section()` escapa el nombre del grupo y los metadatos de cada adjunto.
+  - Vista previa de importación de historial: nombre del archivo y campos descriptivos se escapan antes de insertarse.
+  - Vista previa de copias: solo refleja recuentos y tamaño agregado; no introduce marcas, notas ni nombres de adjuntos del contenido importado.
+  - Catálogos de marca/modelo usados para generar opciones proceden de constantes internas de la aplicación.
+- Se confirma que el inventario de 16 sinks es una revisión estática focalizada, no una prueba dinámica exhaustiva de cada modal y cada combinación de datos. El helper `modal(h)` recibe HTML ya construido por sus llamadores; por ello, cualquier nuevo formulario debe mantener el escape en el punto donde concatena valores dinámicos.
+- No se encontró en esta revisión una razón suficiente para cambiar código funcional. Se evita una refactorización global de renderizado en esta fase porque afectaría a muchos formularios y elevaría el riesgo de regresión sin una batería equivalente de pruebas de interfaz.
+- No se modificaron datos, documentos, copias, claves ni recursos de la app shell. Versión funcional: 4.7.58, compilación 82.
