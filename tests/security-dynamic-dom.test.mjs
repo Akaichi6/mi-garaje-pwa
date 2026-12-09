@@ -6,7 +6,7 @@ const app = await readFile(new URL('../app.js', import.meta.url), 'utf8');
 
 // Ejecuta el helper real que limita fotos a data URLs rasterizadas.
 const imageStart = app.indexOf('const safeImage=value=>');
-const imageEnd = app.indexOf(';', imageStart);
+const imageEnd = app.indexOf('\n', imageStart);
 assert.ok(imageStart >= 0 && imageEnd > imageStart, 'Debe localizarse safeImage');
 const imageContext = vm.createContext({String});
 vm.runInContext(app.slice(imageStart, imageEnd + 1) + '\nglobalThis.safeImage=safeImage;', imageContext);
