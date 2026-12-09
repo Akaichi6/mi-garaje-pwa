@@ -1357,3 +1357,12 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - GitHub Pages del mismo commit: run `48405478088`, `completed success`.
 - Versión resultante: **Mi Garaje 4.7.60 · compilación 84**. No se han tocado datos locales ni documentos del usuario.
 - La validación no sustituye la prueba manual en Android/iOS; no solicitar actualización del dispositivo hasta cerrar la fase global.
+
+
+### Verificación offline real de tipografías — 9 diciembre 2026
+
+- Se amplió el smoke test de Chromium para esperar a que el Service Worker controle la página y comprobar que las seis fuentes están presentes en `mi-garaje-shell-v84`.
+- El test desconecta realmente el contexto del navegador, recarga la PWA y comprueba que la interfaz arranca y que Barlow y Barlow Semi Condensed siguen disponibles sin conexión. Después restablece la conectividad del contexto de prueba.
+- Validación del commit `ccffbb19efd0e2272140f151d44b3ad18dc5ef0a`: workflow `48405984296`, `completed success`. El paso de smoke test offline real en Chromium, Firefox IndexedDB y la persistencia cifrada/OPFS en Chromium y Firefox finalizaron correctamente.
+- GitHub Pages del mismo commit: run `48405982460`, `completed success`.
+- La prueba se realiza en un entorno efímero de CI, sin usar datos de usuario. No equivale a una comprobación manual en Android/iOS.
