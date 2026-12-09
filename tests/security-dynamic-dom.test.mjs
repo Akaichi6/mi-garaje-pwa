@@ -58,18 +58,19 @@ console.log('OK: safeImage solo admite data URLs rasterizadas y showImportPrevie
 console.log('Alcance: funciones reales extraídas de app.js y ejecutadas en VM aislada; sin perfil ni datos reales.');
 
 // La ficha HTML descargable debe escapar todos los campos del vehículo y del historial.
+const printPayload = '"><img src=x onerror=alert(1)><script>alert(2)</script>';
 const printStart = app.indexOf('function printVehicle(id){');
 const printEnd = app.indexOf('\nconst ACT=', printStart);
 assert.ok(printStart >= 0 && printEnd > printStart, 'Debe localizarse printVehicle');
 const printSource = app.slice(printStart, printEnd);
 const captured = {blob: null};
 const vehicle = {
-  id:'vehicle_1', type:'car', brand:payload, model:payload, plate:payload,
-  year:'2005', cc:'', fuel:payload, power:'', engine:payload, color:payload,
-  vin:payload, purchaseDate:'', purchasePrice:'', photo:'data:image/svg+xml;base64,PHN2Zy8+',
-  notes:payload
+  id:'vehicle_1', type:'car', brand:printPayload, model:printPayload, plate:printPayload,
+  year:'2005', cc:'', fuel:printPayload, power:'', engine:printPayload, color:printPayload,
+  vin:printPayload, purchaseDate:'', purchasePrice:'', photo:'data:image/svg+xml;base64,PHN2Zy8+',
+  notes:printPayload
 };
-const movement = {id:'record_1',v:'vehicle_1',t:payload,d:'2026-12-09',x:payload,k:12345,c:12};
+const movement = {id:'record_1',v:'vehicle_1',t:printPayload,d:'2026-12-09',x:printPayload,k:12345,c:12};
 const printContext = vm.createContext({
   String, Number, Math, Array, Date, Blob,
   V: id => id === 'vehicle_1' ? vehicle : null,
@@ -93,7 +94,7 @@ vm.runInContext(printSource + '\nglobalThis.exportVehicle=printVehicle;', printC
 printContext.exportVehicle('vehicle_1');
 assert.ok(captured.blob instanceof Blob, 'Debe generar el archivo HTML de la ficha');
 const exportedHtml = await captured.blob.text();
-assert.equal(exportedHtml.includes(payload), false, 'La ficha descargable debe escapar los campos hostiles');
+assert.equal(exportedHtml.includes(printPayload), false, 'La ficha descargable debe escapar los campos hostiles');
 assert.equal(exportedHtml.includes('<script>alert(2)</script>'), false, 'La ficha no debe crear scripts desde datos del vehículo');
 assert.equal(exportedHtml.includes('<img src=x'), false, 'La ficha no debe crear imágenes desde datos importados');
 assert.ok(exportedHtml.includes('&lt;img'), 'El texto hostil debe seguir visible como texto escapado');
