@@ -1,0 +1,9 @@
+{
+  "name": "mi-garaje-ci",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dependencias exclusivamente de desarrollo para las pruebas automatizadas de Mi Garaje.",
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}
