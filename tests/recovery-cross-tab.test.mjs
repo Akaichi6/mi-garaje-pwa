@@ -68,7 +68,7 @@ function makeContext({marker=null,readFails=false}={}){
  const t=makeContext();
  const external=JSON.stringify({v:[{id:'updated-in-other-tab'}],r:[],k:[],m:[]});
  t.values.set('garage',external);
- assert.equal(t.context.runSave(),false);
+ assert.equal(await t.context.runSave(),false);
  assert.equal(t.context.dataRecoveryBlocked,true);
  assert.match(t.context.dataRecoveryReason,/han cambiado/i);
  assert.equal(t.values.get('garage'),external,'No debe sobrescribirse el estado escrito por otra pestaña');
@@ -78,7 +78,7 @@ function makeContext({marker=null,readFails=false}={}){
 // Si no se puede consultar el marcador, el guardado falla de forma cerrada.
 {
  const t=makeContext({readFails:true});
- assert.equal(t.context.runSave(),false);
+ assert.equal(await t.context.runSave(),false);
  assert.equal(t.context.dataRecoveryBlocked,true);
  assert.match(t.context.dataRecoveryReason,/comprobar la integridad/i);
  assert.equal(t.writes.length,0);
