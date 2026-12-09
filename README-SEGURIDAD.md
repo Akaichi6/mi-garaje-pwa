@@ -50,9 +50,15 @@ Las copias cifradas protegen la confidencialidad del archivo, pero no son un ant
 - `object-src 'none'` y `frame-src 'none'`: bloquean objetos y marcos embebidos.
 - `connect-src 'self'` y `form-action 'self'`: limitan conexiones y envíos de formularios al mismo origen.
 - `img-src 'self' data: blob:`: permite imágenes locales, previsualizaciones y documentos temporales.
-- `style-src` mantiene `'unsafe-inline'` por los estilos dinámicos actuales y permite Google Fonts; `font-src` permite las fuentes locales y Google Fonts.
+- `style-src` mantiene `'unsafe-inline'` por los estilos dinámicos actuales; las hojas CSS y tipografías se sirven desde el mismo origen (`'self'`).
 
 Una CSP declarada en metaetiqueta no puede aplicar `frame-ancestors`. Si el alojamiento permite configurar cabeceras HTTP, conviene añadir `Content-Security-Policy: frame-ancestors 'none'`, además de `X-Content-Type-Options: nosniff` y una política de permisos apropiada. GitHub Pages puede limitar las cabeceras personalizadas disponibles.
+
+## Recursos visuales y tipografías
+
+- Las familias Barlow y Barlow Semi Condensed se distribuyen como archivos locales en `fonts/`, bajo SIL Open Font License 1.1; el texto de licencia se conserva en `fonts/OFL.txt`.
+- El Service Worker incluye las seis variantes utilizadas en la caché de interfaz para que la tipografía también esté disponible sin conexión.
+- `index.html` ya no solicita hojas de estilo ni archivos de fuentes a Google Fonts. La CSP limita `style-src` y `font-src` al mismo origen (manteniendo la excepción de estilos inline que requiere la interfaz actual).
 
 ## PWA y actualizaciones
 

@@ -1345,3 +1345,15 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se corrigió el metadato informativo `appVersion` del payload de copia: ahora se alinea con `4.7.59`. Se añadió una aserción estática para impedir que vuelva a desincronizarse.
 - La nueva validación de Build83 está en curso tras la sincronización. No solicitar actualización del dispositivo hasta confirmar su resultado final.
 - No se han migrado ni reescrito registros del usuario; los cambios se limitan a código, tests, workflow y documentación.
+
+
+### Cierre de la reducción de conexiones externas y Build84 — 9 diciembre 2026
+
+- Se identificó que la carga de Barlow y Barlow Semi Condensed desde Google Fonts generaba solicitudes a terceros, aunque no transmitía registros ni documentos del garaje.
+- Se incorporaron seis variantes oficiales de Barlow desde el repositorio Google Fonts bajo SIL Open Font License 1.1 y se conserva la licencia en `fonts/OFL.txt`.
+- Las fuentes se sirven localmente, se incluyen en el APP_SHELL y se almacenan offline. La CSP ya no permite Google Fonts; `style-src` y `font-src` quedan limitados a `'self'` (con la excepción existente de estilos inline).
+- La primera validación detectó un falso positivo en el test estático: el espacio de nombres `http://www.w3.org/2000/svg` dentro de una imagen SVG codificada como data URI no es una solicitud externa. Se afinó la expresión para detectar solo `url(http...)` o `@import url(http...)`, sin excluir esa imagen local.
+- Validación final commit `76d92979b9b014536583f298d025d9702c72214d`: workflow `48405478555`, `completed success`. Pasaron pruebas estáticas, Chromium smoke con carga de ambas familias desde archivos locales y sin solicitudes a Google Fonts, IndexedDB real en Chromium/Firefox y persistencia de claves/OPFS en ambos navegadores.
+- GitHub Pages del mismo commit: run `48405478088`, `completed success`.
+- Versión resultante: **Mi Garaje 4.7.60 · compilación 84**. No se han tocado datos locales ni documentos del usuario.
+- La validación no sustituye la prueba manual en Android/iOS; no solicitar actualización del dispositivo hasta cerrar la fase global.
