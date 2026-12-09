@@ -80,3 +80,9 @@ jobs:
           CHROME_BIN="$CHROME_BIN" node tests/pwa-smoke.browser.test.mjs
       - name: Probar recuperación con IndexedDB real en Firefox
         run: node --check tests/recovery-lock-firefox.test.mjs && node tests/recovery-lock-firefox.test.mjs
+      - name: Verificar persistencia de claves cifradas y OPFS en Chromium y Firefox
+        run: |
+          CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$CHROME_BIN"
+          CHROME_BIN="$CHROME_BIN" node --check tests/backup-storage-browser.test.mjs
+          CHROME_BIN="$CHROME_BIN" node tests/backup-storage-browser.test.mjs
