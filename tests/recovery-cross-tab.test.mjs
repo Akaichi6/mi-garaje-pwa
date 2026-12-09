@@ -3,12 +3,16 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
 const app=await readFile(new URL('../app.js',import.meta.url),'utf8');
-const saveStart=app.indexOf('const save=()=>{');
+const saveStart=app.indexOf('const save=async()=>{');
 const saveEnd=app.indexOf(';\nasync function activateDataRecoveryProtection',saveStart)+1;
 const blockStart=app.indexOf('function blockForConcurrentRecovery()');
 const blockEnd=app.indexOf('\nfunction dateDues',blockStart);
 assert.ok(saveStart>=0&&saveEnd>saveStart,'Debe localizarse save() de producción');
 assert.ok(blockStart>=0&&blockEnd>blockStart,'Debe localizarse el bloqueo entre pestañas de producción');
+const lockStart=app.indexOf('async function withGarageWriteLock(operation){');
+const lockEnd=saveStart;
+assert.ok(lockStart>=0&&lockEnd>lockStart,'Debe localizarse el bloqueo Web Locks de producción');
+const lockSource=app.slice(lockStart,lockEnd);
 const saveSource=app.slice(saveStart,saveEnd);
 const blockSource=app.slice(blockStart,blockEnd);
 
@@ -24,6 +28,7 @@ function makeContext({marker=null,readFails=false}={}){
  if(marker!==null)values.set('garage-recovery-lock',marker);
  const context={
   Promise,JSON,Error,String,
+  navigator:{locks:{request:(_name,_options,operation)=>Promise.resolve().then(operation)}},
   RECOVERY_LOCK_KEY:'garage-recovery-lock',
   dataRecoveryBlocked:false,dataRecoveryReason:'',
   recoveryPreviewReady:true,
@@ -34,7 +39,7 @@ function makeContext({marker=null,readFails=false}={}){
   toast(){},
   window:{addEventListener(){}}
  };
- vm.runInNewContext(blockSource+'\n'+saveSource+'\nglobalThis.runSave=save;globalThis.block=blockForConcurrentRecovery;',context);
+ vm.runInNewContext(blockSource+'\n'+lockSource+'\n'+saveSource+'\nglobalThis.runSave=save;globalThis.block=blockForConcurrentRecovery;',context);
  return {context,values,writes,get renders(){return renders}};
 }
 
@@ -42,7 +47,7 @@ function makeContext({marker=null,readFails=false}={}){
 {
  const t=makeContext({marker:JSON.stringify({id:'recovery',state:'restore-in-progress'})});
  const before=t.values.get('garage');
- assert.equal(t.context.runSave(),false);
+ assert.equal(await t.context.runSave(),false);
  assert.equal(t.context.dataRecoveryBlocked,true);
  assert.match(t.context.dataRecoveryReason,/Otra pestaña/i);
  assert.equal(t.values.get('garage'),before,'El almacenamiento principal debe permanecer intacto');
@@ -53,7 +58,7 @@ function makeContext({marker=null,readFails=false}={}){
 // Si no hay marcador, el guardado normal continúa funcionando.
 {
  const t=makeContext();
- assert.equal(t.context.runSave(),true);
+ assert.equal(await t.context.runSave(),true);
  assert.equal(JSON.parse(t.values.get('garage')).v[0].id,'new');
  assert.equal(t.context.dataRecoveryBlocked,false);
 }
