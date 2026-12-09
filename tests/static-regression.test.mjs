@@ -15,7 +15,7 @@ const [, appVersion, build] = version;
 assert.ok(index.includes('<h1>Mi Garaje') && index.includes(`${appVersion} · compilación ${build}`), 'La cabecera debe mostrar la misma versión y compilación');
 assert.ok(index.includes(`app.js?v=${build}`), 'index.html debe cargar el JS de la compilación');
 assert.equal(manifest.name, `Mi Garaje ${appVersion}`, 'El manifiesto debe coincidir con app.js');
-const backupVersion=app.match(/appVersion:'(\\d+\\.\\d+\\.\\d+)'/);
+const backupVersion=app.match(/appVersion:'(\d+\.\d+\.\d+)'/);
 assert.ok(backupVersion && backupVersion[1]===appVersion, 'El metadato de versión dentro de cada copia debe coincidir con la versión real de la app');
 assert.ok(sw.includes(`mi-garaje-shell-v${build}`), 'El Service Worker debe tener caché de la compilación actual');
 assert.ok(sw.includes(`app.js?v=${build}`), 'El Service Worker debe cachear el JS actual');
