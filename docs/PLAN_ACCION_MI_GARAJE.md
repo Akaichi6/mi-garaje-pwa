@@ -1279,3 +1279,20 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - GitHub Pages para ese mismo commit: run `48272790794`, conclusión `success`.
 - Limitación pendiente: el workflow todavía instala Playwright sin un lockfile versionado; la nueva prueba fija el número de versión directo, pero no afirma reproducibilidad transitiva completa. Para cerrarlo se necesita generar un lockfile real desde npm y validar su instalación limpia.
 - No se modificaron `app.js`, la versión de la PWA ni los datos del usuario.
+
+
+
+### Prueba de persistencia criptográfica y OPFS en navegadores reales — 9 diciembre 2026
+
+- Se añadieron `tests/backup-storage-browser.html` y `tests/backup-storage-browser.test.mjs`.
+- La prueba ejecuta Web Crypto e IndexedDB reales: genera una clave AES-GCM de 256 bits no exportable, la guarda como `CryptoKey` en IndexedDB, cierra y vuelve a abrir la base, recupera la clave y verifica que sigue siendo no exportable.
+- Con la clave recuperada realiza cifrado y descifrado AES-GCM con IV y datos adicionales autenticados; compara el texto resultante.
+- Comprueba además OPFS: crea un archivo temporal con envelope de copia, lo vuelve a leer y elimina el archivo y la carpeta de prueba.
+- Se ejecuta en Chromium del runner y Firefox mediante Playwright. Los perfiles son temporales y aislados; no acceden a datos reales del garaje.
+- Se añadió el paso «Verificar persistencia de claves cifradas y OPFS en Chromium y Firefox» al workflow. La prueba de cadena de suministro confirma automáticamente que el nuevo archivo `.test.mjs` está conectado a CI.
+- La primera ejecución del commit intermedio `62c2c60c...` falló en el control de cobertura porque el runner acababa de añadirse y todavía no estaba conectado al workflow. Se incorporó el paso en el commit siguiente; no fue un fallo de cifrado ni de OPFS.
+- Validación final del commit `ac0a269105105a5ed841826e58803763c480ca5a`: run `48273361618`, conclusión `success`; todas las pruebas, incluidas las dos nuevas comprobaciones de almacenamiento, pasaron.
+- GitHub Pages para ese mismo commit: run `48273361314`, conclusión `success`.
+- Inventario actual: 23 archivos `*.test.mjs`, todos conectados a CI.
+- Alcance: valida las primitivas de navegador de las que depende el sistema de copias; no reemplaza una prueba de restauración manual de una copia real del usuario ni una auditoría de todos los dispositivos móviles.
+- No se modificaron `app.js`, datos, documentos, copias, claves existentes ni la versión 4.7.58 / Build82.
