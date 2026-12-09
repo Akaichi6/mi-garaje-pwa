@@ -23,6 +23,8 @@ jobs:
           node-version: 22.16.0
       - name: Comprobar sintaxis JavaScript
         run: node --check app.js && node --check sw.js
+      - name: Verificar cadena de suministro del workflow
+        run: node --check tests/workflow-supply-chain.test.mjs && node tests/workflow-supply-chain.test.mjs
       - name: Comprobar sintaxis de pruebas
         run: node --check tests/indexeddb-transaction.test.mjs && node --check tests/restoration-transaction.test.mjs && node --check tests/recovery-guided.test.mjs && node --check tests/recovery-cross-tab.test.mjs && node --check tests/security-xss-rendering.test.mjs && node --check tests/security-backup-xss.test.mjs && node --check tests/service-worker-update.test.mjs && node --check tests/pwa-multitab-update.test.mjs && node --check tests/service-worker-offline.test.mjs && node --check tests/security-inputs.test.mjs && node --check tests/replace-files-atomic.test.mjs && node --check tests/history-import-limits.test.mjs && node --check tests/office-zip-security.test.mjs && node --check tests/pwa-smoke.browser.test.mjs
       - name: Probar actualización segura del Service Worker
