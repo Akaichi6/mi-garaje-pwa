@@ -1408,3 +1408,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - El resultado no implica que el alojamiento esté aplicando una cabecera `Permissions-Policy`: GitHub Pages no permite configurar esa cabecera desde el repositorio. La reducción actual de superficie se basa en que la aplicación no invoca esas APIs.
 - Validación completa del commit `90195b492589fa6237cc1f12875ad93d662fbea5`: workflow `48415452513`, `completed success`; GitHub Pages `48415449934`, `completed success`.
 - La primera ejecución detectó un escape doble en los patrones RegExp y en la búsqueda del límite de función del test. Se corrigió el propio test y la siguiente ejecución pasó; la aplicación no necesitó cambios.
+
+
+### Hallazgo: cifrado de los datos activos en reposo — 9 diciembre 2026
+
+- La inspección del guardado real confirma que `save()` serializa el estado principal con `JSON.stringify(S)` y lo escribe en `localStorage.garage` sin cifrado de aplicación.
+- Los adjuntos se guardan como Blob en el almacén IndexedDB `files`, también sin cifrado de aplicación. En cambio, las copias internas y externas sí se cifran con AES-256-GCM.
+- Esto no contradice el funcionamiento local ni la ausencia de transmisión de datos: es una distinción de protección en reposo. El cifrado de backups no protege el estado activo ni los documentos en IndexedDB.
+- Se documentó la limitación en `README-SEGURIDAD.md` y se añadieron recomendaciones inmediatas de seguridad del dispositivo/perfil. No se ha modificado ni migrado ningún dato.
+- Cualquier cifrado de los datos activos requiere una decisión de diseño previa: clave derivada de contraseña (mejor separación, pero riesgo de olvido y necesidad de flujo de desbloqueo/recuperación), o clave local no exportable (más cómoda, pero ligada al perfil y no protege frente a código malicioso ejecutado en el mismo origen). Debe cubrir tanto `localStorage` como los Blob de IndexedDB, contemplar migración y rollback verificables, y conservar intacto el formato de exportación existente.
+- **No implementar todavía** ni cambiar el formato de almacenamiento activo sin aprobación expresa. La prioridad es terminar el análisis de amenazas y definir recuperación sin pérdida de datos.

@@ -9,6 +9,8 @@ La aplicación usa:
 - IndexedDB para documentos, claves y diarios de recuperación.
 - OPFS para las copias internas cifradas.
 
+**Cifrado de los datos activos:** el estado principal guardado bajo la clave `garage` de `localStorage` es JSON sin cifrado de aplicación. Los documentos adjuntos se almacenan como Blob en IndexedDB, también sin cifrado de aplicación. El cifrado AES-256-GCM descrito más abajo protege las copias internas y exportadas, no el almacenamiento activo. Por tanto, alguien que consiga acceso al perfil del navegador o a los almacenes locales del dispositivo podría leer los datos activos. Protege el dispositivo con bloqueo de pantalla y cifrado del sistema, evita perfiles compartidos y no uses Mi Garaje en dispositivos públicos. No se ha activado cifrado adicional del estado activo: requiere decidir cómo desbloquear y recuperar la clave, migrar datos existentes sin pérdida y cifrar también los adjuntos.
+
 Cambiar de navegador, perfil o dominio puede hacer que los datos locales anteriores no aparezcan. Borrar los datos del sitio o desinstalar el navegador puede eliminar tanto las copias internas como las claves que permiten descifrarlas. Mantén una copia externa protegida.
 
 **Conexiones externas:** la interfaz y las seis variantes tipográficas utilizadas se sirven desde el propio origen. El smoke test de Chromium verifica que las solicitudes HTTP de la PWA permanecen en el mismo origen y que no se contacta con Google Fonts. La aplicación no incorpora un backend ni una ruta de sincronización de registros, documentos o copias. Esta comprobación automatizada no equivale a una captura exhaustiva del tráfico de todos los dispositivos y navegadores.
