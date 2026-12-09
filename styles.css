@@ -1,3 +1,9 @@
+@font-face{font-family:'Barlow';src:url('./fonts/Barlow-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'Barlow';src:url('./fonts/Barlow-Medium.ttf') format('truetype');font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:'Barlow';src:url('./fonts/Barlow-SemiBold.ttf') format('truetype');font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:'Barlow';src:url('./fonts/Barlow-Bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:'Barlow Semi Condensed';src:url('./fonts/BarlowSemiCondensed-SemiBold.ttf') format('truetype');font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:'Barlow Semi Condensed';src:url('./fonts/BarlowSemiCondensed-Bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
 
 :root{--asfalto:#10251D;--humo:#F3F8F5;--faro:#2EAD70;--bg:#F3F8F5;--cd:#FFFFFF;--tx:#17231C;--mu:#5D6C62;--ac:#18794E;--act:#2EAD70;--bd:#DCE7DF;--sf:#ECF4EE;--ok:#1F7A46;--due:#C02B2B;--wr:#8A5300;--hd:#10251D;--sc-bg:#F4F8F5;--sc-tx:#17231C;--sc-mu:#5D6C62;--sc-nd:#6B786F;--sc-bd:transparent;--sc-pill:#FFFFFF;--sc-pbd:#D5E2D9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121118;--cd:#1D1C26;--tx:#ECEBF2;--mu:#A9A7B8;--asfalto:#0C1C14;--ac:#245F43;--act:#4BD18A;--bd:#34483B;--sf:#151E18;--ok:#5FCB8B;--due:#FF7B72;--wr:#F0B24F;--hd:#1B3426;--sc-bg:#1E2922;--sc-tx:#ECEBF2;--sc-mu:#A9B8AD;--sc-nd:#A5B5AA;--sc-bd:#34483B;--sc-pill:#293A2F;--sc-pbd:#405747;color-scheme:dark}}

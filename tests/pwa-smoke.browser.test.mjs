@@ -12,7 +12,8 @@ const mime = {
   '.css':'text/css; charset=utf-8',
   '.json':'application/json; charset=utf-8',
   '.png':'image/png',
-  '.svg':'image/svg+xml'
+  '.svg':'image/svg+xml',
+  '.ttf':'font/ttf'
 };
 const server = createServer(async (req,res) => {
   try {
@@ -36,6 +37,7 @@ await new Promise((resolveListen,reject) => {
 });
 const address = server.address();
 const errors = [];
+const requests = [];
 let browser;
 try {
   assert.ok(process.env.CHROME_BIN, 'CI debe proporcionar el ejecutable Chromium/Chrome');
@@ -46,13 +48,18 @@ try {
   });
   const page = await browser.newPage();
   page.on('pageerror',error=>errors.push(String(error)));
-  await page.route('https://fonts.googleapis.com/**',route=>route.abort());
-  await page.route('https://fonts.gstatic.com/**',route=>route.abort());
+  page.on('request',request=>requests.push(request.url()));
   await page.goto('http://127.0.0.1:'+address.port+'/',{waitUntil:'domcontentloaded'});
   await page.waitForSelector('#m .panel',{timeout:15000});
+  await page.evaluate(async()=>{await document.fonts.ready;});
+  assert.ok(await page.evaluate(()=>document.fonts.check('16px Barlow')),'La fuente Barlow local debe cargarse en Chromium');
+  assert.ok(await page.evaluate(()=>document.fonts.check('700 23px "Barlow Semi Condensed"')),'Barlow Semi Condensed local debe cargarse en Chromium');
+  assert.ok(requests.some(url=>url.endsWith('/fonts/Barlow-Regular.ttf')),'Debe solicitarse la fuente Barlow local');
+  assert.ok(requests.some(url=>url.endsWith('/fonts/BarlowSemiCondensed-Bold.ttf')),'Debe solicitarse Barlow Semi Condensed local');
+  assert.ok(!requests.some(url=>/fonts\.(?:googleapis|gstatic)\.com/i.test(url)),'La PWA no debe realizar solicitudes a Google Fonts');
 
   const heading = await page.locator('header h1').innerText();
-  assert.match(heading,/Mi Garaje\s+4\.7\.59 · compilación 83/);
+  assert.match(heading,/Mi Garaje\s+4\.7\.60 · compilación 84/);
   assert.equal(await page.locator('nav button').count(),5,'La navegación principal debe mostrar sus cinco secciones');
   assert.equal(await page.locator('#garage-runtime-error').count(),0,'No debe aparecer el panel de error de arranque');
 

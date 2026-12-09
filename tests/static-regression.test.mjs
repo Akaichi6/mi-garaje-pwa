@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [app, index, sw, manifestText] = await Promise.all([
+const [app, index, sw, manifestText, css] = await Promise.all([
   readFile(new URL('../app.js', import.meta.url), 'utf8'),
   readFile(new URL('../index.html', import.meta.url), 'utf8'),
   readFile(new URL('../sw.js', import.meta.url), 'utf8'),
-  readFile(new URL('../manifest.json', import.meta.url), 'utf8')
+  readFile(new URL('../manifest.json', import.meta.url), 'utf8'),
+  readFile(new URL('../styles.css', import.meta.url), 'utf8')
 ]);
 const manifest = JSON.parse(manifestText);
 
@@ -108,8 +109,14 @@ assert.deepEqual(csp['object-src'], ["'none'"], 'La política debe bloquear obje
 assert.deepEqual(csp['frame-src'], ["'none'"], 'La política debe bloquear marcos');
 assert.deepEqual(csp['script-src'], ["'self'"], 'No debe permitirse JavaScript inline ni eval');
 assert.ok(csp['style-src']?.includes("'unsafe-inline'"), 'Los estilos inline dinámicos actuales requieren esta excepción documentada');
-assert.ok(csp['style-src']?.includes('https://fonts.googleapis.com'), 'Google Fonts debe permanecer permitido');
-assert.ok(csp['font-src']?.includes('https://fonts.gstatic.com'), 'Los archivos de Google Fonts deben permanecer permitidos');
+assert.deepEqual(csp['style-src'], ["'self'", "'unsafe-inline'"], 'Las hojas de estilo deben servirse desde el mismo origen');
+assert.deepEqual(csp['font-src'], ["'self'"], 'Las tipografías deben servirse exclusivamente desde el mismo origen');
+assert.doesNotMatch(index, /fonts\.(?:googleapis|gstatic)\.com/i, 'index.html no debe contactar con Google Fonts');
+assert.doesNotMatch(css, /https?:\/\//i, 'styles.css no debe incorporar recursos externos');
+for (const font of ['Barlow-Regular.ttf','Barlow-Medium.ttf','Barlow-SemiBold.ttf','Barlow-Bold.ttf','BarlowSemiCondensed-SemiBold.ttf','BarlowSemiCondensed-Bold.ttf']) {
+  assert.ok(css.includes('./fonts/'+font), 'Debe declararse la fuente local '+font);
+  assert.ok(sw.includes('./fonts/'+font), 'El Service Worker debe cachear la fuente '+font);
+}
 assert.ok(csp['img-src']?.includes('blob:') && csp['img-src']?.includes('data:'), 'Las previsualizaciones locales deben conservar blob: y data:');
 assert.ok(csp['connect-src']?.includes("'self'"), 'Las conexiones deben limitarse al mismo origen');
 assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(index), 'index.html no debe contener scripts inline');
