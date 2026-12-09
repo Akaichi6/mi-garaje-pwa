@@ -1310,3 +1310,14 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Validación completa del commit `fc19224df884a087bb90a947808d9a4025c6b3a6`: run `48284814248`, conclusión `success`. Se completaron también las pruebas reales de Chromium, Firefox, IndexedDB, CryptoKey, AES-GCM y OPFS.
 - GitHub Pages para ese mismo commit: run `48284812939`, conclusión `success`.
 - El cambio solo afecta al entorno de desarrollo y a la validación. No modifica `app.js`, `sw.js`, la versión 4.7.58 / Build82, ni datos, documentos o copias del usuario.
+
+
+
+### Auditoría de escrituras del estado principal y concurrencia — 9 diciembre 2026
+
+- Se localizaron 13 invocaciones de `save()` en los flujos de vehículos, movimientos, recordatorios, mantenimiento e importación. Actualmente `save()` es síncrona y compara el valor de `localStorage.garage` con una instantánea de apertura antes de escribir.
+- Esa comparación protege frente a cambios externos ya visibles y detecta conflictos secuenciales, pero no es atómica: dos pestañas pueden leer la misma instantánea antes de que ninguna escriba y después sobrescribirse. No debe describirse como exclusión mutua absoluta.
+- Se identificaron tres rutas lógicas que escriben el estado principal: `save()`, la recuperación guiada desde una copia preventiva y `restoreBackup()`; las dos últimas tienen también escritura compensatoria/rollback. Los marcadores de recuperación y el diario IndexedDB protegen frente a interrupciones, pero no sustituyen un bloqueo compartido que serialice todas las escrituras del estado principal.
+- La API Web Locks ofrece exclusión mutua asíncrona entre pestañas del mismo origen, pero `save()` hoy es síncrona y sus 13 invocaciones dependen de su retorno booleano inmediato. Aplicarla correctamente exige convertir `save()` en asíncrona, actualizar y probar todos sus llamadores, y adquirir el mismo bloqueo en recuperación guiada, restauración y sus rollbacks.
+- La opción de menor impacto es introducir un bloqueo Web Locks común para los tres flujos de escritura, manteniendo el control por instantánea como defensa adicional y definiendo explícitamente qué ocurre si Web Locks no está disponible. La alternativa de migrar el estado principal a IndexedDB transaccional es más amplia y conlleva una migración de datos; no se recomienda como primer paso.
+- No se ha modificado el almacenamiento principal ni se ha alterado el comportamiento de guardado en esta auditoría. La implementación de Web Locks queda pendiente de aprobación por su alcance transversal y porque requiere pruebas nuevas de concurrencia real en dos contextos de navegador.
