@@ -1396,6 +1396,7 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se añadió `tests/security-dynamic-dom.test.mjs`, que ejecuta las funciones reales `safeImage` y `showImportPreview` extraídas de `app.js` en una VM aislada.
 - Se comprueba que las fotografías solo admitan data URLs rasterizadas PNG/JPEG/WebP/GIF y que se rechacen SVG, HTML, JavaScript, URLs externas y cadenas malformadas.
 - Se inyectan valores hostiles en el nombre del archivo y los campos de una previsualización CSV; el test verifica que se muestran como texto escapado y no crean etiquetas SVG o script.
+- La misma prueba genera la ficha HTML descargable con campos hostiles en matrícula, modelo, motor, VIN, notas e historial; verifica que el contenido se escapa y que una foto SVG no se incrusta.
 - El test se integra en la validación obligatoria de GitHub Actions y se documenta en el inventario de seguridad. No cambia el comportamiento de la aplicación ni accede a datos reales.
 - Validación completa del commit `3fa707f5d2ceaae90e99b61adc2f7edd7f40fee1`: workflow `48414929131`, `completed success`; GitHub Pages `48414925989`, `completed success`.
 - La primera ejecución del test aislado detectó un error de extracción en el propio arnés (el separador de MIME `;` se confundió con el final de la declaración). Se corrigió delimitando la función por línea y la segunda ejecución pasó. No fue un fallo de la aplicación.
@@ -1428,3 +1429,4 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Versión sincronizada: **Mi Garaje 4.7.62 · compilación 86**, caché `mi-garaje-shell-v86`, recurso `app.js?v=86`. Se actualiza el test de smoke y la retirada de caché v85.
 - No se cambia el formato ni el almacenamiento de los datos; no se migran registros ni adjuntos, ni se alteran claves o copias.
 - El cifrado de los datos activos queda como decisión de diseño independiente y no se implementa sin aprobación expresa y un plan de migración/recuperación probado.
+- Validación completa del commit `5b2f84995491771a5a61b81e77db54c7d29f2ab8`: workflow `48416473921`, `completed success`; GitHub Pages `48416472452`, `completed success`. Pasaron las comprobaciones estáticas del aviso, el smoke test de Build86, Chromium, Firefox, Web Locks, IndexedDB y persistencia de claves/OPFS.
