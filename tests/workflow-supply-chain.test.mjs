@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 
 const workflow = await readFile(new URL('../.github/workflows/validate.yml', import.meta.url), 'utf8');
 
@@ -17,4 +17,10 @@ assert.match(workflow, /playwright@1\.65\.2\b/, 'Playwright debe mantener una ve
 assert.match(workflow, /^permissions:\s*\n\s+contents:\s*read\s*$/m, 'El workflow debe conservar permisos mínimos de solo lectura');
 assert.match(workflow, /^on:\s*\n\s+push:\s*\n\s+branches:\s*\[main\]/m, 'La validación debe ejecutarse al actualizar main');
 
-console.log('OK: acciones fijadas por SHA, runtime explícito y permisos mínimos del workflow.');
+// Every test file must be part of the CI workflow, so new tests cannot silently remain local.
+const testFiles = (await readdir(new URL('.', import.meta.url))).filter(name => name.endsWith('.test.mjs'));
+for (const file of testFiles) {
+  assert.ok(workflow.includes(`tests/${file}`), `La prueba debe estar conectada a CI: ${file}`);
+}
+
+console.log('OK: acciones fijadas por SHA, runtime explícito, permisos mínimos y cobertura de pruebas CI.');
