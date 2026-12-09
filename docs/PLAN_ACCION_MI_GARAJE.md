@@ -1399,3 +1399,11 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - El test se integra en la validación obligatoria de GitHub Actions y se documenta en el inventario de seguridad. No cambia el comportamiento de la aplicación ni accede a datos reales.
 - Validación completa del commit `3fa707f5d2ceaae90e99b61adc2f7edd7f40fee1`: workflow `48414929131`, `completed success`; GitHub Pages `48414925989`, `completed success`.
 - La primera ejecución del test aislado detectó un error de extracción en el propio arnés (el separador de MIME `;` se confundió con el final de la declaración). Se corrigió delimitando la función por línea y la segunda ejecución pasó. No fue un fallo de la aplicación.
+
+
+### Revisión de superficies de permisos del navegador — 9 diciembre 2026
+
+- La revisión de `app.js` encontró una única llamada a `Notification.requestPermission()`, dentro del flujo explícito de activación de notificaciones. La aplicación no utiliza `navigator.geolocation`, `navigator.mediaDevices` ni `getUserMedia()`.
+- Se añadieron aserciones a `tests/static-regression.test.mjs` para detectar la incorporación accidental de geolocalización, cámara o micrófono y para exigir que el permiso de notificaciones siga centralizado en el flujo previsto.
+- El resultado no implica que el alojamiento esté aplicando una cabecera `Permissions-Policy`: GitHub Pages no permite configurar esa cabecera desde el repositorio. La reducción actual de superficie se basa en que la aplicación no invoca esas APIs.
+- Pendiente de CI del commit que incorpora estas aserciones.

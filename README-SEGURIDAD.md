@@ -76,6 +76,8 @@ Referencias técnicas: [GitHub Community: cabeceras HTTP en Pages](https://githu
 
 Versión funcional publicada al cierre de esta revisión: **Mi Garaje 4.7.61 · compilación 85**.
 
+Mi Garaje solicita permiso únicamente para notificaciones locales y no utiliza APIs de geolocalización, cámara ni micrófono. La prueba estática vigila que estas superficies no se incorporen accidentalmente.
+
 El repositorio incorpora pruebas automatizadas de:
 - Sintaxis, regresiones estáticas y política CSP.
 - Renderizado seguro frente a XSS, vistas previas de historiales CSV, nombres de archivos y validación de copias importadas; rechazo de SVG/HTML como fotografías activas.

@@ -75,6 +75,13 @@ assert.ok(delDoc.includes('writeFilesAtomically({put:[file]})'), 'Debe existir r
 assert.ok(delDoc.includes('S.m=previousReminders'), 'Debe restaurarse el estado anterior de recordatorios si falla el guardado');
 
 assert.ok(!app.includes('document.write('), 'No debe usarse document.write');
+assert.doesNotMatch(app, /navigator\\.geolocation|navigator\\.mediaDevices|\\bgetUserMedia\\s*\\(/, 'La app no debe acceder a ubicación, cámara ni micrófono');
+assert.equal((app.match(/Notification\\.requestPermission\\s*\\(/g)||[]).length, 1, 'El permiso de notificaciones debe solicitarse desde un único flujo controlado');
+const notificationStart=app.indexOf('async function enableNotifications(){');
+const notificationEnd=app.indexOf('\\nfunction toggleNotifications()',notificationStart);
+assert.ok(notificationStart>=0&&notificationEnd>notificationStart, 'Debe existir el flujo explícito de activación de notificaciones');
+assert.ok(app.slice(notificationStart,notificationEnd).includes('Notification.requestPermission()'), 'La solicitud de permiso debe quedar dentro del flujo de activación');
+
 for (const [pattern, description] of [
   [/\bfetch\s*\(/, 'fetch'],
   [/\bXMLHttpRequest\b/, 'XMLHttpRequest'],
