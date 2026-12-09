@@ -57,6 +57,7 @@ try {
   assert.ok(requests.some(url=>url.endsWith('/fonts/Barlow-Regular.ttf')),'Debe solicitarse la fuente Barlow local');
   assert.ok(requests.some(url=>url.endsWith('/fonts/BarlowSemiCondensed-Bold.ttf')),'Debe solicitarse Barlow Semi Condensed local');
   assert.ok(!requests.some(url=>/fonts\.(?:googleapis|gstatic)\.com/i.test(url)),'La PWA no debe realizar solicitudes a Google Fonts');
+  assert.ok(requests.every(url=>new URL(url).origin===new URL(page.url()).origin),'La PWA no debe realizar solicitudes HTTP a terceros');
 
   const heading = await page.locator('header h1').innerText();
   assert.match(heading,/Mi Garaje\s+4\.7\.60 · compilación 84/);
