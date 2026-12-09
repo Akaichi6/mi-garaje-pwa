@@ -156,6 +156,28 @@
   if(await compareBlob(new Blob(['same'],{type:'application/pdf'}),new Blob(['diff'],{type:'application/pdf'})))throw new Error('El verificador aceptó documentos con contenido distinto');
   if(await compareBlob(new Blob(['same'],{type:'application/pdf'}),new Blob(['same'],{type:'text/plain'})))throw new Error('El verificador aceptó documentos con MIME distinto');
 
+  // Dos contextos compiten por el helper Web Locks real extraído de producción.
+  const lockStart=appSource.indexOf('async function withGarageWriteLock(operation){');
+  const lockEnd=appSource.indexOf('const save=async()=>{',lockStart);
+  if(lockStart<0||lockEnd<=lockStart)throw new Error('No se localizó el helper Web Locks de producción');
+  const productionLock=new Function('navigator',appSource.slice(lockStart,lockEnd)+';return withGarageWriteLock;')(navigator);
+  let lockActive=0,lockMaximum=0;
+  const lockOrder=[];
+  let releaseFirst;
+  const firstGate=new Promise(resolve=>{releaseFirst=resolve});
+  const firstLock=productionLock(async()=>{
+   lockActive++;lockMaximum=Math.max(lockMaximum,lockActive);lockOrder.push('first-start');
+   await firstGate;
+   lockOrder.push('first-end');lockActive--;
+  });
+  const secondLock=productionLock(async()=>{
+   lockActive++;lockMaximum=Math.max(lockMaximum,lockActive);lockOrder.push('second-start');lockActive--;
+  });
+  await wait(50);
+  if(lockOrder.join(',')!=='first-start')throw new Error('Web Locks no serializó las operaciones concurrentes');
+  releaseFirst();
+  await Promise.all([firstLock,secondLock]);
+  if(lockMaximum!==1||lockOrder.join(',')!=='first-start,first-end,second-start')throw new Error('El bloqueo compartido permitió operaciones simultáneas o alteró el orden');
   report('passed','IndexedDB real: bloqueo y diario persistentes; arranque protegido; sustitución atómica de adjuntos, rollback ante error, limpieza con cero documentos y verificación SHA-256 de blobs.');
  }catch(error){
   report('failed',error&&error.stack?error.stack:String(error));
