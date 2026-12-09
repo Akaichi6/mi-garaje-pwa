@@ -52,7 +52,7 @@ try {
   await page.waitForSelector('#m .panel',{timeout:15000});
 
   const heading = await page.locator('header h1').innerText();
-  assert.match(heading,/Mi Garaje\s+4\.7\.58 · compilación 82/);
+  assert.match(heading,/Mi Garaje\s+4\.7\.59 · compilación 83/);
   assert.equal(await page.locator('nav button').count(),5,'La navegación principal debe mostrar sus cinco secciones');
   assert.equal(await page.locator('#garage-runtime-error').count(),0,'No debe aparecer el panel de error de arranque');
 
