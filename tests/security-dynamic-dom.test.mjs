@@ -59,7 +59,7 @@ console.log('Alcance: funciones reales extraídas de app.js y ejecutadas en VM a
 
 // La ficha HTML descargable debe escapar todos los campos del vehículo y del historial.
 const printStart = app.indexOf('function printVehicle(id){');
-const printEnd = app.indexOf('\\nconst ACT=', printStart);
+const printEnd = app.indexOf('\nconst ACT=', printStart);
 assert.ok(printStart >= 0 && printEnd > printStart, 'Debe localizarse printVehicle');
 const printSource = app.slice(printStart, printEnd);
 const captured = {blob: null};
@@ -89,7 +89,7 @@ const printContext = vm.createContext({
   setTimeout(){},
   toast(){}
 });
-vm.runInContext(printSource + '\\nglobalThis.exportVehicle=printVehicle;', printContext);
+vm.runInContext(printSource + '\nglobalThis.exportVehicle=printVehicle;', printContext);
 printContext.exportVehicle('vehicle_1');
 assert.ok(captured.blob instanceof Blob, 'Debe generar el archivo HTML de la ficha');
 const exportedHtml = await captured.blob.text();
