@@ -109,7 +109,7 @@ assert.ok(app.includes('totalBytes>BACKUP_LIMITS.totalAttachmentBytes'), 'La cop
 {
  const source=await readFile(new URL('../app.js',import.meta.url),'utf8');
  const start=source.indexOf('function loadVehiclePhoto(file){');
- const end=source.indexOf('\nfunction saveV',start);
+ const end=source.indexOf('\nasync function saveV',start);
  assert.ok(start>=0&&end>start,'Debe localizarse loadVehiclePhoto');
  const implementation=source.slice(start,end);
  const events=[];
@@ -141,7 +141,7 @@ assert.ok(app.includes('totalBytes>BACKUP_LIMITS.totalAttachmentBytes'), 'La cop
 {
  const source=await readFile(new URL('../app.js',import.meta.url),'utf8');
  const start=source.indexOf('function loadVehiclePhoto(file){');
- const end=source.indexOf('\nfunction saveV',start);
+ const end=source.indexOf('\nasync function saveV',start);
  const implementation=source.slice(start,end);
  const events=[];
  const context=vm.createContext({
