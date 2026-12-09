@@ -1397,4 +1397,5 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se comprueba que las fotografías solo admitan data URLs rasterizadas PNG/JPEG/WebP/GIF y que se rechacen SVG, HTML, JavaScript, URLs externas y cadenas malformadas.
 - Se inyectan valores hostiles en el nombre del archivo y los campos de una previsualización CSV; el test verifica que se muestran como texto escapado y no crean etiquetas SVG o script.
 - El test se integra en la validación obligatoria de GitHub Actions y se documenta en el inventario de seguridad. No cambia el comportamiento de la aplicación ni accede a datos reales.
-- Pendiente de validación CI del commit que incorpora el test.
+- Validación completa del commit `3fa707f5d2ceaae90e99b61adc2f7edd7f40fee1`: workflow `48414929131`, `completed success`; GitHub Pages `48414925989`, `completed success`.
+- La primera ejecución del test aislado detectó un error de extracción en el propio arnés (el separador de MIME `;` se confundió con el final de la declaración). Se corrigió delimitando la función por línea y la segunda ejecución pasó. No fue un fallo de la aplicación.
