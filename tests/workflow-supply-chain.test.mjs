@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 
 const workflow = await readFile(new URL('../.github/workflows/validate.yml', import.meta.url), 'utf8');
+const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+const packageLock = JSON.parse(await readFile(new URL('../package-lock.json', import.meta.url), 'utf8'));
 
 // Every external GitHub Action must be pinned to an immutable full commit SHA.
 const actionRefs = [...workflow.matchAll(/^\s*uses:\s*([^\s]+)\s*$/gm)].map(match => match[1]);
