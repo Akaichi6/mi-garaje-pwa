@@ -1406,4 +1406,5 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - La revisión de `app.js` encontró una única llamada a `Notification.requestPermission()`, dentro del flujo explícito de activación de notificaciones. La aplicación no utiliza `navigator.geolocation`, `navigator.mediaDevices` ni `getUserMedia()`.
 - Se añadieron aserciones a `tests/static-regression.test.mjs` para detectar la incorporación accidental de geolocalización, cámara o micrófono y para exigir que el permiso de notificaciones siga centralizado en el flujo previsto.
 - El resultado no implica que el alojamiento esté aplicando una cabecera `Permissions-Policy`: GitHub Pages no permite configurar esa cabecera desde el repositorio. La reducción actual de superficie se basa en que la aplicación no invoca esas APIs.
-- Pendiente de CI del commit que incorpora estas aserciones.
+- Validación completa del commit `90195b492589fa6237cc1f12875ad93d662fbea5`: workflow `48415452513`, `completed success`; GitHub Pages `48415449934`, `completed success`.
+- La primera ejecución detectó un escape doble en los patrones RegExp y en la búsqueda del límite de función del test. Se corrigió el propio test y la siguiente ejecución pasó; la aplicación no necesitó cambios.
