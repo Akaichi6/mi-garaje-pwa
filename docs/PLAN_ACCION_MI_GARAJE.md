@@ -1266,3 +1266,16 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Cadena de suministro CI: checkout y setup-node están fijados a SHA completos previamente verificados; Node está fijado a 22.16.0 y Playwright a 1.65.2. Sin embargo, la instalación de Playwright usa npm sin lockfile de proyecto, por lo que las dependencias transitivas no quedan fijadas mediante un lockfile versionado. No se generó un lockfile artificial ni se introdujeron dependencias nuevas: el entorno de trabajo no pudo completar una consulta al registro npm. Queda como mejora para cuando pueda generarse y validarse un lockfile real.
 - El repositorio es público y GitHub Pages está habilitado. La visibilidad pública afecta al código fuente y a los archivos publicados, no implica que los datos locales del garaje se suban al repositorio; no se detectó una ruta de sincronización de los datos en el código revisado. La revisión de configuración privada de Actions/Pages no se pudo completar con las lecturas disponibles y no se cambió ningún permiso.
 - No se modificaron archivos funcionales ni la versión 4.7.58 / Build82. Este registro es documental.
+
+
+
+### Regresión de cadena de suministro y cobertura de CI — 9 diciembre 2026
+
+- Se añadió `tests/workflow-supply-chain.test.mjs`, que comprueba que las acciones externas de GitHub Actions usan SHA completos de 40 caracteres, que Node.js y Playwright conservan versiones exactas, que los permisos del workflow siguen siendo de solo lectura y que la validación se dispara al actualizar `main`.
+- La prueba también enumera automáticamente los archivos `tests/*.test.mjs` y exige que cada uno aparezca referenciado en el workflow. Así, una prueba nueva no puede quedar olvidada fuera de CI sin que falle la validación.
+- El workflow ejecuta esta comprobación en el paso «Verificar cadena de suministro del workflow».
+- Inventario actual: 22 archivos `*.test.mjs`; la nueva comprobación confirma que todos están conectados a CI.
+- Validación del commit `97818c19fc1ec1f5faaa0da232d749da4a36d084`: run `48272791940`, conclusión `success`. Se completaron las pruebas con IndexedDB real en Chromium y Firefox, además del smoke test Chromium.
+- GitHub Pages para ese mismo commit: run `48272790794`, conclusión `success`.
+- Limitación pendiente: el workflow todavía instala Playwright sin un lockfile versionado; la nueva prueba fija el número de versión directo, pero no afirma reproducibilidad transitiva completa. Para cerrarlo se necesita generar un lockfile real desde npm y validar su instalación limpia.
+- No se modificaron `app.js`, la versión de la PWA ni los datos del usuario.
