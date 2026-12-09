@@ -1378,3 +1378,14 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se actualizó `README-SEGURIDAD.md` para eliminar la advertencia ya obsoleta de Google Fonts y describir el bloqueo Web Locks, su comportamiento fail-closed y sus límites.
 - Versión funcional sin cambios: **Mi Garaje 4.7.60 · compilación 84**. Este commit solo modifica pruebas y documentación; no cambia el esquema ni toca registros, documentos, copias o claves del usuario.
 - La comprobación de concurrencia cubre contextos del mismo origen en Chromium y Firefox de CI. Sigue pendiente la validación manual final en Android/iOS; no se solicita todavía actualizar ni probar datos reales.
+
+
+### Endurecimiento de CSP y límites de cabeceras en GitHub Pages — 9 diciembre 2026
+
+- La revisión de alojamiento confirmó que GitHub Pages no permite definir cabeceras HTTP personalizadas mediante un archivo `_headers` ni configuración equivalente. La CSP de metaetiqueta no puede aplicar `frame-ancestors`; `frame-src 'none'` solo controla los marcos que carga la propia aplicación y no evita que otro sitio la incruste.
+- Se documentaron explícitamente las cabeceras que no se pueden añadir desde este alojamiento: `X-Content-Type-Options: nosniff`, HSTS, `Permissions-Policy` y `Cross-Origin-Opener-Policy`. No se añadió un archivo `_headers` ficticio ni se cambió de proveedor.
+- Se incorporó `upgrade-insecure-requests` a la CSP existente. El navegador actualizará las solicitudes de recursos HTTP a HTTPS; esta directiva no sustituye HSTS ni convierte enlaces de navegación a otros dominios.
+- Se añadió una aserción estática para impedir que se retire esa directiva y se actualizó el smoke test y la limpieza de caché del Service Worker.
+- Versión funcional sincronizada: **Mi Garaje 4.7.61 · compilación 85**, caché `mi-garaje-shell-v85`, JS `app.js?v=85`. El cambio no altera el esquema ni accede a datos, documentos, copias o claves del usuario.
+- Referencias: [GitHub Community #54257](https://github.com/orgs/community/discussions/54257), [GitHub Community #199121](https://github.com/orgs/community/discussions/199121), [MDN frame-ancestors](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors), [MDN upgrade-insecure-requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/upgrade-insecure-requests).
+- Pendiente de validación completa de CI y GitHub Pages. No solicitar aún actualización de dispositivos.

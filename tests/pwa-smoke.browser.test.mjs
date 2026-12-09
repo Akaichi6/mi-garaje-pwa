@@ -60,7 +60,7 @@ try {
   assert.ok(requests.every(url=>new URL(url).origin===new URL(page.url()).origin),'La PWA no debe realizar solicitudes HTTP a terceros');
 
   const heading = await page.locator('header h1').innerText();
-  assert.match(heading,/Mi Garaje\s+4\.7\.60 · compilación 84/);
+  assert.match(heading,/Mi Garaje\s+4\.7\.61 · compilación 85/);
   assert.equal(await page.locator('nav button').count(),5,'La navegación principal debe mostrar sus cinco secciones');
   assert.equal(await page.locator('#garage-runtime-error').count(),0,'No debe aparecer el panel de error de arranque');
 
@@ -78,7 +78,7 @@ try {
     return !!registration?.active&&!!navigator.serviceWorker.controller;
   },null,{timeout:10000});
   const cachedFonts=await page.evaluate(async()=>{
-    const cache=await caches.open('mi-garaje-shell-v84');
+    const cache=await caches.open('mi-garaje-shell-v85');
     const keys=await cache.keys();
     return keys.filter(request=>new URL(request.url).pathname.includes('/fonts/')).length;
   });

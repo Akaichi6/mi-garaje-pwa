@@ -49,10 +49,13 @@ Las copias cifradas protegen la confidencialidad del archivo, pero no son un ant
 - `default-src 'self'` y `script-src 'self'`: recursos por defecto y JavaScript del mismo origen.
 - `object-src 'none'` y `frame-src 'none'`: bloquean objetos y marcos embebidos.
 - `connect-src 'self'` y `form-action 'self'`: limitan conexiones y envíos de formularios al mismo origen.
+- `upgrade-insecure-requests`: hace que el navegador convierta solicitudes de recursos HTTP en HTTPS; no sustituye HSTS ni actualiza enlaces de navegación a otros dominios.
 - `img-src 'self' data: blob:`: permite imágenes locales, previsualizaciones y documentos temporales.
 - `style-src` mantiene `'unsafe-inline'` por los estilos dinámicos actuales; las hojas CSS y tipografías se sirven desde el mismo origen (`'self'`).
 
-Una CSP declarada en metaetiqueta no puede aplicar `frame-ancestors`. Si el alojamiento permite configurar cabeceras HTTP, conviene añadir `Content-Security-Policy: frame-ancestors 'none'`, además de `X-Content-Type-Options: nosniff` y una política de permisos apropiada. GitHub Pages puede limitar las cabeceras personalizadas disponibles.
+**Límite del alojamiento actual:** GitHub Pages no ofrece configuración de cabeceras HTTP personalizadas (incluido un archivo `_headers`). Por tanto, esta CSP no puede aplicar `frame-ancestors`: `frame-src 'none'` bloquea que Mi Garaje cargue marcos externos, pero no impide que otro sitio incruste Mi Garaje en un iframe. Tampoco podemos añadir desde el repositorio `X-Content-Type-Options: nosniff`, HSTS, `Permissions-Policy` o `Cross-Origin-Opener-Policy`. La metaetiqueta `upgrade-insecure-requests` reduce el riesgo de recursos HTTP mixtos, pero no sustituye HSTS. Si se necesita cerrar esas brechas, habrá que usar un alojamiento o proxy que permita cabeceras HTTP reales; no se cambia el proveedor actual sin una decisión expresa.
+
+Referencias técnicas: [GitHub Community: cabeceras HTTP en Pages](https://github.com/orgs/community/discussions/54257), [MDN: limitaciones de `frame-ancestors` en meta CSP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors), [MDN: `upgrade-insecure-requests`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/upgrade-insecure-requests), [MDN: `X-Content-Type-Options`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options).
 
 ## Recursos visuales y tipografías
 
@@ -71,7 +74,7 @@ Una CSP declarada en metaetiqueta no puede aplicar `frame-ancestors`. Si el aloj
 
 ## Verificación y alcance
 
-Versión funcional publicada al cierre de esta revisión: **Mi Garaje 4.7.60 · compilación 84**.
+Versión funcional publicada al cierre de esta revisión: **Mi Garaje 4.7.61 · compilación 85**.
 
 El repositorio incorpora pruebas automatizadas de:
 - Sintaxis, regresiones estáticas y política CSP.

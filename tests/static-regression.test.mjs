@@ -119,6 +119,7 @@ for (const font of ['Barlow-Regular.ttf','Barlow-Medium.ttf','Barlow-SemiBold.tt
 }
 assert.ok(csp['img-src']?.includes('blob:') && csp['img-src']?.includes('data:'), 'Las previsualizaciones locales deben conservar blob: y data:');
 assert.ok(csp['connect-src']?.includes("'self'"), 'Las conexiones deben limitarse al mismo origen');
+assert.ok(Object.hasOwn(csp,'upgrade-insecure-requests'), 'La CSP debe actualizar solicitudes de recursos HTTP a HTTPS');
 assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(index), 'index.html no debe contener scripts inline');
 assert.ok(!/\son[a-z]+\s*=/i.test(index), 'index.html no debe contener manejadores de eventos inline');
 

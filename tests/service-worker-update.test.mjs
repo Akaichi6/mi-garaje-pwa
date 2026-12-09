@@ -10,7 +10,7 @@ const deletedCaches = [];
 const cache = { addAll: async () => {}, put: async () => {} };
 const caches = {
   open: async () => cache,
-  keys: async () => ['mi-garaje-shell-v80', 'mi-garaje-shell-v81', 'mi-garaje-shell-v82', 'mi-garaje-shell-v83', 'unrelated-cache'],
+  keys: async () => ['mi-garaje-shell-v80', 'mi-garaje-shell-v81', 'mi-garaje-shell-v82', 'mi-garaje-shell-v83', 'mi-garaje-shell-v84', 'unrelated-cache'],
   delete: async key => { deletedCaches.push(key); return true; },
   match: async () => null
 };
@@ -42,7 +42,7 @@ assert.equal(skipWaitingCalls, 1, 'La confirmación explícita debe activar skip
 let activationPromise;
 listeners.get('activate')({ waitUntil(promise) { activationPromise = promise; } });
 await activationPromise;
-assert.deepEqual(deletedCaches, ['mi-garaje-shell-v80', 'mi-garaje-shell-v81', 'mi-garaje-shell-v82', 'mi-garaje-shell-v83'], 'Debe eliminar todas las cachés antiguas de la app y conservar la actual');
+assert.deepEqual(deletedCaches, ['mi-garaje-shell-v80', 'mi-garaje-shell-v81', 'mi-garaje-shell-v82', 'mi-garaje-shell-v83', 'mi-garaje-shell-v84'], 'Debe eliminar todas las cachés antiguas de la app y conservar la actual');
 assert.equal(claimCalls, 1, 'Tras activar debe reclamar los clientes');
 
 assert.doesNotMatch(source, /indexedDB\.deleteDatabase|localStorage\.clear|caches\.delete\([^)]*garage/i,
