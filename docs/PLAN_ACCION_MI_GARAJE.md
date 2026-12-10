@@ -1459,7 +1459,7 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - La lectura ahora espera a que la transacción termine correctamente antes de devolver la clave, en lugar de resolver solo con el evento de lectura.
 - No se cambia el formato criptográfico, el nombre de la base de datos, las claves existentes ni los datos/copias reales.
 - Build88: Mi Garaje 4.7.64 · compilación 88; caché `mi-garaje-shell-v88`; `app.js?v=88`.
-- Validación CI y publicación pendientes.
+- Estado actualizado en el apartado «Resultado Build88»: validación CI y publicación completadas correctamente.
 
 
 ### Resultado Build88 — 10 diciembre 2026
@@ -1469,3 +1469,12 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - GitHub Pages: despliegue `48505155224`, **completed success**.
 - Versión publicada: Mi Garaje 4.7.64 · compilación 88.
 - No se han alterado datos activos, adjuntos, copias ni claves existentes.
+
+
+### Revisión de confirmación de guardado y compensaciones — 10 diciembre 2026
+
+- Se inspeccionaron los puntos de llamada a `save()` en `app.js`: las operaciones de alta, edición, borrado, importación de historial, recordatorios y avisos esperan el resultado y detienen el cierre del formulario o la confirmación visual cuando el guardado devuelve `false`.
+- La función central serializa el estado antes de escribir, actualiza el snapshot únicamente tras una escritura correcta y, ante error, intenta restaurar en memoria el último snapshot confirmado. Si no puede verificar el almacenamiento o adquirir Web Locks, bloquea las escrituras (fail-closed).
+- Las operaciones que coordinan registros y adjuntos realizan compensaciones explícitas; si la compensación no se puede confirmar, activan la protección de recuperación en lugar de afirmar que todo se ha revertido.
+- Esta revisión no sustituye pruebas de fallo físico del dispositivo ni una auditoría formal de todos los flujos de negocio. La prueba automatizada existente cubre las rutas de guardado y concurrencia en el entorno de CI.
+- No se modificó código funcional ni se accedió a datos reales, documentos, copias o claves.
