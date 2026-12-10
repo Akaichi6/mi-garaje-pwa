@@ -1439,7 +1439,8 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se amplió `tests/restoration-transaction.test.mjs` para simular el rechazo de creación OPFS y comprobar que no se almacena ninguna clave ni se eliminan copias anteriores.
 - No se cambia el formato de copia, las claves existentes, los datos activos, documentos ni copias del usuario. No se realiza poda automática.
 - Versión: **Mi Garaje 4.7.63 · compilación 87**, caché `mi-garaje-shell-v87`, recurso `app.js?v=87`.
-- Validación CI y publicación pendientes de ejecución.
+- Validación Build87: workflow `48501759576`, `completed success`; validación del estado documental final `48501997603`, `completed success`. Pasaron pruebas estáticas, smoke test Chromium, recuperación IndexedDB real en Chromium y Firefox y persistencia de claves/OPFS en ambos navegadores.
+- GitHub Pages: despliegue `48501995974`, `completed success` (10 diciembre 2026).
 
 
 ### Riesgo pendiente: persistencia del almacenamiento web — 10 diciembre 2026
