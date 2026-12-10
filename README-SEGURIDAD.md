@@ -76,7 +76,7 @@ Referencias técnicas: [GitHub Community: cabeceras HTTP en Pages](https://githu
 
 ## Verificación y alcance
 
-Versión funcional publicada al cierre de esta revisión: **Mi Garaje 4.7.62 · compilación 86**.
+Versión funcional publicada al cierre de esta revisión: **Mi Garaje 4.7.63 · compilación 87**.
 
 Mi Garaje solicita permiso únicamente para notificaciones locales y no utiliza APIs de geolocalización, cámara ni micrófono. La prueba estática vigila que estas superficies no se incorporen accidentalmente.
 
@@ -87,6 +87,7 @@ El repositorio incorpora pruebas automatizadas de:
 - Límites de importación de historiales y lector ZIP de Office.
 - Actualización/offline del Service Worker y coordinación entre pestañas.
 - Restauración, recuperación y transacciones de IndexedDB, incluidas pruebas con IndexedDB real en Chromium y Firefox.
+- Creación de copias internas: fallo de creación de entradas OPFS, verificación AES-GCM y limpieza conservadora de archivos/claves.
 - Smoke test de la PWA en Chromium real: arranque, navegación, apertura/cierre del formulario de vehículo, carga de fuentes locales, comprobación de las seis fuentes en caché y recarga real sin conexión.
 
 La validación de CI utiliza Ubuntu 24.04, Node.js 22.16.0 y Playwright 1.65.2. Estas pruebas no equivalen a una auditoría dinámica exhaustiva en todos los dispositivos, a fuzzing completo de formatos Office ni a análisis antimalware. Las pruebas automatizadas no utilizan los datos reales del usuario.
