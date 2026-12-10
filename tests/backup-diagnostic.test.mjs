@@ -31,7 +31,7 @@ const context={
 };
 vm.runInNewContext(source+'\nglobalThis.runDiagnostic=diagnoseLocalBackups;',context);
 await context.runDiagnostic();
-assert.match(output.innerHTML,/4 archivo(s) de copia/);
+assert.match(output.innerHTML,/4 archivo\\(s\\) de copia/);
 assert.match(output.innerHTML,/Correcta/);
 assert.match(output.innerHTML,/Clave ausente/);
 assert.match(output.innerHTML,/nombre del archivo no coincide|Unexpected end/);
