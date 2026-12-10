@@ -1497,6 +1497,16 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Informa de claves residuales sin archivo asociado, sin eliminarlas.
 - La función es de solo lectura: no borra, repara, poda ni sobrescribe archivos o claves.
 - Test `tests/backup-diagnostic.test.mjs`: escenarios simulados de copia correcta, clave ausente, JSON dañado, ID/nombre incoherente y clave residual.
-- Validación CI: workflow `48516688187`, **completed success**. Incluye smoke test Chromium, recuperación IndexedDB real en Chromium y Firefox y verificación de claves cifradas/OPFS en ambos navegadores.
-- GitHub Pages: despliegue `48516685232`, **completed success**.
+- Validación CI: workflow `48517192251`, **completed success**. Incluye smoke test Chromium, recuperación IndexedDB real en Chromium y Firefox y verificación de claves cifradas/OPFS en ambos navegadores.
+- GitHub Pages: despliegue `48517190537`, **completed success**.
 - No se han leído ni modificado copias reales, datos activos, adjuntos ni claves del usuario.
+
+
+
+### Verificación final Build89 — 10 diciembre 2026
+
+- Se afinó la correlación de claves residuales: el diagnóstico registra el ID válido del nombre del archivo antes de inspeccionar el sobre. Si el sobre está dañado, no atribuye automáticamente su posible clave a un residuo huérfano.
+- La prueba cubre un sobre dañado con una clave coincidente y una clave realmente residual.
+- Validación CI final: workflow `48517192251`, **completed success**.
+- GitHub Pages final: despliegue `48517190537`, **completed success**.
+- El diagnóstico sigue siendo de solo lectura y no se ha ejecutado contra el perfil real del usuario.
