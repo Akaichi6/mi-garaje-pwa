@@ -1487,3 +1487,16 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - La eliminación de una copia conserva deliberadamente la clave si falla la retirada del archivo. Esa situación puede dejar una clave residual; no se debe eliminar automáticamente porque una limpieza incorrecta podría destruir la única posibilidad de descifrado de un archivo aún existente.
 - Mejora propuesta: diagnóstico de solo lectura que enumere archivos, valide envelope, compruebe existencia de clave y permita descifrar/verificar cada copia antes de asignar un estado visible (correcta, no verificable, archivo dañado o clave ausente). Mostrar incidencias sin borrar ni reparar automáticamente nada.
 - Antes de implementar, añadir pruebas con OPFS/IndexedDB simulados para archivos corruptos, claves ausentes y claves residuales. La función debe ser estrictamente no destructiva.
+}
+
+### Build89 — diagnóstico no destructivo de copias internas (10 diciembre 2026)
+
+- Versión: Mi Garaje 4.7.65 · compilación 89; caché `mi-garaje-shell-v89`; script `app.js?v=89`.
+- Nuevo botón «Diagnosticar copias» en el panel de copias internas.
+- Comprueba cada archivo OPFS: formato del sobre, límite de tamaño, coincidencia del identificador con el nombre, presencia de clave IndexedDB, descifrado AES-GCM y validación estructural del contenido.
+- Informa de claves residuales sin archivo asociado, sin eliminarlas.
+- La función es de solo lectura: no borra, repara, poda ni sobrescribe archivos o claves.
+- Test `tests/backup-diagnostic.test.mjs`: escenarios simulados de copia correcta, clave ausente, JSON dañado, ID/nombre incoherente y clave residual.
+- Validación CI: workflow `48516688187`, **completed success**. Incluye smoke test Chromium, recuperación IndexedDB real en Chromium y Firefox y verificación de claves cifradas/OPFS en ambos navegadores.
+- GitHub Pages: despliegue `48516685232`, **completed success**.
+- No se han leído ni modificado copias reales, datos activos, adjuntos ni claves del usuario.
