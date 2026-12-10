@@ -1450,3 +1450,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Se documenta esta limitación en `README-SEGURIDAD.md`. No se ha añadido ninguna solicitud automática de permisos ni se ha cambiado el almacenamiento.
 - Posible mejora: ofrecer en Ajustes una acción explícita «Solicitar protección del almacenamiento», mostrar si el navegador concede o deniega la persistencia y mantener siempre el aviso de que las copias externas siguen siendo necesarias. La solicitud debe partir de una acción del usuario y no prometer que el navegador la concederá.
 - **Pendiente de decisión antes de implementar**: no se activará una solicitud de persistencia ni se añadirá un nuevo permiso sin presentar primero el comportamiento y sus límites.
+
+
+### Cierre de transacciones IndexedDB de claves — Build88 — 10 diciembre 2026
+
+- La auditoría del almacén `MiGarajeBackupKeys1` detectó que las operaciones de guardar, leer y borrar claves no gestionaban explícitamente el evento `abort`.
+- Se centralizó el cierre de cada conexión y la finalización única de cada promesa ante `complete`, `error` o `abort`. Los errores síncronos al iniciar operaciones también se propagan sin dejar la conexión abierta.
+- La lectura ahora espera a que la transacción termine correctamente antes de devolver la clave, en lugar de resolver solo con el evento de lectura.
+- No se cambia el formato criptográfico, el nombre de la base de datos, las claves existentes ni los datos/copias reales.
+- Build88: Mi Garaje 4.7.64 · compilación 88; caché `mi-garaje-shell-v88`; `app.js?v=88`.
+- Validación CI y publicación pendientes.
