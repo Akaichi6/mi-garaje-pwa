@@ -1509,3 +1509,31 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Validación CI final: workflow `48517192251`, **completed success**.
 - GitHub Pages final: despliegue `48517190537`, **completed success**.
 - El diagnóstico sigue siendo de solo lectura y no se ha ejecutado contra el perfil real del usuario.
+
+
+### Siguiente decisión de seguridad: cifrado de datos activos y documentos — propuesta, no implementada
+
+**Situación actual:** el estado principal se guarda en `localStorage.garage` y los documentos adjuntos como Blob en IndexedDB sin cifrado de aplicación. El cifrado AES-GCM actual protege las copias de seguridad, no esos almacenes activos. No se ha observado transmisión de estos datos a un servidor.
+
+**Propuesta preferente: protección local opcional mediante contraseña**
+- Activación voluntaria desde Ajustes, con explicación clara de que la contraseña será necesaria para desbloquear la aplicación en ese perfil.
+- Derivar una clave con Web Crypto PBKDF2-HMAC-SHA-256 y salt aleatorio por instalación; usar AES-GCM con IV aleatorio nuevo por operación. La iteración concreta se fijará tras medir rendimiento en móviles modestos y probar compatibilidad.
+- Migrar estado y adjuntos a un almacén cifrado; no guardar copias paralelas permanentes en claro una vez verificada la migración.
+- Desbloqueo explícito, bloqueo manual y bloqueo automático configurable tras inactividad; limpiar referencias temporales, vistas previas y URLs Blob al bloquear.
+- No enviar contraseña ni datos a terceros. Mantener el modo sin cuenta y sin servidor.
+- La contraseña olvidada no se puede recuperar por el proveedor. Antes de activar, exigir una copia externa verificada y ofrecer un mecanismo de recuperación independiente cuya clave el usuario conserve fuera del dispositivo.
+
+**Plan técnico obligatorio antes de tocar datos**
+1. Diseñar esquema versionado, KDF, autenticación de metadatos y límites de memoria/tamaño.
+2. Implementar una migración transaccional reanudable con diario; bloquear escrituras durante migración y verificar descifrado de cada registro/adjunto antes del cambio definitivo.
+3. Preparar rollback probado ante cierre de pestaña, cuota agotada, error de IndexedDB, fallo de escritura y pérdida de energía simulada.
+4. Mantener compatibilidad de importación/exportación y recuperación de copias antiguas.
+5. Añadir tests de vectores criptográficos, contraseña errónea, datos alterados, migración interrumpida y bloqueo/desbloqueo en Chromium y Firefox.
+6. No borrar el almacenamiento antiguo ni activar el nuevo modo en una instalación existente hasta que el usuario haya creado una copia externa verificada y acepte expresamente la migración.
+
+**Alternativas y límites**
+- Clave no exportable ligada al perfil: más cómoda, pero no protege suficientemente si se copia el perfil del navegador y puede perderse al limpiar datos.
+- Cifrado del dispositivo/OS: buena capa complementaria, pero no protege perfiles compartidos ni un perfil desbloqueado.
+- Ningún cifrado en cliente protege frente a XSS o código malicioso que se ejecute en el mismo origen mientras la app está desbloqueada.
+
+**Puerta de aprobación:** no se implementará ni migrará ningún dato hasta que el usuario elija expresamente si quiere protección con contraseña, acepte la consecuencia de pérdida irrecuperable si pierde contraseña y recuperación, y apruebe el comportamiento de bloqueo automático. La propuesta no cambia la aplicación actual.
