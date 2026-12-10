@@ -1478,3 +1478,12 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - Las operaciones que coordinan registros y adjuntos realizan compensaciones explícitas; si la compensación no se puede confirmar, activan la protección de recuperación en lugar de afirmar que todo se ha revertido.
 - Esta revisión no sustituye pruebas de fallo físico del dispositivo ni una auditoría formal de todos los flujos de negocio. La prueba automatizada existente cubre las rutas de guardado y concurrencia en el entorno de CI.
 - No se modificó código funcional ni se accedió a datos reales, documentos, copias o claves.
+
+
+### Observación de auditoría: diagnóstico del listado de copias internas — 10 diciembre 2026
+
+- `listLocalBackups()` recorre las entradas OPFS y omite silenciosamente los archivos que no puede leer o cuyo envelope no coincide con el formato esperado. El listado tampoco comprueba hasta que el usuario abre una copia si existe su clave AES-GCM correspondiente en IndexedDB y si el contenido descifra y valida.
+- Por tanto, una copia dañada o sin clave puede no aparecer en el listado, o aparecer como disponible hasta que se intenta revisar. Esto no demuestra que haya copias reales dañadas; es una limitación del diagnóstico y de la visibilidad de errores.
+- La eliminación de una copia conserva deliberadamente la clave si falla la retirada del archivo. Esa situación puede dejar una clave residual; no se debe eliminar automáticamente porque una limpieza incorrecta podría destruir la única posibilidad de descifrado de un archivo aún existente.
+- Mejora propuesta: diagnóstico de solo lectura que enumere archivos, valide envelope, compruebe existencia de clave y permita descifrar/verificar cada copia antes de asignar un estado visible (correcta, no verificable, archivo dañado o clave ausente). Mostrar incidencias sin borrar ni reparar automáticamente nada.
+- Antes de implementar, añadir pruebas con OPFS/IndexedDB simulados para archivos corruptos, claves ausentes y claves residuales. La función debe ser estrictamente no destructiva.
