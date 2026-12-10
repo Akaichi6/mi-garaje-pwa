@@ -60,7 +60,7 @@ try {
   assert.ok(requests.every(url=>new URL(url).origin===new URL(page.url()).origin),'La PWA no debe realizar solicitudes HTTP a terceros');
 
   const heading = await page.locator('header h1').innerText();
-  assert.match(heading,/Mi Garaje\s+4\.7\.64 · compilación 88/);
+  assert.match(heading,/Mi Garaje\s+4\.7\.65 · compilación 89/);
   assert.equal(await page.locator('nav button').count(),5,'La navegación principal debe mostrar sus cinco secciones');
   assert.equal(await page.locator('#garage-runtime-error').count(),0,'No debe aparecer el panel de error de arranque');
 
