@@ -178,7 +178,7 @@ console.log('Alcance: funciones reales de producción con localStorage/IndexedDB
   assert.ok(readStart >= 0 && createStart > readStart && createEnd > createStart);
   const implementation = source.slice(readStart, createStart) + source.slice(createStart, createEnd);
 
-  async function runBackup({ corruptReadback = false } = {}) {
+  async function runBackup({ corruptReadback = false, failHandle = false } = {}) {
     let storedText = '';
     let removed = 0, keyDeleted = 0, pruned = 0, rendered = 0;
     const keys = new Map();
@@ -202,9 +202,10 @@ console.log('Alcance: funciones reales de producción con localStorage/IndexedDB
       }
     };
     const dir = {
-      async getFileHandle() { return handle; },
+      async getFileHandle() { if (failHandle) throw new Error('Simulación: OPFS no pudo crear la entrada'); return handle; },
       async removeEntry() {
         removed++;
+        if (failHandle) throw new Error('Simulación: no existe entrada OPFS que retirar');
         if (corruptReadback) throw new Error('Simulación: no se pudo confirmar la eliminación del archivo');
         storedText = '';
       }
@@ -237,6 +238,12 @@ console.log('Alcance: funciones reales de producción con localStorage/IndexedDB
   assert.equal(good.pruned, 0, 'No se deben eliminar copias anteriores automáticamente');
   assert.equal(good.rendered, 1);
   assert.equal(good.keyCount, 1);
+
+  const handleFailure = await runBackup({ failHandle: true });
+  assert.equal(handleFailure.ok, false, 'Si OPFS no permite crear la entrada, la copia debe fallar');
+  assert.equal(handleFailure.keyCount, 0, 'Un fallo al crear la entrada OPFS no debe dejar una clave huérfana');
+  assert.equal(handleFailure.keyDeleted, 0, 'No debe intentarse borrar una clave que nunca se almacenó');
+  assert.equal(handleFailure.pruned, 0, 'Un fallo de creación no debe afectar a copias anteriores');
 
   const corrupt = await runBackup({ corruptReadback: true });
   assert.equal(corrupt.ok, false, 'Una copia que no se puede descifrar al releer debe fallar');
