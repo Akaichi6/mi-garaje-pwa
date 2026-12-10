@@ -291,7 +291,7 @@ console.log('Alcance: funciones reales de producción con localStorage/IndexedDB
 // Las operaciones reales del almacén de claves deben cerrar la conexión y rechazar si IndexedDB aborta.
 {
   const source = await readFile(new URL('../app.js', import.meta.url), 'utf8');
-  const start = source.indexOf('async function backupKeyDB(');
+  const start = source.indexOf('function backupKeyDB(');
   const end = source.indexOf('async function backupDirectory(', start);
   assert.ok(start >= 0 && end > start, 'Deben localizarse las operaciones del almacén de claves de producción');
   const implementation = source.slice(start, end);
