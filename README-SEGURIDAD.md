@@ -76,7 +76,7 @@ Referencias técnicas: [GitHub Community: cabeceras HTTP en Pages](https://githu
 
 ## Verificación y alcance
 
-Versión funcional publicada al cierre de esta revisión: **Mi Garaje 4.7.63 · compilación 87**.
+Versión funcional publicada al cierre de esta revisión: **Mi Garaje 4.7.64 · compilación 88**.
 
 Mi Garaje solicita permiso únicamente para notificaciones locales y no utiliza APIs de geolocalización, cámara ni micrófono. La prueba estática vigila que estas superficies no se incorporen accidentalmente.
 
@@ -98,3 +98,6 @@ La validación de CI utiliza Ubuntu 24.04, Node.js 22.16.0 y Playwright 1.65.2. 
 - Mantén `index.html`, `styles.css`, `app.js`, `manifest.json`, `sw.js` e `icons/` juntos.
 - Android: abre la URL en Chrome y utiliza «Instalar aplicación» o «Añadir a pantalla de inicio».
 - iPhone/iPad: abre la URL en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio».
+
+
+- Las operaciones del almacén IndexedDB de claves de copias gestionan también los eventos `abort` y evitan dejar promesas pendientes si una transacción se cancela.
