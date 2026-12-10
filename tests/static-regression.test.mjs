@@ -137,3 +137,7 @@ assert.ok(!/\son[a-z]+\s*=/i.test(index), 'index.html no debe contener manejador
 
 console.log('OK: coherencia PWA, ciclo IndexedDB, borrado recuperable y límites de importación.');
 console.log('Nota: estas son pruebas estáticas de regresión; no simulan IndexedDB real ni fallos del navegador.');
+
+assert.ok(app.includes('async function backupKeyListIds()'), 'El diagnóstico debe enumerar las claves internas en modo de solo lectura');
+assert.ok(app.includes('async function diagnoseLocalBackups()'), 'Debe existir el diagnóstico no destructivo de copias internas');
+assert.ok(app.includes("data-a=\"diagnoseLocalBackups\""), 'El panel de copias debe ofrecer el diagnóstico manual');
