@@ -19,7 +19,7 @@ const output={textContent:'',innerHTML:''};
 const context={
  document:{getElementById:()=>output},
  backupDirectory:async()=>({async *entries(){for(const entry of handles)yield entry}}),
- backupKeyListIds:async()=>['good','other','orphan'],
+ backupKeyListIds:async()=>['good','other','broken','orphan'],
  BACKUP_LIMITS:{envelopeBytes:1000,idChars:128},
  readLocalBackup:async handle=>{
   const file=await handle.getFile(),env=JSON.parse(await file.text());
