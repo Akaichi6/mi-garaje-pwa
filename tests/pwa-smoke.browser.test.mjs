@@ -78,7 +78,7 @@ try {
     return !!registration?.active&&!!navigator.serviceWorker.controller;
   },null,{timeout:10000});
   const cachedFonts=await page.evaluate(async()=>{
-    const cache=await caches.open('mi-garaje-shell-v88');
+    const cache=await caches.open('mi-garaje-shell-v89');
     const keys=await cache.keys();
     return keys.filter(request=>new URL(request.url).pathname.includes('/fonts/')).length;
   });
