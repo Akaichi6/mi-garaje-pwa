@@ -29,12 +29,12 @@ const context={
  validBackup:()=>true,backupValidationFailure:'',
  esc:value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 };
-vm.runInNewContext(source+'\\nglobalThis.runDiagnostic=diagnoseLocalBackups;',context);
+vm.runInNewContext(source+'\nglobalThis.runDiagnostic=diagnoseLocalBackups;',context);
 await context.runDiagnostic();
-assert.match(output.innerHTML,/3 archivo\(s\) de copia/);
+assert.match(output.innerHTML,/4 archivo(s) de copia/);
 assert.match(output.innerHTML,/Correcta/);
 assert.match(output.innerHTML,/Clave ausente/);
-assert.match(output.innerHTML,/No se ha podido verificar la copia|Unexpected end/);
+assert.match(output.innerHTML,/nombre del archivo no coincide|Unexpected end/);
 assert.match(output.innerHTML,/Claves sin archivo asociado: 1/);
 assert.match(output.innerHTML,/orphan/);
 assert.match(output.innerHTML,/Solo lectura/);
