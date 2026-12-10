@@ -100,4 +100,4 @@ La validación de CI utiliza Ubuntu 24.04, Node.js 22.16.0 y Playwright 1.65.2. 
 - iPhone/iPad: abre la URL en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio».
 
 
-- Las operaciones del almacén IndexedDB de claves de copias gestionan también los eventos `abort` y evitan dejar promesas pendientes si una transacción se cancela.
+- Las operaciones del almacén IndexedDB de claves de copias gestionan también los eventos `abort` y evitan dejar promesas pendientes si una transacción se cancela. La prueba de restauración simula éxito y aborto de lectura, escritura y borrado, verificando el cierre de conexiones.
