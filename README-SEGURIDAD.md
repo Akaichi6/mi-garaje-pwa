@@ -108,3 +108,6 @@ La validación de CI utiliza Ubuntu 24.04, Node.js 22.16.0 y Playwright 1.65.2. 
 La pantalla de copias internas incluye un diagnóstico manual de solo lectura. Comprueba los sobres OPFS, la correspondencia entre nombre e identificador, la disponibilidad de la clave AES-GCM, el descifrado y la validación del contenido; también identifica claves residuales sin archivo asociado. No elimina, repara ni sobrescribe archivos o claves. Una incidencia se muestra para revisión, nunca se corrige automáticamente.
 
 La prueba automatizada usa OPFS/IndexedDB simulados con copias válidas, sobres dañados, claves ausentes e identificadores incoherentes, y confirma que el diagnóstico no invoca operaciones destructivas. La validación CI también ejecuta recuperación IndexedDB real y persistencia de claves/OPFS en Chromium y Firefox.
+
+
+El diagnóstico asocia también los identificadores válidos del nombre de archivo antes de evaluar el sobre. Así, si un sobre está dañado, la clave que podría corresponder a ese archivo no se etiqueta erróneamente como residual solo porque el contenido no se pueda leer. La prueba cubre este caso.
