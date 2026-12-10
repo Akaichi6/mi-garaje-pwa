@@ -1430,3 +1430,13 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - No se cambia el formato ni el almacenamiento de los datos; no se migran registros ni adjuntos, ni se alteran claves o copias.
 - El cifrado de los datos activos queda como decisión de diseño independiente y no se implementa sin aprobación expresa y un plan de migración/recuperación probado.
 - Validación completa del commit `5b2f84995491771a5a61b81e77db54c7d29f2ab8`: workflow `48416473921`, `completed success`; GitHub Pages `48416472452`, `completed success`. Pasaron las comprobaciones estáticas del aviso, el smoke test de Build86, Chromium, Firefox, Web Locks, IndexedDB y persistencia de claves/OPFS.
+
+
+### Orden seguro al crear copias internas — Build87 — 10 diciembre 2026
+
+- La auditoría del flujo `createLocalBackup()` detectó que se guardaba primero la clave AES-GCM en IndexedDB y después se solicitaba crear la entrada OPFS. Si OPFS rechazaba esa creación, podía quedar una clave huérfana sin archivo de copia.
+- Se invirtió el orden: primero se obtiene la entrada OPFS y solo después se persiste la clave. La escritura del contenido cifrado y su lectura/descifrado de verificación mantienen el mismo flujo.
+- Se amplió `tests/restoration-transaction.test.mjs` para simular el rechazo de creación OPFS y comprobar que no se almacena ninguna clave ni se eliminan copias anteriores.
+- No se cambia el formato de copia, las claves existentes, los datos activos, documentos ni copias del usuario. No se realiza poda automática.
+- Versión: **Mi Garaje 4.7.63 · compilación 87**, caché `mi-garaje-shell-v87`, recurso `app.js?v=87`.
+- Validación CI y publicación pendientes de ejecución.
