@@ -340,7 +340,7 @@ console.log('Alcance: funciones reales de producción con localStorage/IndexedDB
         return req;
       }
     };
-    const context = { indexedDB, queueMicrotask, Promise, Error };
+    const context = { indexedDB, queueMicrotask, Promise, Error, BACKUP_DB: 'MiGarajeBackupKeys1' };
     vm.runInNewContext(implementation + '\nglobalThis.keyApi = {backupKeyPut,backupKeyGet,backupKeyDelete};', context);
     return { api: context.keyApi, values, closed: () => closed };
   }
