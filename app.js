@@ -1270,6 +1270,8 @@ async function diagnoseLocalBackups(){
   for await(const [name,handle] of dir.entries()){
    if(handle.kind!=='file'||!name.endsWith('.mgbak'))continue;
    const item={name,status:'No verificable',detail:''};
+   const filenameId=name.match(/^backup-([a-z0-9_-]{1,128})\\.mgbak$/i)?.[1]||'';
+   if(filenameId)seenIds.add(filenameId);
    try{
     const file=await handle.getFile();
     if(file.size>BACKUP_LIMITS.envelopeBytes)throw new Error('El archivo supera el tamaño máximo admitido');
