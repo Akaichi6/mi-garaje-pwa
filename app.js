@@ -1015,12 +1015,12 @@ function rA(){
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
  +'<div class="row" style="margin-top:10px"><span><b>Avisos por kilometraje</b><div class="mu">Avisar al acercarse al siguiente mantenimiento</div></span><button class="g" data-a="toggleKmAlerts">'+(appSettings.kmAlerts?'Activados':'Desactivados')+'</button></div></div>'
  +'<div class="card"><b>Datos y privacidad</b><p class="mu">Tus vehículos, repostajes, mantenimientos y ajustes se guardan en este dispositivo. No hay cuenta ni sincronización en la nube.</p><div class="row"><span>Almacenamiento</span><b>Local</b></div><button class="g" data-a="openB">Copia de seguridad e importación</button></div>'
- +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.64 · compilación 88</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
+ +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.65 · compilación 89</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
 }
 let backupConfirmReady=false,backupImportText='';
 function openB(){
  backupConfirmReady=false;backupImportText='';backupEncryptedText='';backupRecoveryText='';
- modal('<h2>Copias de seguridad protegidas</h2><p class="mu">Mi Garaje guarda copias cifradas en el almacenamiento privado de esta aplicación. Cada copia utiliza una clave aleatoria independiente que la app gestiona automáticamente.</p><p class="mu"><b>Importante:</b> el cifrado protege las copias de seguridad, no los datos activos ni los documentos adjuntos. Estos se guardan en el almacenamiento local del navegador sin cifrado de aplicación. Protege el dispositivo con bloqueo de pantalla y evita perfiles compartidos.</p><div class="card"><b>Copias internas cifradas</b><p class="mu">Se conservan las 5 más recientes. No necesitas contraseña.</p><div id="localBackupList" class="mu">Cargando copias…</div><button data-a="createLocalBackup">Crear copia protegida ahora</button></div><div class="card"><b>Exportar para otro dispositivo</b><p class="mu">Se descargarán dos archivos: la copia cifrada y su clave de recuperación. Guarda ambos archivos; sin la clave no se podrá recuperar la copia.</p><button data-a="exportB">Exportar copia cifrada + clave</button></div><div class="card"><b>Diagnóstico de documentos</b><p class="mu">Comprueba qué adjuntos están guardados y a qué vehículo pertenecen. Solo lectura: no modifica ni exporta tus archivos.</p><button class="g" data-a="diagnoseFiles">Comprobar documentos</button><div id="fileDiagnostic" class="mu" style="margin-top:10px">Todavía no se ha realizado ninguna comprobación.</div></div><div class="card"><b>Restaurar una copia externa</b><label>Archivo de copia cifrada (.mgbak)<input id="benc" type="file" accept=".mgbak,application/json"></label><label>Archivo de clave de recuperación (.mgkey)<input id="bkey" type="file" accept=".mgkey,application/json"></label><p class="mu">También puedes importar una copia JSON antigua de Mi Garaje.</p><label>Importar copia JSON antigua<input id="bfile" type="file" accept=".json,application/json"></label></div><div id="backupPreview" class="mu" style="margin-top:10px">Selecciona una copia para revisar su contenido.</div><div class="row" style="margin-top:14px"><button data-a="impB" disabled>Revisar copia</button><button class="g" data-a="closeM">Cerrar</button></div>');
+ modal('<h2>Copias de seguridad protegidas</h2><p class="mu">Mi Garaje guarda copias cifradas en el almacenamiento privado de esta aplicación. Cada copia utiliza una clave aleatoria independiente que la app gestiona automáticamente.</p><p class="mu"><b>Importante:</b> el cifrado protege las copias de seguridad, no los datos activos ni los documentos adjuntos. Estos se guardan en el almacenamiento local del navegador sin cifrado de aplicación. Protege el dispositivo con bloqueo de pantalla y evita perfiles compartidos.</p><div class="card"><b>Copias internas cifradas</b><p class="mu">Se conservan las 5 más recientes. No necesitas contraseña.</p><div id="localBackupList" class="mu">Cargando copias…</div><div class="row"><button data-a="createLocalBackup">Crear copia protegida ahora</button><button class="g" data-a="diagnoseLocalBackups">Diagnosticar copias</button></div><div id="localBackupDiagnostic" class="mu" style="margin-top:10px">El diagnóstico es de solo lectura y no modifica copias ni claves.</div></div><div class="card"><b>Exportar para otro dispositivo</b><p class="mu">Se descargarán dos archivos: la copia cifrada y su clave de recuperación. Guarda ambos archivos; sin la clave no se podrá recuperar la copia.</p><button data-a="exportB">Exportar copia cifrada + clave</button></div><div class="card"><b>Diagnóstico de documentos</b><p class="mu">Comprueba qué adjuntos están guardados y a qué vehículo pertenecen. Solo lectura: no modifica ni exporta tus archivos.</p><button class="g" data-a="diagnoseFiles">Comprobar documentos</button><div id="fileDiagnostic" class="mu" style="margin-top:10px">Todavía no se ha realizado ninguna comprobación.</div></div><div class="card"><b>Restaurar una copia externa</b><label>Archivo de copia cifrada (.mgbak)<input id="benc" type="file" accept=".mgbak,application/json"></label><label>Archivo de clave de recuperación (.mgkey)<input id="bkey" type="file" accept=".mgkey,application/json"></label><p class="mu">También puedes importar una copia JSON antigua de Mi Garaje.</p><label>Importar copia JSON antigua<input id="bfile" type="file" accept=".json,application/json"></label></div><div id="backupPreview" class="mu" style="margin-top:10px">Selecciona una copia para revisar su contenido.</div><div class="row" style="margin-top:14px"><button data-a="impB" disabled>Revisar copia</button><button class="g" data-a="closeM">Cerrar</button></div>');
  renderLocalBackups();
 }
 async function diagnoseFiles(){
@@ -1106,6 +1106,19 @@ async function backupKeyGet(id){
   tx.onabort=()=>finish(tx.error||new Error('Se canceló la lectura de la clave'));
  });
 }
+async function backupKeyListIds(){
+ const db=await backupKeyDB();
+ return new Promise((resolve,reject)=>{
+  let tx,req,result=[],settled=false;
+  const finish=error=>{if(settled)return;settled=true;try{db.close()}catch(closeError){}if(error)reject(error);else resolve(result.map(String))};
+  try{tx=db.transaction('keys','readonly');req=tx.objectStore('keys').getAllKeys()}catch(error){finish(error);return}
+  req.onsuccess=()=>{result=Array.isArray(req.result)?req.result:[]};
+  req.onerror=()=>finish(req.error||new Error('No se pudieron leer los identificadores de claves'));
+  tx.oncomplete=()=>finish();
+  tx.onerror=()=>finish(tx.error||new Error('No se pudo completar el diagnóstico de claves'));
+  tx.onabort=()=>finish(tx.error||new Error('Se canceló el diagnóstico de claves'));
+ });
+}
 async function backupKeyDelete(id){
  const db=await backupKeyDB();
  return new Promise((resolve,reject)=>{
@@ -1119,7 +1132,7 @@ async function backupKeyDelete(id){
  });
 }
 async function backupDirectory(){if(!navigator.storage||!navigator.storage.getDirectory)throw new Error('Este navegador no permite el almacenamiento privado de copias');return (await navigator.storage.getDirectory()).getDirectoryHandle(BACKUP_DIR,{create:true})}
-async function buildBackupPayload(){const files=await allFiles(),attachments=[];if(files.length>BACKUP_LIMITS.attachments)throw new Error('Hay más de 100 documentos; no se puede crear una copia completa con seguridad');let totalBytes=0;for(const f of files){if(!f||typeof f!=='object'||!f.id||!f.v||typeof f.name!=='string')throw new Error('Se ha encontrado un registro de documento incompleto; no se ha creado la copia');if(!(f.blob instanceof Blob))throw new Error('Un documento no contiene un archivo legible; no se ha creado la copia');totalBytes+=f.blob.size;if(totalBytes>BACKUP_LIMITS.totalAttachmentBytes)throw new Error('Los documentos superan el límite total de 40 MB para una copia');attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name,kind:f.kind,date:f.date,expiryDate:f.expiryDate||'',note:f.note,data:await blobToData(f.blob)})}return {...S,attachments,appVersion:'4.7.64',backupSchema:1}}
+async function buildBackupPayload(){const files=await allFiles(),attachments=[];if(files.length>BACKUP_LIMITS.attachments)throw new Error('Hay más de 100 documentos; no se puede crear una copia completa con seguridad');let totalBytes=0;for(const f of files){if(!f||typeof f!=='object'||!f.id||!f.v||typeof f.name!=='string')throw new Error('Se ha encontrado un registro de documento incompleto; no se ha creado la copia');if(!(f.blob instanceof Blob))throw new Error('Un documento no contiene un archivo legible; no se ha creado la copia');totalBytes+=f.blob.size;if(totalBytes>BACKUP_LIMITS.totalAttachmentBytes)throw new Error('Los documentos superan el límite total de 40 MB para una copia');attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name,kind:f.kind,date:f.date,expiryDate:f.expiryDate||'',note:f.note,data:await blobToData(f.blob)})}return {...S,attachments,appVersion:'4.7.65',backupSchema:1}}
 async function readLocalBackup(handle){const file=await handle.getFile();if(file.size>BACKUP_LIMITS.envelopeBytes)throw new Error('La copia interna supera el tamaño máximo admitido');const env=JSON.parse(await file.text());if(!env||env.format!=='MIGARAJE-LOCAL'||env.version!==1||typeof env.id!=='string'||!env.id||env.id.length>BACKUP_LIMITS.idChars||typeof env.iv!=='string'||env.iv.length!==16||typeof env.data!=='string'||env.data.length>BACKUP_LIMITS.jsonChars*1.4)throw new Error('Copia interna no válida');const key=await backupKeyGet(env.id);if(!key)throw new Error('No se encuentra la clave de esta copia en este dispositivo');const aad=new TextEncoder().encode('MIGARAJE-LOCAL|1|'+env.id),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(env.iv),additionalData:aad},key,b64ToBytes(env.data));return new TextDecoder().decode(plain)}
 async function loadRecoveryPayloadById(id){
  if(typeof id!=='string'||!/^[a-z0-9_-]{1,128}$/i.test(id))throw new Error('El identificador de copia preventiva no es válido');
@@ -1248,6 +1261,38 @@ async function createLocalBackup(silent=false,returnMetadata=false){
   if(!silent)toast(e.message||'No se pudo crear y verificar la copia protegida');
   return false;
  }
+}
+async function diagnoseLocalBackups(){
+ const box=document.getElementById('localBackupDiagnostic');if(!box)return;
+ box.textContent='Comprobando copias y claves en modo de solo lectura…';
+ try{
+  const dir=await backupDirectory(),files=[],seenIds=new Set(),keyIds=await backupKeyListIds();
+  for await(const [name,handle] of dir.entries()){
+   if(handle.kind!=='file'||!name.endsWith('.mgbak'))continue;
+   const item={name,status:'No verificable',detail:''};
+   try{
+    const file=await handle.getFile();
+    if(file.size>BACKUP_LIMITS.envelopeBytes)throw new Error('El archivo supera el tamaño máximo admitido');
+    const env=JSON.parse(await file.text());
+    if(!env||env.format!=='MIGARAJE-LOCAL'||env.version!==1||typeof env.id!=='string'||!env.id||env.id.length>BACKUP_LIMITS.idChars)throw new Error('Sobre de copia no válido');
+    item.id=env.id;seenIds.add(env.id);
+    if(name!=='backup-'+env.id+'.mgbak')throw new Error('El nombre del archivo no coincide con su identificador interno');
+    if(!keyIds.includes(env.id)){item.status='Clave ausente';throw new Error('No existe una clave asociada en este dispositivo')}
+    const txt=await readLocalBackup(handle),payload=JSON.parse(txt);
+    if(!validBackup(payload,txt.length))throw new Error('Contenido no válido: '+(backupValidationFailure||'estructura desconocida'));
+    item.status='Correcta';item.detail='Cifrado, clave y contenido verificados';
+   }catch(error){if(item.status==='No verificable'&&item.id&& !keyIds.includes(item.id))item.status='Clave ausente';item.detail=error&&error.message?error.message:'No se pudo verificar la copia'}
+   files.push(item);
+  }
+  const orphanKeys=keyIds.filter(id=>!seenIds.has(id));
+  const row=item=>'<div class="row" style="align-items:flex-start;gap:8px;margin-top:8px"><span>'+esc(item.name)+'<small class="mu" style="display:block">'+esc(item.detail)+'</small></span><b>'+esc(item.status)+'</b></div>';
+  let html='<p><b>Resultado:</b> '+files.length+' archivo(s) de copia; '+files.filter(x=>x.status==='Correcta').length+' verificada(s); '+files.filter(x=>x.status!=='Correcta').length+' con incidencias.</p>';
+  html+=files.length?files.map(row).join(''):'<p class="mu">No se encontraron archivos de copia interna.</p>';
+  if(orphanKeys.length)html+='<p><b>Claves sin archivo asociado: '+orphanKeys.length+'</b></p>'+orphanKeys.map(id=>'<div>'+esc(id)+' · clave residual (no se ha eliminado)</div>').join('');
+  if(!files.length&&!orphanKeys.length)html+='<p class="mu">No hay copias ni claves internas registradas.</p>';
+  html+='<p class="mu">Solo lectura: no se ha borrado, reparado ni sobrescrito ningún archivo o clave.</p>';
+  box.innerHTML=html;
+ }catch(error){box.textContent='No se pudo completar el diagnóstico. No se ha modificado ninguna copia ni clave.'}
 }
 async function listLocalBackups(){const dir=await backupDirectory(),out=[];for await(const [name,handle] of dir.entries()){if(!name.endsWith('.mgbak')||handle.kind!=='file')continue;try{const f=await handle.getFile(),env=JSON.parse(await f.text());if(env.format==='MIGARAJE-LOCAL'&&env.version===1&&env.id)out.push({name,id:env.id,createdAt:env.createdAt||'',size:f.size})}catch(e){}}return out.sort((a,b)=>b.createdAt.localeCompare(a.createdAt))}
 async function renderLocalBackups(){const el=document.getElementById('localBackupList');if(!el)return;try{const list=await listLocalBackups();if(!list.length){el.textContent='Todavía no hay copias internas.';return}el.innerHTML=list.map(x=>'<div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0"><span>'+esc(new Date(x.createdAt).toLocaleString('es-ES'))+' · '+fileSize(x.size)+'</span><button class="g" '+a('selectLocalBackup',x.id)+'>Revisar</button><button class="d" '+a('deleteLocalBackup',x.id)+'>Eliminar</button></div>').join('')}catch(e){el.textContent='El almacenamiento privado no está disponible en este navegador.'}}
