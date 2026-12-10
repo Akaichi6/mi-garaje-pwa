@@ -1460,3 +1460,12 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - No se cambia el formato criptográfico, el nombre de la base de datos, las claves existentes ni los datos/copias reales.
 - Build88: Mi Garaje 4.7.64 · compilación 88; caché `mi-garaje-shell-v88`; `app.js?v=88`.
 - Validación CI y publicación pendientes.
+
+
+### Resultado Build88 — 10 diciembre 2026
+
+- Prueba ampliada del almacén IndexedDB de claves: operaciones de guardado, lectura y borrado completan correctamente; abortos simulados de las tres operaciones rechazan y cierran las conexiones.
+- Validación final: workflow `48505156391`, **completed success**. Incluye pruebas estáticas, restauración/transacciones, smoke test Chromium, recuperación IndexedDB real en Chromium y Firefox y persistencia de claves/OPFS en ambos navegadores.
+- GitHub Pages: despliegue `48505155224`, **completed success**.
+- Versión publicada: Mi Garaje 4.7.64 · compilación 88.
+- No se han alterado datos activos, adjuntos, copias ni claves existentes.
