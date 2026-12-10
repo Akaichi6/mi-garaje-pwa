@@ -286,3 +286,77 @@ console.log('Alcance: funciones reales de producción con localStorage/IndexedDB
   assert.ok(success.includes('remove-file') && success.includes('remove-key') && success.includes('Copia eliminada'));
   console.log('OK: borrado manual de copias confirmado; fallo de archivo conserva clave; fallo de limpieza informa clave residual.');
 }
+
+
+// Las operaciones reales del almacén de claves deben cerrar la conexión y rechazar si IndexedDB aborta.
+{
+  const source = await readFile(new URL('../app.js', import.meta.url), 'utf8');
+  const start = source.indexOf('async function backupKeyDB(');
+  const end = source.indexOf('async function backupDirectory(', start);
+  assert.ok(start >= 0 && end > start, 'Deben localizarse las operaciones del almacén de claves de producción');
+  const implementation = source.slice(start, end);
+
+  async function createContext(mode = 'complete') {
+    const values = new Map();
+    let closed = 0;
+    const db = {
+      objectStoreNames: { contains: () => true },
+      createObjectStore() {},
+      close() { closed++; },
+      transaction() {
+        const tx = { error: mode === 'abort' ? new Error('Transacción abortada en prueba') : null };
+        const store = {
+          put(record) {
+            queueMicrotask(() => {
+              if (mode === 'abort') tx.onabort?.();
+              else { values.set(record.id, record); tx.oncomplete?.(); }
+            });
+          },
+          get(id) {
+            const req = {};
+            queueMicrotask(() => {
+              req.result = values.get(id);
+              req.onsuccess?.();
+              if (mode === 'abort') tx.onabort?.();
+              else tx.oncomplete?.();
+            });
+            return req;
+          },
+          delete(id) {
+            queueMicrotask(() => {
+              if (mode === 'abort') tx.onabort?.();
+              else { values.delete(id); tx.oncomplete?.(); }
+            });
+          }
+        };
+        tx.objectStore = () => store;
+        return tx;
+      }
+    };
+    const indexedDB = {
+      open() {
+        const req = { result: db };
+        queueMicrotask(() => { req.onsuccess?.(); });
+        return req;
+      }
+    };
+    const context = { indexedDB, queueMicrotask, Promise, Error };
+    vm.runInNewContext(implementation + '\\nglobalThis.keyApi = {backupKeyPut,backupKeyGet,backupKeyDelete};', context);
+    return { api: context.keyApi, values, closed: () => closed };
+  }
+
+  const normal = await createContext();
+  const key = { opaque: true };
+  await normal.api.backupKeyPut('copy-1', key);
+  assert.equal(normal.values.get('copy-1').key, key);
+  assert.equal(await normal.api.backupKeyGet('copy-1'), key, 'La lectura solo debe resolver tras completar la transacción');
+  await normal.api.backupKeyDelete('copy-1');
+  assert.equal(normal.values.has('copy-1'), false);
+  assert.equal(normal.closed(), 3, 'Cada operación correcta debe cerrar su conexión IndexedDB');
+
+  const aborted = await createContext('abort');
+  await assert.rejects(aborted.api.backupKeyPut('copy-2', key), /abortada/, 'Un guardado abortado debe rechazar');
+  await assert.rejects(aborted.api.backupKeyGet('copy-2'), /abortada/, 'Una lectura abortada tras request success también debe rechazar');
+  await assert.rejects(aborted.api.backupKeyDelete('copy-2'), /abortada/, 'Un borrado abortado debe rechazar');
+  assert.equal(aborted.closed(), 3, 'Las conexiones deben cerrarse también tras abortar');
+}
