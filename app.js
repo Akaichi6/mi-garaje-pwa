@@ -1015,7 +1015,7 @@ function rA(){
  +'<label style="margin-top:12px">Antelación de avisos por fecha (días)<input type="number" min="0" max="90" value="'+appSettings.leadDays+'" data-ch="leadDays"></label>'
  +'<div class="row" style="margin-top:10px"><span><b>Avisos por kilometraje</b><div class="mu">Avisar al acercarse al siguiente mantenimiento</div></span><button class="g" data-a="toggleKmAlerts">'+(appSettings.kmAlerts?'Activados':'Desactivados')+'</button></div></div>'
  +'<div class="card"><b>Datos y privacidad</b><p class="mu">Tus vehículos, repostajes, mantenimientos y ajustes se guardan en este dispositivo. No hay cuenta ni sincronización en la nube.</p><div class="row"><span>Almacenamiento</span><b>Local</b></div><button class="g" data-a="openB">Copia de seguridad e importación</button></div>'
- +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.63 · compilación 87</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
+ +'<div class="card"><b>Aplicación</b><div class="row"><span>Versión</span><b>Mi Garaje 4.7.64 · compilación 88</b></div><div class="row"><span>Modo</span><b>PWA · sin servidor</b></div><p class="mu">Las notificaciones se comprueban al abrir la aplicación o volver a ella. El navegador no garantiza avisos programados si la PWA está cerrada; para eso haría falta integración nativa o un servicio de notificaciones.</p></div>';
 }
 let backupConfirmReady=false,backupImportText='';
 function openB(){
@@ -1080,11 +1080,46 @@ const bytesToB64=b=>{let s='';for(const x of b)s+=String.fromCharCode(x);return 
 const b64ToBytes=s=>{const x=atob(String(s||'')),b=new Uint8Array(x.length);for(let i=0;i<x.length;i++)b[i]=x.charCodeAt(i);return b};
 function downloadJson(o,name){const blob=new Blob([JSON.stringify(o)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 function backupKeyDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(BACKUP_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('keys'))req.result.createObjectStore('keys',{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('No se pudo abrir el almacén de claves'))})}
-async function backupKeyPut(id,key){const db=await backupKeyDB();return new Promise((resolve,reject)=>{const tx=db.transaction('keys','readwrite');tx.objectStore('keys').put({id,key});tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
-async function backupKeyGet(id){const db=await backupKeyDB();return new Promise((resolve,reject)=>{const tx=db.transaction('keys','readonly'),req=tx.objectStore('keys').get(id);req.onsuccess=()=>resolve(req.result&&req.result.key||null);req.onerror=()=>reject(req.error);tx.oncomplete=()=>db.close()})}
-async function backupKeyDelete(id){const db=await backupKeyDB();return new Promise((resolve,reject)=>{const tx=db.transaction('keys','readwrite');tx.objectStore('keys').delete(id);tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
+async function backupKeyPut(id,key){
+ const db=await backupKeyDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('keys','readwrite');
+  let settled=false;
+  const finish=(error)=>{if(settled)return;settled=true;try{db.close()}catch(closeError){}if(error)reject(error);else resolve()};
+  tx.oncomplete=()=>finish();
+  tx.onerror=()=>finish(tx.error||new Error('No se pudo guardar la clave de la copia'));
+  tx.onabort=()=>finish(tx.error||new Error('Se canceló el guardado de la clave de la copia'));
+  try{tx.objectStore('keys').put({id,key})}catch(error){try{tx.abort()}catch(abortError){}finish(error)}
+ });
+}
+async function backupKeyGet(id){
+ const db=await backupKeyDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('keys','readonly');
+  let result=null,settled=false;
+  const finish=(error)=>{if(settled)return;settled=true;try{db.close()}catch(closeError){}if(error)reject(error);else resolve(result)};
+  const req=tx.objectStore('keys').get(id);
+  req.onsuccess=()=>{result=req.result&&req.result.key||null};
+  req.onerror=()=>finish(req.error||new Error('No se pudo leer la clave de la copia'));
+  tx.oncomplete=()=>finish();
+  tx.onerror=()=>finish(tx.error||new Error('No se pudo completar la lectura de la clave'));
+  tx.onabort=()=>finish(tx.error||new Error('Se canceló la lectura de la clave'));
+ });
+}
+async function backupKeyDelete(id){
+ const db=await backupKeyDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('keys','readwrite');
+  let settled=false;
+  const finish=(error)=>{if(settled)return;settled=true;try{db.close()}catch(closeError){}if(error)reject(error);else resolve()};
+  tx.oncomplete=()=>finish();
+  tx.onerror=()=>finish(tx.error||new Error('No se pudo eliminar la clave de la copia'));
+  tx.onabort=()=>finish(tx.error||new Error('Se canceló la eliminación de la clave de la copia'));
+  try{tx.objectStore('keys').delete(id)}catch(error){try{tx.abort()}catch(abortError){}finish(error)}
+ });
+}
 async function backupDirectory(){if(!navigator.storage||!navigator.storage.getDirectory)throw new Error('Este navegador no permite el almacenamiento privado de copias');return (await navigator.storage.getDirectory()).getDirectoryHandle(BACKUP_DIR,{create:true})}
-async function buildBackupPayload(){const files=await allFiles(),attachments=[];if(files.length>BACKUP_LIMITS.attachments)throw new Error('Hay más de 100 documentos; no se puede crear una copia completa con seguridad');let totalBytes=0;for(const f of files){if(!f||typeof f!=='object'||!f.id||!f.v||typeof f.name!=='string')throw new Error('Se ha encontrado un registro de documento incompleto; no se ha creado la copia');if(!(f.blob instanceof Blob))throw new Error('Un documento no contiene un archivo legible; no se ha creado la copia');totalBytes+=f.blob.size;if(totalBytes>BACKUP_LIMITS.totalAttachmentBytes)throw new Error('Los documentos superan el límite total de 40 MB para una copia');attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name,kind:f.kind,date:f.date,expiryDate:f.expiryDate||'',note:f.note,data:await blobToData(f.blob)})}return {...S,attachments,appVersion:'4.7.63',backupSchema:1}}
+async function buildBackupPayload(){const files=await allFiles(),attachments=[];if(files.length>BACKUP_LIMITS.attachments)throw new Error('Hay más de 100 documentos; no se puede crear una copia completa con seguridad');let totalBytes=0;for(const f of files){if(!f||typeof f!=='object'||!f.id||!f.v||typeof f.name!=='string')throw new Error('Se ha encontrado un registro de documento incompleto; no se ha creado la copia');if(!(f.blob instanceof Blob))throw new Error('Un documento no contiene un archivo legible; no se ha creado la copia');totalBytes+=f.blob.size;if(totalBytes>BACKUP_LIMITS.totalAttachmentBytes)throw new Error('Los documentos superan el límite total de 40 MB para una copia');attachments.push({id:f.id,v:f.v,r:f.r||'',name:f.name,kind:f.kind,date:f.date,expiryDate:f.expiryDate||'',note:f.note,data:await blobToData(f.blob)})}return {...S,attachments,appVersion:'4.7.64',backupSchema:1}}
 async function readLocalBackup(handle){const file=await handle.getFile();if(file.size>BACKUP_LIMITS.envelopeBytes)throw new Error('La copia interna supera el tamaño máximo admitido');const env=JSON.parse(await file.text());if(!env||env.format!=='MIGARAJE-LOCAL'||env.version!==1||typeof env.id!=='string'||!env.id||env.id.length>BACKUP_LIMITS.idChars||typeof env.iv!=='string'||env.iv.length!==16||typeof env.data!=='string'||env.data.length>BACKUP_LIMITS.jsonChars*1.4)throw new Error('Copia interna no válida');const key=await backupKeyGet(env.id);if(!key)throw new Error('No se encuentra la clave de esta copia en este dispositivo');const aad=new TextEncoder().encode('MIGARAJE-LOCAL|1|'+env.id),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(env.iv),additionalData:aad},key,b64ToBytes(env.data));return new TextDecoder().decode(plain)}
 async function loadRecoveryPayloadById(id){
  if(typeof id!=='string'||!/^[a-z0-9_-]{1,128}$/i.test(id))throw new Error('El identificador de copia preventiva no es válido');
