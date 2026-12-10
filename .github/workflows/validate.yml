@@ -53,7 +53,9 @@ jobs:
         run: node tests/security-backup-xss.test.mjs
       - name: Ejecutar comprobaciones de regresión estáticas
         run: node tests/static-regression.test.mjs
-      - name: Diagnosticar copias internas sin modificar datos\n        run: node tests/backup-diagnostic.test.mjs\n      - name: Simular transacciones IndexedDB
+      - name: Diagnosticar copias internas sin modificar datos
+        run: node tests/backup-diagnostic.test.mjs
+      - name: Simular transacciones IndexedDB
         run: node tests/indexeddb-transaction.test.mjs
       - name: Probar restauración y recuperación
         run: node tests/restoration-transaction.test.mjs
