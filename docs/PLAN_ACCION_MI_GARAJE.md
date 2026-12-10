@@ -1440,3 +1440,12 @@ Este plan es transversal a todas las funcionalidades presentes y futuras de Mi G
 - No se cambia el formato de copia, las claves existentes, los datos activos, documentos ni copias del usuario. No se realiza poda automática.
 - Versión: **Mi Garaje 4.7.63 · compilación 87**, caché `mi-garaje-shell-v87`, recurso `app.js?v=87`.
 - Validación CI y publicación pendientes de ejecución.
+
+
+### Riesgo pendiente: persistencia del almacenamiento web — 10 diciembre 2026
+
+- La inspección del código confirma que Mi Garaje no invoca `navigator.storage.persist()` ni consulta actualmente `navigator.storage.persisted()`.
+- Los datos activos, adjuntos, claves y copias internas siguen sujetos a las cuotas y políticas del navegador. La aplicación no puede impedir que el usuario borre los datos del sitio; además, en navegadores que aplican desalojos de almacenamiento bajo presión de espacio, el origen puede perder datos si no obtiene persistencia.
+- Se documenta esta limitación en `README-SEGURIDAD.md`. No se ha añadido ninguna solicitud automática de permisos ni se ha cambiado el almacenamiento.
+- Posible mejora: ofrecer en Ajustes una acción explícita «Solicitar protección del almacenamiento», mostrar si el navegador concede o deniega la persistencia y mantener siempre el aviso de que las copias externas siguen siendo necesarias. La solicitud debe partir de una acción del usuario y no prometer que el navegador la concederá.
+- **Pendiente de decisión antes de implementar**: no se activará una solicitud de persistencia ni se añadirá un nuevo permiso sin presentar primero el comportamiento y sus límites.
