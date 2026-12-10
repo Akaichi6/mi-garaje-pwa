@@ -101,3 +101,10 @@ La validación de CI utiliza Ubuntu 24.04, Node.js 22.16.0 y Playwright 1.65.2. 
 
 
 - Las operaciones del almacén IndexedDB de claves de copias gestionan también los eventos `abort` y evitan dejar promesas pendientes si una transacción se cancela. La prueba de restauración simula éxito y aborto de lectura, escritura y borrado, verificando el cierre de conexiones.
+
+
+## Diagnóstico de copias internas — compilación 89
+
+La pantalla de copias internas incluye un diagnóstico manual de solo lectura. Comprueba los sobres OPFS, la correspondencia entre nombre e identificador, la disponibilidad de la clave AES-GCM, el descifrado y la validación del contenido; también identifica claves residuales sin archivo asociado. No elimina, repara ni sobrescribe archivos o claves. Una incidencia se muestra para revisión, nunca se corrige automáticamente.
+
+La prueba automatizada usa OPFS/IndexedDB simulados con copias válidas, sobres dañados, claves ausentes e identificadores incoherentes, y confirma que el diagnóstico no invoca operaciones destructivas. La validación CI también ejecuta recuperación IndexedDB real y persistencia de claves/OPFS en Chromium y Firefox.
